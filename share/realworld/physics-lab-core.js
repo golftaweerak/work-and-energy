@@ -59,12 +59,20 @@ export function registerPhysicsSceneDisposer(fn) {
   return () => { sceneDisposers.delete(fn); };
 }
 
-export function isMobileOrEmbeddedGPU() {
+export function isEmbeddedFrame() {
   if (typeof window === 'undefined') return false;
   let embedded = false;
   try { embedded = window.self !== window.top; } catch { embedded = true; }
+  if (typeof document !== 'undefined' && document.documentElement?.classList?.contains('gg-embed-mode')) {
+    embedded = true;
+  }
+  return embedded;
+}
+
+export function isMobileOrEmbeddedGPU() {
+  if (typeof window === 'undefined') return false;
   const mobileTouch = (typeof navigator !== 'undefined' && navigator.maxTouchPoints > 0) && window.innerWidth <= 900;
-  return embedded || mobileTouch;
+  return isEmbeddedFrame() || mobileTouch;
 }
 
 export function canUsePhysicsWebGL() {
@@ -195,7 +203,7 @@ export function compositeRetinaWebGL(ctx, renderer, scene, camera, rect, opts = 
     return { rendered: false, reason: 'context-lost' };
   }
 
-  const dprCap = opts.dprCap ?? (isMobileOrEmbeddedGPU() ? 1.5 : 2);
+  const dprCap = opts.dprCap ?? (isEmbeddedFrame() ? 1.5 : 2);
   const rawDpr = (typeof window !== 'undefined' ? window.devicePixelRatio : 1) || 1;
   const renderDpr = Math.max(1, Math.min(dprCap, rawDpr));
   const rw = Math.max(1, Math.round(rect.w));
@@ -680,7 +688,7 @@ export function setArrow3D(arrow, origin, dirVec, length) {
 
 export function positionOrbitCamera(camera, target, cam, baseDist, rect, targetAspect = 1.6) {
   const aspect = Math.max(0.35, rect.w / Math.max(1, rect.h));
-  const aspectFit = aspect < targetAspect ? clamp(targetAspect / Math.max(0.62, aspect), 1.0, 1.95) : 1.0;
+  const aspectFit = aspect < targetAspect ? clamp(targetAspect / Math.max(0.56, aspect), 1.0, 2.25) : 1.0;
   const dist = (baseDist * aspectFit) / clamp(cam.zoom || 1.0, 0.55, 2.2);
   const yaw = (cam.yawDeg ?? -18) * DEG2RAD;
   const pitch = clamp(cam.pitchDeg ?? 18, 6, 78) * DEG2RAD;
