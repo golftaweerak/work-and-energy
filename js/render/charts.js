@@ -3,11 +3,11 @@
  * Pure Canvas 2D — ZERO roundRect() calls.
  */
 
-import { solveConstantWork } from '../core/physics-work.js?v=5';
-import { sampleSpringInclineProfile } from '../core/physics-spring-incline.js?v=5';
-import { sampleCoasterLoopNormals } from '../core/physics-coaster.js?v=5';
-import { samplePowerCurves } from '../core/physics-power.js?v=5';
-import { renderEnergyBarsOnCanvas } from './mini-chart.js?v=5';
+import { solveConstantWork } from '../core/physics-work.js?v=6';
+import { sampleSpringInclineProfile } from '../core/physics-spring-incline.js?v=6';
+import { sampleCoasterLoopNormals } from '../core/physics-coaster.js?v=6';
+import { samplePowerCurves } from '../core/physics-power.js?v=6';
+import { renderEnergyBarsOnCanvas } from './mini-chart.js?v=6';
 import { prepChartCanvas, getChartPalette } from '../../share/physics-charts-core.js?v=10';
 
 function prep(id) {

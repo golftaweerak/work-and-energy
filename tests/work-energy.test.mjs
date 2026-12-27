@@ -277,7 +277,7 @@ test('Hygiene: Zero Emoji, Zero CDN, Zero Curriculum Abbreviations, Night-Vision
     ? path.join(ROOT, 'share', 'sw-core.js')
     : path.resolve(ROOT, '..', '..', 'share', 'sw-core.js');
   const swCore = fs.readFileSync(swCorePath, 'utf8');
-  assert.match(sw, /CACHE_NAME\s*=\s*'work-and-energy-v5'/);
+  assert.match(sw, /CACHE_NAME\s*=\s*'work-and-energy-v6'/);
   assert.match(sw, /sw-core\.js/);
   assert.match(swCore, /ignoreSearch:\s*true/);
   assert.match(swCore, /physics-lab-core\.js/);
@@ -528,4 +528,44 @@ test('Mode 4 Hoist Rig Geometry: exact circle tangents, zero post/cable intersec
   const tanInc = ir.driveTangent;
   assert.ok(Math.abs(Math.hypot(tanInc.p1.x - ir.crown.x, tanInc.p1.y - ir.crown.y) - ir.crown.r) < 1e-9);
   assert.ok(Math.abs(Math.hypot(tanInc.p2.x - ir.drum.x, tanInc.p2.y - ir.drum.y) - ir.drum.r) < 1e-9);
+});
+
+test('High-DPR Mobile WebGL Blit: blitWebGLToCanvas preserves 2D DPR=2 scale when WebGL is capped at 1.5', async () => {
+  const shareDir = fs.existsSync(path.join(ROOT, 'share', 'realworld', 'physics-lab-core.js'))
+    ? path.join(ROOT, 'share')
+    : path.resolve(ROOT, '..', '..', 'share');
+  const { pathToFileURL } = await import('node:url');
+  const core = await import(pathToFileURL(path.join(shareDir, 'realworld', 'physics-lab-core.js')).href);
+
+  // Case A: mismatch (2D canvas DPR=2 vs WebGL renderDpr=1.5) -> preserve active transform, draw CSS rect
+  const calls = { setTransform: 0, drawImage: null, smoothing: null };
+  const mockCtx = {
+    imageSmoothingEnabled: false,
+    imageSmoothingQuality: 'low',
+    save() {},
+    restore() {},
+    getTransform() { return { a: 2, d: 2 }; },
+    setTransform() { calls.setTransform += 1; },
+    drawImage(...args) { calls.drawImage = args; calls.smoothing = this.imageSmoothingEnabled; }
+  };
+  const mockDom = { width: 600, height: 900 };
+  core.blitWebGLToCanvas(mockCtx, mockDom, { x: 0, y: 100, w: 400, h: 600 }, 1.5);
+  assert.equal(calls.setTransform, 0, 'Must NOT reset transform when canvasDpr (2) !== renderDpr (1.5)');
+  assert.equal(calls.smoothing, true, 'Must enable high-quality smoothing when scaling 1.5 -> 2');
+  assert.deepEqual(calls.drawImage.slice(5), [0, 100, 400, 600]);
+
+  // Case B: exact 1:1 (2D canvas DPR=2 === WebGL renderDpr=2) -> integer pixel blit
+  const c2 = { setTransform: 0, drawImage: null, smoothing: true };
+  const ctx2 = {
+    imageSmoothingEnabled: true,
+    save() {},
+    restore() {},
+    getTransform() { return { a: 2, d: 2 }; },
+    setTransform() { c2.setTransform += 1; },
+    drawImage(...args) { c2.drawImage = args; c2.smoothing = this.imageSmoothingEnabled; }
+  };
+  core.blitWebGLToCanvas(ctx2, { width: 800, height: 1200 }, { x: 0, y: 100, w: 400, h: 600 }, 2);
+  assert.equal(c2.setTransform, 1, 'Exact 1:1 should reset transform for crisp physical pixel blit');
+  assert.equal(c2.smoothing, false);
+  assert.deepEqual(c2.drawImage.slice(5), [0, 200, 800, 1200]);
 });

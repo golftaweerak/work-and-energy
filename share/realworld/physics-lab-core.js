@@ -152,6 +152,37 @@ export function applyCrispTextureSampling(tex, renderer = null, { repeatX = 1, r
  * Renders directly at physical pixel dimensions (rw * dpr × rh * dpr)
  * and blits 1:1 onto the 2D canvas without browser rescaling blur.
  */
+/**
+ * Blits a WebGL canvas onto a 2D canvas, preserving full rect coverage even when
+ * the 2D canvas DPR (e.g. 2 or 3 on smartphones) differs from WebGL renderDpr (e.g. 1.5).
+ */
+export function blitWebGLToCanvas(ctx, dom, rect, renderDpr) {
+  const rx = Math.round(rect.x);
+  const ry = Math.round(rect.y);
+  const rw = Math.max(1, Math.round(rect.w));
+  const rh = Math.max(1, Math.round(rect.h));
+  const tx = typeof ctx.getTransform === 'function' ? ctx.getTransform() : null;
+  const canvasDprX = (tx && tx.a > 0) ? tx.a : renderDpr;
+  const canvasDprY = (tx && tx.d > 0) ? tx.d : renderDpr;
+  const exact1to1 = Math.abs(canvasDprX - renderDpr) < 0.01 && Math.abs(canvasDprY - renderDpr) < 0.01;
+
+  ctx.save();
+  if (exact1to1) {
+    ctx.setTransform(1, 0, 0, 1, 0, 0);
+    ctx.imageSmoothingEnabled = false;
+    ctx.drawImage(
+      dom, 0, 0, dom.width, dom.height,
+      Math.round(rx * canvasDprX), Math.round(ry * canvasDprY),
+      Math.max(1, Math.round(rw * canvasDprX)), Math.max(1, Math.round(rh * canvasDprY))
+    );
+  } else {
+    ctx.imageSmoothingEnabled = true;
+    ctx.imageSmoothingQuality = 'high';
+    ctx.drawImage(dom, 0, 0, dom.width, dom.height, rx, ry, rw, rh);
+  }
+  ctx.restore();
+}
+
 export function compositeRetinaWebGL(ctx, renderer, scene, camera, rect, opts = {}) {
   if (!renderer || isWebGLContextLost()) {
     return { rendered: false, reason: 'context-lost' };
@@ -166,26 +197,18 @@ export function compositeRetinaWebGL(ctx, renderer, scene, camera, rect, opts = 
 
   const dprCap = opts.dprCap ?? (isMobileOrEmbeddedGPU() ? 1.5 : 2);
   const rawDpr = (typeof window !== 'undefined' ? window.devicePixelRatio : 1) || 1;
-  const dpr = Math.max(1, Math.min(dprCap, rawDpr));
-  const rx = Math.round(rect.x);
-  const ry = Math.round(rect.y);
+  const renderDpr = Math.max(1, Math.min(dprCap, rawDpr));
   const rw = Math.max(1, Math.round(rect.w));
   const rh = Math.max(1, Math.round(rect.h));
-  const physW = Math.max(1, Math.round(rw * dpr));
-  const physH = Math.max(1, Math.round(rh * dpr));
 
-  const ok = setSharedRendererSize(rw, rh, dpr);
+  const ok = setSharedRendererSize(rw, rh, renderDpr);
   if (!ok) return { rendered: false, reason: 'context-lost' };
 
   const dom = renderer.domElement;
   renderer.setClearColor(0x000000, 0);
   renderer.render(scene, camera);
 
-  ctx.save();
-  ctx.setTransform(1, 0, 0, 1, 0, 0);
-  ctx.imageSmoothingEnabled = false;
-  ctx.drawImage(dom, 0, 0, dom.width, dom.height, Math.round(rx * dpr), Math.round(ry * dpr), physW, physH);
-  ctx.restore();
+  blitWebGLToCanvas(ctx, dom, rect, renderDpr);
   return { rendered: true };
 }
 
@@ -657,7 +680,7 @@ export function setArrow3D(arrow, origin, dirVec, length) {
 
 export function positionOrbitCamera(camera, target, cam, baseDist, rect, targetAspect = 1.6) {
   const aspect = Math.max(0.35, rect.w / Math.max(1, rect.h));
-  const aspectFit = aspect < targetAspect ? clamp(targetAspect / Math.max(0.68, aspect), 1.0, 1.68) : 1.0;
+  const aspectFit = aspect < targetAspect ? clamp(targetAspect / Math.max(0.62, aspect), 1.0, 1.95) : 1.0;
   const dist = (baseDist * aspectFit) / clamp(cam.zoom || 1.0, 0.55, 2.2);
   const yaw = (cam.yawDeg ?? -18) * DEG2RAD;
   const pitch = clamp(cam.pitchDeg ?? 18, 6, 78) * DEG2RAD;
