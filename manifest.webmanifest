@@ -1,0 +1,18 @@
+{
+  "name": "งานและพลังงาน 3 มิติ — Work & Energy Lab",
+  "short_name": "งาน & พลังงาน",
+  "description": "ห้องปฏิบัติการจำลองงานของแรงคงตัวและแรงแปรผัน สปริงและพื้นเอียง รางโค้งห่วงตีลังกา และกำลังมอเตอร์กว้าน 3 มิติ พร้อม TikZ Diagram และ FBD",
+  "start_url": "./index.html",
+  "display": "standalone",
+  "background_color": "#060b19",
+  "theme_color": "#060b19",
+  "lang": "th",
+  "icons": [
+    {
+      "src": "./assets/icon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "any maskable"
+    }
+  ]
+}

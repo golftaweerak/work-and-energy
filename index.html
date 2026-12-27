@@ -1,0 +1,469 @@
+<!doctype html>
+<html lang="th" class="dark" data-color-mode="dark" data-sim-category="physics">
+
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="color-scheme" content="light dark">
+  <meta name="theme-color" content="#060b19">
+  <meta name="description" content="ห้องปฏิบัติการจำลองงานและพลังงาน 3 มิติ แรงทำมุม กราฟ F-x สปริงและพื้นเอียง ห่วงตีลังกา 2.5R และกำลังมอเตอร์กว้าน พร้อม Diagram และ FBD">
+  <title>งานและพลังงาน 3 มิติ — Work &amp; Energy Lab</title>
+  <link rel="manifest" href="./manifest.webmanifest">
+  <link rel="icon" type="image/svg+xml" href="./assets/icon.svg">
+  <link rel="stylesheet" href="./share/aurora-shell.css?v=10">
+  <link rel="stylesheet" href="./styles/main.css?v=3">
+</head>
+
+<body class="we-stage-view">
+  <a href="#panelStage" class="gg-skip-link">ข้ามไปยังภาพจำลอง</a>
+  <header class="app-header gg-topbar">
+    <div class="gg-topbar-left">
+      <button type="button" id="ggSidebarToggleBtn" class="gg-menu-pill" aria-expanded="true"
+        aria-controls="controlSidebar" aria-label="ตั้งค่า" title="ตั้งค่า">
+        <svg class="gg-svg-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"
+          stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <line x1="4" y1="6" x2="20" y2="6"></line>
+          <line x1="4" y1="12" x2="20" y2="12"></line>
+          <line x1="4" y1="18" x2="20" y2="18"></line>
+        </svg>
+        <span class="gg-sr-only">ตั้งค่า</span>
+      </button>
+
+      <a href="./" class="gg-brand-title gg-brand-link">
+        <svg class="gg-brand-svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+          stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <circle cx="13" cy="12" r="6"></circle>
+          <path d="M3 18h18"></path>
+          <path d="M13 6v4"></path>
+        </svg>
+        <span class="brand-title">งาน &amp; พลังงาน</span>
+      </a>
+    </div>
+
+    <nav class="main-tabs gg-main-tabs" role="tablist" aria-label="โหมดการทดลอง">
+      <button type="button" class="tab-btn" role="tab" id="tabBtnMode1" aria-selected="true" data-mode="mode1">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" aria-hidden="true">
+          <path d="M3 18h18"></path>
+          <rect x="4" y="12" width="6" height="6" rx="1"></rect>
+          <path d="M10 15 19 8"></path>
+        </svg>
+        <span class="gg-tab-label-desktop">งาน &amp; กราฟ F-x</span>
+        <span class="gg-tab-label-mobile">งาน</span>
+      </button>
+      <button type="button" class="tab-btn" role="tab" id="tabBtnMode2" aria-selected="false" data-mode="mode2">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" aria-hidden="true">
+          <path d="M3 18 21 6v12Z"></path>
+          <rect x="11" y="7" width="4" height="4" transform="rotate(-33 13 9)"></rect>
+        </svg>
+        <span class="gg-tab-label-desktop">สปริง &amp; พื้นเอียง</span>
+        <span class="gg-tab-label-mobile">สปริง</span>
+      </button>
+      <button type="button" class="tab-btn" role="tab" id="tabBtnMode3" aria-selected="false" data-mode="mode3">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" aria-hidden="true">
+          <path d="M3 8c4 0 4 10 9 10"></path>
+          <circle cx="14" cy="12" r="5"></circle>
+          <path d="M12 18h9"></path>
+        </svg>
+        <span class="gg-tab-label-desktop">รางโค้ง &amp; ห่วงตีลังกา</span>
+        <span class="gg-tab-label-mobile">ห่วงโค้ง</span>
+      </button>
+      <button type="button" class="tab-btn" role="tab" id="tabBtnMode4" aria-selected="false" data-mode="mode4">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" aria-hidden="true">
+          <circle cx="15" cy="7" r="3"></circle>
+          <path d="M15 10v7"></path>
+          <rect x="12" y="17" width="6" height="4" rx="1"></rect>
+          <path d="M5 17 12 7"></path>
+        </svg>
+        <span class="gg-tab-label-desktop">กำลัง &amp; มอเตอร์กว้าน</span>
+        <span class="gg-tab-label-mobile">กำลัง</span>
+      </button>
+      <button type="button" class="tab-btn" role="tab" id="tabBtnCharts" aria-selected="false" data-mode="charts">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" aria-hidden="true">
+          <path d="M3 3v18h18"></path>
+          <path d="m7 15 4-4 4 3 5-7"></path>
+        </svg>
+        <span class="gg-tab-label-desktop">กราฟวิเคราะห์สด</span>
+        <span class="gg-tab-label-mobile">กราฟ</span>
+      </button>
+    </nav>
+
+    <div class="gg-topbar-right header-actions">
+      <button type="button" id="nightVisionBtn" class="gg-icon-btn" hidden data-disable-night-vision="true"
+        aria-hidden="true" tabindex="-1" aria-label="โหมดไฟฉายสีแดง">
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+          <circle cx="12" cy="12" r="3"></circle>
+        </svg>
+      </button>
+
+      <button type="button" id="ggColorModeBtn" class="gg-icon-btn" aria-label="สลับโหมดสว่างหรือมืด" title="สลับโหมดสว่าง/มืด">
+        <svg class="gg-theme-icon-sun gg-svg-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+          stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <circle cx="12" cy="12" r="4"></circle>
+          <path d="M12 2v2M12 20v2m-7.07-14.93 1.41 1.41m11.32 11.32 1.41 1.41M2 12h2m16 0h2M6.34 17.66l-1.41 1.41M19.07 4.93l-1.41 1.41"></path>
+        </svg>
+        <svg class="gg-theme-icon-moon gg-svg-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+          stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <path d="M12 3a6 6 0 0 0 9 9 9 9 0 1 1-9-9Z"></path>
+        </svg>
+      </button>
+
+      <button type="button" class="gg-icon-btn" id="openGuideBtn" aria-label="เปิดคู่มือการใช้งาน" title="คู่มือสรุปบทเรียน">
+        <svg class="gg-svg-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"
+          stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <circle cx="12" cy="12" r="10"></circle>
+          <path d="M9.09 9a3 3 0 0 1 5.83 1c0 2-3 3-3 3"></path>
+          <path d="M12 17h.01"></path>
+        </svg>
+      </button>
+    </div>
+  </header>
+
+  <aside id="controlSidebar" class="gg-aurora-sidebar" aria-label="แผงควบคุมงานและพลังงาน">
+    <div class="gg-aurora-surface">
+      <div class="gg-aurora-glow" aria-hidden="true"></div>
+      <div class="gg-sidebar-header">
+        <h2 class="gg-sidebar-title">ควบคุมการทดลอง</h2>
+        <button type="button" id="ggSidebarCloseBtn" class="gg-icon-btn" aria-label="ปิดแผงควบคุม">
+          <svg class="gg-svg-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round">
+            <path d="M18 6 6 18M6 6l12 12"></path>
+          </svg>
+        </button>
+      </div>
+      <div class="gg-sidebar-body">
+        <div class="we-sb-tabs" role="tablist" aria-label="แท็บย่อยแผงควบคุม">
+          <button type="button" class="we-sb-tab is-active" data-sb-tab="params" role="tab" aria-selected="true">ตัวแปร</button>
+          <button type="button" class="we-sb-tab" data-sb-tab="discover" role="tab" aria-selected="false">ภารกิจ</button>
+          <button type="button" class="we-sb-tab" data-sb-tab="layers" role="tab" aria-selected="false">แสดงผล</button>
+        </div>
+
+        <div class="we-sb-pane" data-sb-pane="params">
+          <div class="we-seg we-charts-param-switch" id="weChartsParamSwitch" hidden role="group" aria-label="เลือกหัวข้อตัวแปรสำหรับกราฟ">
+            <button type="button" class="we-seg-btn is-active" data-chart-param="1A">งานคงตัว</button>
+            <button type="button" class="we-seg-btn" data-chart-param="2A">สปริง</button>
+            <button type="button" class="we-seg-btn" data-chart-param="3A">ห่วงโค้ง</button>
+            <button type="button" class="we-seg-btn" data-chart-param="4A">กว้าน</button>
+          </div>
+
+          <!-- Mode 1A: Constant Angled Force -->
+          <div class="gg-rpg-card we-card we-subview-group" data-param-subview="1A">
+            <h3 class="we-card-title">ลากกล่องทำมุม <span data-latex="\theta">θ</span> บนโต๊ะแล็บ</h3>
+            <div class="we-field">
+              <div class="we-field-head"><label for="slMassKg">มวลกล่อง (<span data-latex="m">m</span>)</label><span class="we-val" id="slMassKgVal">5.0 kg</span></div>
+              <input type="range" id="slMassKg" min="1" max="15" step="0.5" value="5">
+            </div>
+            <div class="we-field">
+              <div class="we-field-head"><label for="slPullForce">แรงดึง (<span data-latex="F">F</span>)</label><span class="we-val" id="slPullForceVal">40 N</span></div>
+              <input type="range" id="slPullForce" min="5" max="120" step="1" value="40">
+            </div>
+            <div class="we-field">
+              <div class="we-field-head"><label for="slPullAngle">มุมดึง (<span data-latex="\theta">θ</span>)</label><span class="we-val" id="slPullAngleVal">30°</span></div>
+              <input type="range" id="slPullAngle" min="0" max="80" step="1" value="30">
+              <p class="we-field-hint">เมื่อเพิ่ม <span data-latex="\theta">θ</span> แรงแนวฉาก <span data-latex="N = mg - F\sin\theta">N = mg − F sinθ</span> จะลดลง</p>
+            </div>
+            <div class="we-field">
+              <div class="we-field-head"><label for="slMuK">ความเสียดทาน (<span data-latex="\mu_k">μk</span>)</label><span class="we-val" id="slMuKVal">0.30</span></div>
+              <input type="range" id="slMuK" min="0" max="0.80" step="0.05" value="0.30">
+            </div>
+            <button type="button" class="we-mini-btn" id="btnResetCam1">รีเซ็ตมุมกล้อง 3 มิติ</button>
+          </div>
+
+          <!-- Mode 1B: Variable Force F(x) -->
+          <div class="gg-rpg-card we-card we-subview-group" data-param-subview="1B" hidden>
+            <h3 class="we-card-title">งานของแรงแปรผัน <span data-latex="F(x)">F(x)</span></h3>
+            <div class="we-seg">
+              <button type="button" class="we-seg-btn is-active" data-var-profile="spring">สปริงเชิงเส้น</button>
+              <button type="button" class="we-seg-btn" data-var-profile="trapezoid">คางหมู</button>
+              <button type="button" class="we-seg-btn" data-var-profile="sign-change">บวก/ลบ</button>
+            </div>
+            <div class="we-field">
+              <div class="we-field-head"><label for="slVarPeak">ขนาดแรงสูงสุด (<span data-latex="F_{\max}">Fmax</span>)</label><span class="we-val" id="slVarPeakVal">80 N</span></div>
+              <input type="range" id="slVarPeak" min="20" max="150" step="5" value="80">
+            </div>
+            <div class="we-field">
+              <div class="we-field-head"><label for="slVarX">ตำแหน่ง (<span data-latex="x">x</span>)</label><span class="we-val" id="slVarXVal">4.0 m</span></div>
+              <input type="range" id="slVarX" min="0" max="8" step="0.1" value="4.0">
+            </div>
+          </div>
+
+          <!-- Mode 2: Spring & Rough Incline -->
+          <div class="gg-rpg-card we-card we-subview-group" data-param-subview="2" hidden>
+            <h3 class="we-card-title">สปริงยิงมวลขึ้นพื้นเอียง</h3>
+            <div class="we-field">
+              <div class="we-field-head"><label for="slSpringK">ค่านิจสปริง (<span data-latex="k">k</span>)</label><span class="we-val" id="slSpringKVal">300 N/m</span></div>
+              <input type="range" id="slSpringK" min="80" max="600" step="10" value="300">
+            </div>
+            <div class="we-field">
+              <div class="we-field-head"><label for="slSpringX0">ระยะอัดสปริง (<span data-latex="x_0">x0</span>)</label><span class="we-val" id="slSpringX0Val">0.65 m</span></div>
+              <input type="range" id="slSpringX0" min="0.20" max="1.10" step="0.05" value="0.65">
+            </div>
+            <div class="we-field">
+              <div class="we-field-head"><label for="slInclineDeg">มุมพื้นเอียง (<span data-latex="\alpha">α</span>)</label><span class="we-val" id="slInclineDegVal">30°</span></div>
+              <input type="range" id="slInclineDeg" min="10" max="55" step="1" value="30">
+            </div>
+            <div class="we-field">
+              <div class="we-field-head"><label for="slMuK2">ความเสียดทาน (<span data-latex="\mu_k">μk</span>)</label><span class="we-val" id="slMuK2Val">0.20</span></div>
+              <input type="range" id="slMuK2" min="0" max="0.75" step="0.05" value="0.20">
+            </div>
+            <button type="button" class="we-mini-btn" id="btnResetCam2">รีเซ็ตมุมกล้อง 3 มิติ</button>
+          </div>
+
+          <!-- Mode 3: Roller Coaster Loop-the-Loop -->
+          <div class="gg-rpg-card we-card we-subview-group" data-param-subview="3" hidden>
+            <h3 class="we-card-title">รางโค้ง &amp; ห่วงตีลังกา (<span data-latex="2.5R">2.5R</span>)</h3>
+            <div class="we-seg">
+              <button type="button" class="we-seg-btn" data-coaster-preset="below-critical"><span data-latex="2.0R">2.0R</span> หลุดโค้ง!</button>
+              <button type="button" class="we-seg-btn is-active" data-coaster-preset="critical"><span data-latex="2.5R">2.5R</span> วิกฤต</button>
+              <button type="button" class="we-seg-btn" data-coaster-preset="safe"><span data-latex="3.2R">3.2R</span> ปลอดภัย</button>
+            </div>
+            <div class="we-field">
+              <div class="we-field-head"><label for="slCoasterH">ความสูงปล่อย (<span data-latex="h_0/R">h0/R</span>)</label><span class="we-val" id="slCoasterHVal">2.50 R</span></div>
+              <input type="range" id="slCoasterH" min="1.2" max="3.8" step="0.05" value="2.5">
+            </div>
+            <div class="we-field">
+              <div class="we-field-head"><label for="slCoasterMu">ความเสียดทานราง (<span data-latex="\mu_k">μk</span>)</label><span class="we-val" id="slCoasterMuVal">0.00</span></div>
+              <input type="range" id="slCoasterMu" min="0" max="0.15" step="0.01" value="0">
+            </div>
+            <div class="we-btn-row">
+              <button type="button" class="we-mini-btn is-accent" id="btnJumpLoopTop">ดูจุดยอดห่วง</button>
+              <button type="button" class="we-mini-btn" id="btnResetCam3">รีเซ็ตมุมกล้อง</button>
+            </div>
+          </div>
+
+          <!-- Mode 4: Power & Winch Hoist -->
+          <div class="gg-rpg-card we-card we-subview-group" data-param-subview="4" hidden>
+            <h3 class="we-card-title">มอเตอร์กว้าน &amp; กำลังเครื่องกล</h3>
+            <div class="we-seg">
+              <button type="button" class="we-seg-btn is-active" data-hoist-preset="vertical">ยกแนวดิ่ง 90°</button>
+              <button type="button" class="we-seg-btn" data-hoist-preset="incline">พื้นเอียง 30°</button>
+            </div>
+            <div class="we-field">
+              <div class="we-field-head"><label for="slHoistPMax">กำลังสูงสุด (<span data-latex="P_{\max}">Pmax</span>)</label><span class="we-val" id="slHoistPMaxVal">1,500 W</span></div>
+              <input type="range" id="slHoistPMax" min="500" max="4000" step="100" value="1500">
+            </div>
+            <div class="we-field">
+              <div class="we-field-head"><label for="slHoistMass">มวลน้ำหนัก (<span data-latex="m">m</span>)</label><span class="we-val" id="slHoistMassVal">50 kg</span></div>
+              <input type="range" id="slHoistMass" min="10" max="150" step="5" value="50">
+            </div>
+            <div class="we-field">
+              <div class="we-field-head"><label for="slMotorEff">ประสิทธิภาพมอเตอร์ (<span data-latex="\eta">η</span>)</label><span class="we-val" id="slMotorEffVal">80%</span></div>
+              <input type="range" id="slMotorEff" min="40" max="100" step="5" value="80">
+            </div>
+            <button type="button" class="we-mini-btn" id="btnResetCam4">รีเซ็ตมุมกล้อง 3 มิติ</button>
+          </div>
+        </div>
+
+        <div class="we-sb-pane" data-sb-pane="discover" hidden>
+          <div class="gg-rpg-card we-card">
+            <h3 class="we-card-title">ภารกิจทดลองอัตโนมัติ (8 ภารกิจ)</h3>
+            <div id="weMissionList"></div>
+          </div>
+          <div class="gg-rpg-card we-card">
+            <h3 class="we-card-title">กรณีศึกษาด่วน (10 กรณี)</h3>
+            <div id="weScenarioList"></div>
+          </div>
+        </div>
+
+        <div class="we-sb-pane" data-sb-pane="layers" hidden>
+          <div class="gg-rpg-card we-card">
+            <h3 class="we-card-title">เวกเตอร์และป้ายกำกับ</h3>
+            <label class="we-switch-row" for="chkShowVel">
+              <span>เวกเตอร์ความเร็ว <span data-latex="v">v</span> (เขียว)</span>
+              <input type="checkbox" id="chkShowVel" checked>
+            </label>
+            <label class="we-switch-row" for="chkShowForce">
+              <span>เวกเตอร์แรง <span data-latex="F">F</span> / <span data-latex="F_s">Fs</span> / <span data-latex="f_k">fk</span> (ส้มแดง)</span>
+              <input type="checkbox" id="chkShowForce" checked>
+            </label>
+            <label class="we-switch-row" for="chkShowSecondary">
+              <span>แสดงป้ายกำกับรอง</span>
+              <input type="checkbox" id="chkShowSecondary" checked>
+            </label>
+            <label class="we-switch-row" for="chkShowFbd">
+              <span>แผนภาพแรงอิสระ (FBD)</span>
+              <input type="checkbox" id="chkShowFbd">
+            </label>
+            <label class="we-switch-row" for="chkShowMechBar">
+              <span>แสดงกล่องสรุปกลไก</span>
+              <input type="checkbox" id="chkShowMechBar" checked>
+            </label>
+          </div>
+        </div>
+
+        <div id="ggLabSwitcherSlot" class="gg-lab-switcher-slot"></div>
+      </div>
+    </div>
+  </aside>
+
+  <main class="gg-workspace-main">
+    <section id="panelStage" class="we-stage-panel" aria-label="พื้นที่จำลองงานและพลังงาน 3 มิติ">
+      <div class="we-canvas-wrap">
+        <canvas id="weCanvas" tabindex="0" aria-label="ภาพจำลอง 3 มิติ งานและพลังงาน"></canvas>
+      </div>
+
+      <div class="we-stage-top">
+        <div class="we-toolbar-pill" id="weSubViewBar" role="group" aria-label="มุมมองย่อย"></div>
+        <div class="we-toolbar-pill we-view-pill" role="group" aria-label="รูปแบบการแสดงภาพ">
+          <button type="button" class="we-chip-btn is-active" id="weView3dBtn" data-view-mode="3d" aria-pressed="true">3 มิติ</button>
+          <button type="button" class="we-chip-btn" id="weViewDiagramBtn" data-view-mode="diagram" aria-pressed="false">Diagram</button>
+          <button type="button" class="we-chip-btn" id="weViewCompareBtn" data-view-mode="compare" aria-pressed="false">เทียบคู่</button>
+          <span class="we-sep" aria-hidden="true"></span>
+          <button type="button" class="we-chip-btn" id="weFbdBtn" aria-pressed="false" title="เปิดหรือปิดแผนภาพแรงอิสระ (FBD)">FBD</button>
+          <span class="we-sep" aria-hidden="true"></span>
+          <button type="button" class="we-chip-btn" id="weDisplayBtn" aria-expanded="false" aria-controls="weDisplayPopover">แสดงผล</button>
+        </div>
+      </div>
+
+      <aside class="we-mech-bar" id="weMechanismBar" aria-live="polite">
+        <div class="we-mech-head">
+          <strong id="weMechTitle">งานจากแรงดึงทำมุม θ</strong>
+          <button type="button" class="we-mini-btn" id="weMechCloseBtn" aria-label="ซ่อนสรุปกลไก">ซ่อน</button>
+        </div>
+        <div id="weMechFormula" class="we-mech-formula"></div>
+        <div id="weMechBody">ปรับมุมดึง θ เพื่อสังเกตการเปลี่ยนแปลงของแรงแนวฉาก N และแรงเสียดทาน fk</div>
+      </aside>
+
+      <aside class="we-mission-hud" id="weMissionHud" hidden aria-live="polite">
+        <div class="we-mech-head">
+          <div><strong id="weMissionHudTitle">ภารกิจ</strong><span class="we-mission-badge" id="weMissionHudBadge">0/2</span></div>
+          <button type="button" class="we-mini-btn" id="weMissionHudCloseBtn">ปิด</button>
+        </div>
+        <p class="we-mission-goal" id="weMissionHudGoal"></p>
+        <ul class="we-mission-checks" id="weMissionHudChecks"></ul>
+        <div class="we-mission-hint" id="weMissionHudHint" hidden></div>
+        <div class="we-mission-actions">
+          <button type="button" class="we-mini-btn" id="weMissionHintBtn">คำใบ้</button>
+          <button type="button" class="we-mini-btn is-accent" id="weMissionSolveBtn">จัดค่าให้ตรงเงื่อนไข</button>
+        </div>
+      </aside>
+
+      <div class="we-first-tip" id="weFirstTimeTip" hidden>
+        <span>ลากหมุนมุมกล้อง 3 มิติ • กดเทียบคู่ + FBD เพื่อดูเวกเตอร์</span>
+        <button type="button" class="we-tip-close" id="weTipCloseBtn" aria-label="ปิดคำแนะนำ">&times;</button>
+      </div>
+
+      <div class="we-quick-wrap" id="weQuickWrap" hidden>
+        <div class="we-quick-bar" id="weQuickBar" role="region" aria-label="ปรับตัวแปรด่วน"></div>
+      </div>
+
+      <aside class="we-mini-chart" id="weMiniChartCard" aria-label="กราฟสดคู่ภาพจำลอง">
+        <div class="we-mini-chart-head">
+          <div class="we-mini-tabs" role="tablist" aria-label="สลับมุมมองกราฟจิ๋ว">
+            <button type="button" class="we-mini-tab is-active" id="weMiniTabBars" data-mini-view="bars" role="tab" aria-selected="true">แท่งพลังงาน</button>
+            <button type="button" class="we-mini-tab" id="weMiniTabCurve" data-mini-view="curve" role="tab" aria-selected="false">กราฟเส้น</button>
+          </div>
+          <div class="we-mini-actions">
+            <button type="button" class="we-mini-icon-btn we-split-btn" id="weSplitBtn" aria-pressed="false" title="ขยายดูกราฟแบบจอคู่ 50:50" aria-label="ขยายกราฟ">ขยาย</button>
+            <button type="button" class="we-mini-icon-btn" id="weMiniCollapseBtn" title="พับหรือกางกราฟจิ๋ว" aria-label="พับกราฟ">พับ</button>
+          </div>
+        </div>
+        <canvas id="weMiniChartCanvas" class="we-mini-chart-canvas"></canvas>
+      </aside>
+
+      <div class="we-dock-wrap" id="weControlDock">
+        <div class="we-dock" role="toolbar" aria-label="ควบคุมเวลาการจำลอง">
+          <button type="button" class="we-dock-btn is-primary" id="wePlayBtn" aria-label="เล่นหรือหยุดแอนิเมชัน" title="เล่น / หยุด">
+            <svg class="we-icon-play" width="16" height="16" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+              <path d="M8 5v14l11-7Z"></path>
+            </svg>
+            <svg class="we-icon-pause" width="16" height="16" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+              <path d="M6 5h4v14H6ZM14 5h4v14h-4Z"></path>
+            </svg>
+          </button>
+          <button type="button" class="we-dock-btn" id="weSpeedBtn" title="เปลี่ยนความเร็วภาพช้า">1×</button>
+          <button type="button" class="we-dock-btn" id="weResetBtn">รีเซ็ต</button>
+          <button type="button" class="we-dock-btn we-quick-toggle" id="weQuickToggleBtn" aria-expanded="false" title="เปิดหรือปิดแถบปรับค่าด่วน">ปรับค่า</button>
+          <span class="we-dock-status" id="weDockStatus">N 29.0 N • fk 8.7 N</span>
+        </div>
+      </div>
+    </section>
+
+    <section id="panelCharts" class="we-charts-panel" hidden aria-label="กราฟวิเคราะห์ข้อมูลสด">
+      <div class="we-charts-header">
+        <h2>กราฟวิเคราะห์งานและพลังงาน</h2>
+        <p>เปรียบเทียบการถ่ายโอนพลังงานกล 5 แท่ง งานสุทธิตามมุมดึง สปริงบนพื้นเอียง แรงแนวฉากในห่วงตีลังกา และกำลังมอเตอร์กว้าน</p>
+      </div>
+      <div class="we-chart-grid">
+        <article class="we-chart-card we-chart-card-wide">
+          <h2>กราฟแท่งอนุรักษ์พลังงานสด 5 แท่ง (<span data-latex="E_k">Ek</span> • <span data-latex="E_p">Ep</span> • <span data-latex="E_s">Es</span> • <span data-latex="E_{\mathrm{th}}">Eth</span> • <span data-latex="E_{\mathrm{total}}">Eรวม</span>)</h2>
+          <div class="chart-formula" data-latex="E_{\mathrm{total}} = E_k + E_p + E_s + E_{\mathrm{th}}">E_total = Ek + Ep + Es + Eth</div>
+          <p>เส้นประอ้างอิงพลังงานตั้งต้น 100% แสดงการเปลี่ยนรูปพลังงานและความร้อนสะสม</p>
+          <canvas id="weChartConservation" class="we-chart-canvas"></canvas>
+        </article>
+        <article class="we-chart-card">
+          <h2>งานสุทธิ <span data-latex="W_{\mathrm{net}}">Wnet</span> เทียบกับมุมดึง <span data-latex="\theta">θ</span></h2>
+          <div class="chart-formula" data-latex="W_{\mathrm{net}} = (F\cos\theta - \mu_k(mg - F\sin\theta))s">Wnet = (F cosθ − μk(mg − F sinθ))s</div>
+          <p>เห็นจุดยอดมุมดึงประหยัดแรงที่สุดที่ <span data-latex="\tan\theta = \mu_k">tanθ = μk</span></p>
+          <canvas id="weChartWorkAngle" class="we-chart-canvas"></canvas>
+        </article>
+        <article class="we-chart-card">
+          <h2>พลังงานสปริง พลังงานกล และความร้อนบนพื้นเอียง</h2>
+          <div class="chart-formula" data-latex="\frac{1}{2}kx_0^2 = mgh + \mu_k mg\cos\alpha\cdot s + \frac{1}{2}mv^2">½kx0² = mgh + μk mg cosα·s + ½mv²</div>
+          <p>สีฟ้า <span data-latex="E_s">Es</span> • สีเขียว <span data-latex="E_p">Ep</span> • สีเหลือง <span data-latex="E_k">Ek</span> • สีส้ม <span data-latex="E_{\mathrm{th}}">Eth</span></p>
+          <canvas id="weChartSpringIncline" class="we-chart-canvas"></canvas>
+        </article>
+        <article class="we-chart-card">
+          <h2>แรงแนวฉาก <span data-latex="N/mg">N/mg</span> รอบห่วงตีลังกา</h2>
+          <div class="chart-formula" data-latex="N(\theta) = mg\left(\frac{2h_0}{R} - 2 + 3\cos\theta\right)">N(θ) = mg(2h0/R − 2 + 3 cosθ)</div>
+          <p>เส้นประเขียวคือ <span data-latex="h_0 = 2.5R">h0 = 2.5R</span> พอดี • ต่ำกว่าเส้นแดง <span data-latex="N = 0">N = 0</span> รถหลุดโค้ง</p>
+          <canvas id="weChartCoaster" class="we-chart-canvas"></canvas>
+        </article>
+        <article class="we-chart-card">
+          <h2>กำลัง <span data-latex="P(t)">P(t)</span> และความเร็วปลาย <span data-latex="v(t)">v(t)</span> ของมอเตอร์กว้าน</h2>
+          <div class="chart-formula" data-latex="P = Fv \implies v_{\max} = \frac{P_{\max}}{mg\sin\alpha + f_k}">P = Fv ⇒ vmax = Pmax / (mg sinα + fk)</div>
+          <p>สีส้ม <span data-latex="P_{\mathrm{out}}(t)">P_out(t)</span> • สีเขียว <span data-latex="v(t)">v(t)</span> ลู่เข้าความเร็วปลาย <span data-latex="v_{\max}">vmax</span></p>
+          <canvas id="weChartPower" class="we-chart-canvas"></canvas>
+        </article>
+      </div>
+    </section>
+  </main>
+
+  <div class="we-popover" id="weDisplayPopover" hidden>
+    <div class="we-popover-head">
+      <h3>ตั้งค่าการแสดงผล</h3>
+      <button type="button" class="we-icon-close" id="weDisplayCloseBtn" aria-label="ปิดหน้าต่างแสดงผล">&times;</button>
+    </div>
+    <label class="we-switch-row" for="popShowVel">
+      <span>เวกเตอร์ความเร็ว <span data-latex="v">v</span></span>
+      <input type="checkbox" id="popShowVel" checked>
+    </label>
+    <label class="we-switch-row" for="popShowForce">
+      <span>เวกเตอร์แรง <span data-latex="F">F</span> / <span data-latex="F_s">Fs</span> / <span data-latex="f_k">fk</span></span>
+      <input type="checkbox" id="popShowForce" checked>
+    </label>
+    <label class="we-switch-row" for="popShowSecondary">
+      <span>ป้ายกำกับรอง</span>
+      <input type="checkbox" id="popShowSecondary" checked>
+    </label>
+    <label class="we-switch-row" for="popShowFbd">
+      <span>แผนภาพแรงอิสระ (FBD)</span>
+      <input type="checkbox" id="popShowFbd">
+    </label>
+    <label class="we-switch-row" for="popShowMechBar">
+      <span>กล่องสรุปกลไก</span>
+      <input type="checkbox" id="popShowMechBar" checked>
+    </label>
+    <div class="we-pop-actions">
+      <button type="button" class="we-mini-btn" id="weMechToggleBtn" aria-pressed="true">ซ่อน/แสดงสรุปกลไก</button>
+      <button type="button" class="we-mini-btn is-accent" id="btnExportDiagramPng" hidden>ส่งออก Diagram PNG</button>
+    </div>
+  </div>
+
+  <dialog id="guideDialog" class="we-guide-dialog" aria-labelledby="guideTitle">
+    <div class="we-guide-head">
+      <h2 id="guideTitle">คู่มือสรุป: งานและพลังงาน</h2>
+      <button type="button" class="we-icon-close" id="closeGuideBtn" aria-label="ปิดคู่มือ">&times;</button>
+    </div>
+    <p><strong>1. งานของแรงคงตัว &amp; แปรผัน:</strong> <span data-latex="W = Fs\cos\theta - f_k s = \Delta E_k">W = Fs cosθ − fk s = ΔEk</span> และ <span data-latex="W = \int_{x_1}^{x_2} F(x)\,dx">W = ∫F(x) dx</span> เมื่อ <span data-latex="F\sin\theta \ge mg">F sinθ ≥ mg</span> กล่องจะลอยตัว (<span data-latex="N = 0">N = 0</span>)</p>
+    <p><strong>2. พลังงานสปริง &amp; พื้นเอียง:</strong> <span data-latex="\frac{1}{2}kx_0^2 = mgh + \mu_k mg\cos\alpha\cdot s + \frac{1}{2}mv^2">½kx0² = mgh + μk mg cosα·s + ½mv²</span> เมื่อ <span data-latex="\tan\alpha \le \mu_k">tanα ≤ μk</span> มวลจะติดค้างที่จุดสูงสุด</p>
+    <p><strong>3. ห่วงตีลังกา 2.5R:</strong> ที่ยอดห่วง <span data-latex="N + mg = \frac{mv^2}{R}">N + mg = mv²/R</span> ความสูงวิกฤตไร้ความเสียดทานคือ <span data-latex="h_{\min} = 2.5R">hmin = 2.5R</span> ได้ <span data-latex="v_{\mathrm{top}} = \sqrt{gR}">vtop = √(gR)</span> และหาก <span data-latex="h_0 < 2.5R">h0 &lt; 2.5R</span> รถจะหลุดโค้งเป็นวิถีโปรเจกไทล์</p>
+    <p><strong>4. กำลัง &amp; ประสิทธิภาพ:</strong> <span data-latex="P = Fv">P = Fv</span> เมื่อกำลังจำกัด <span data-latex="P_{\max}">Pmax</span> ความเร็วปลายคือ <span data-latex="v_{\max} = \frac{P_{\max}}{mg\sin\alpha + f_k}">vmax = Pmax/(mg sinα + fk)</span> และ <span data-latex="\eta = \frac{W_{\mathrm{out}}}{E_{\mathrm{in}}}\times 100\%">η = (Wout/Ein)×100%</span></p>
+  </dialog>
+
+  <script type="module">
+    import { initAuroraSidebar, toggleColorMode } from './share/aurora-sidebar.js?v=10';
+    import { initWorkAndEnergyApp } from './js/app.js?v=3';
+    initWorkAndEnergyApp({ initAuroraSidebar, toggleColorMode });
+  </script>
+</body>
+
+</html>
