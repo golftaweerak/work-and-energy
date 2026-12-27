@@ -5,9 +5,9 @@
 
 import { drawCleanLabel, flushCleanLabels, getCleanLabelColors } from '../../share/canvas-labels.js?v=10';
 import { getTikzPalette, drawProjectedVectorSet } from '../../share/realworld/tikz-diagram-core.js?v=10';
-import { makeCanvasMathOpts } from '../core/math-render.js?v=3';
-import { evaluatePowerHoistAt, samplePowerCurves } from '../core/physics-power.js?v=3';
-import { renderPowerWinch3D } from './pbr-lab-engine.js?v=3';
+import { makeCanvasMathOpts } from '../core/math-render.js?v=5';
+import { evaluatePowerHoistAt, samplePowerCurves } from '../core/physics-power.js?v=5';
+import { renderPowerWinch3D } from './pbr-lab-engine.js?v=5';
 
 export function drawPowerVelocityGraph(ctx, panelRect, simData, params, { isDark = true, pal = getCleanLabelColors(isDark), compact = false } = {}) {
   const gx = panelRect.x;
@@ -67,7 +67,7 @@ export function drawPowerVelocityGraph(ctx, panelRect, simData, params, { isDark
 
   const labelBox = { x: gx - 50, y: gy - 12, w: gw + 68, h: gh + 28 };
   drawCleanLabel(ctx, `v_max=${sol.vMax.toFixed(2)}`, gx + gw - 6, yTerm - 8, labelBox, makeCanvasMathOpts({ isDark, align: 'right', color: '#34d399', fontSize: 9.5, palette: pal }));
-  drawCleanLabel(ctx, compact ? 'P(t) • v(t)' : 'ส้ม: P_out(t)  •  เขียว: v(t) → v_max', gx + gw * 0.5, gy + gh + 10, labelBox, makeCanvasMathOpts({ isDark, tier: 'secondary', fontSize: 9.5, palette: pal }));
+  drawCleanLabel(ctx, compact ? 'P(t) • v(t)' : 'ส้ม: Pout(t)  •  เขียว: v(t) → vmax', gx + gw * 0.5, gy + gh + 10, labelBox, makeCanvasMathOpts({ isDark, tier: 'secondary', fontSize: 9.5, palette: pal }));
   ctx.restore();
 }
 
@@ -79,7 +79,8 @@ export function renderMode4Power(ctx, rect, state, cam, { isDark = true, hideBot
     pMaxW: state.hoistPMaxW ?? 1500,
     motorEffPct: state.motorEffPct ?? 80,
     angleDeg: state.hoistAngleDeg ?? 90,
-    muK: state.hoistMuK ?? 0
+    muK: state.hoistMuK ?? 0,
+    g: state.g
   };
   const simData = evaluatePowerHoistAt(state.simTime4 ?? 0, params);
   const sol = simData.solution;
@@ -88,6 +89,7 @@ export function renderMode4Power(ctx, rect, state, cam, { isDark = true, hideBot
   const stageRect = { x: rect.x, y: rect.y, w: rect.w, h: Math.max(120, rect.h - bottomH) };
 
   const res3d = renderPowerWinch3D(ctx, stageRect, simData, state, cam, isDark);
+  if (!res3d.rendered) return { fellBack: true };
   if (res3d.rendered) {
     drawProjectedVectorSet(ctx, res3d.vectors, tPal, { useHalo: true });
     const q = [];

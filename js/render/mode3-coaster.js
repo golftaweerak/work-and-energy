@@ -5,9 +5,9 @@
 
 import { drawCleanLabel, flushCleanLabels, getCleanLabelColors } from '../../share/canvas-labels.js?v=10';
 import { getTikzPalette, drawProjectedVectorSet } from '../../share/realworld/tikz-diagram-core.js?v=10';
-import { makeCanvasMathOpts } from '../core/math-render.js?v=3';
-import { evaluateCoasterAt, sampleCoasterLoopNormals } from '../core/physics-coaster.js?v=3';
-import { renderCoasterLab3D } from './pbr-lab-engine.js?v=3';
+import { makeCanvasMathOpts } from '../core/math-render.js?v=5';
+import { evaluateCoasterAt, sampleCoasterLoopNormals } from '../core/physics-coaster.js?v=5';
+import { renderCoasterLab3D } from './pbr-lab-engine.js?v=5';
 
 export function drawCoasterNormalStrip(ctx, panelRect, simData, params, { isDark = true, pal = getCleanLabelColors(isDark), compact = false } = {}) {
   const gx = panelRect.x;
@@ -82,7 +82,8 @@ export function renderMode3Coaster(ctx, rect, state, cam, { isDark = true, hideB
     radiusM: state.coasterR ?? 2.0,
     hRatio: state.coasterHRatio ?? 2.5,
     massKg: state.coasterMassKg ?? 2.0,
-    muK: state.coasterMuK ?? 0
+    muK: state.coasterMuK ?? 0,
+    g: state.g
   };
   const simData = evaluateCoasterAt(state.simTime3 ?? 0, params);
   const sol = simData.solution;
@@ -91,6 +92,7 @@ export function renderMode3Coaster(ctx, rect, state, cam, { isDark = true, hideB
   const stageRect = { x: rect.x, y: rect.y, w: rect.w, h: Math.max(120, rect.h - bottomH) };
 
   const res3d = renderCoasterLab3D(ctx, stageRect, simData, state, cam, isDark);
+  if (!res3d.rendered) return { fellBack: true };
   if (res3d.rendered) {
     drawProjectedVectorSet(ctx, res3d.vectors, tPal, { useHalo: true });
     const q = [];

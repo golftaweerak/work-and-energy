@@ -28,9 +28,11 @@ import {
   WATTS_PER_HP,
   solvePowerHoist,
   evaluatePowerHoistAt,
-  samplePowerCurves
+  samplePowerCurves,
+  computeExternalTangent2D,
+  computePowerHoistRig3D
 } from '../js/core/physics-power.js';
-import { QUICK_SCENARIOS, computeDynamicMechanismSummary } from '../js/core/scenarios.js';
+import { QUICK_SCENARIOS, computeDynamicMechanismSummary, WE_BRIDGE_SCHEMA } from '../js/core/scenarios.js';
 import { LAB_MISSIONS, evaluateMission } from '../js/core/missions.js';
 import { tokenizeCanvasMath, renderOfflineTexToHtml, renderOfflineMixedHtml } from '../js/core/math-render.js';
 import { renderMode1Work } from '../js/render/mode1-work.js';
@@ -250,8 +252,11 @@ test('Hygiene: Zero Emoji, Zero CDN, Zero Curriculum Abbreviations, Night-Vision
   assert.equal(/<(?:link|script)[^>]+(?:href|src)=["']https?:\/\//i.test(html), false, 'index.html must have zero external CDNs');
   assert.ok((html.match(/data-latex="/g) || []).length >= 16);
 
-  const css = fs.readFileSync(path.join(ROOT, 'styles/main.css'), 'utf8');
-  assert.match(css, /#weCanvas[\s\S]*?touch-action:\s*none;/);
+  const shellCssPath = fs.existsSync(path.join(ROOT, 'share', 'physics-lab-shell.css'))
+    ? path.join(ROOT, 'share', 'physics-lab-shell.css')
+    : path.resolve(ROOT, '..', '..', 'share', 'physics-lab-shell.css');
+  const css = fs.readFileSync(shellCssPath, 'utf8');
+  assert.match(css, /\.pl-canvas[\s\S]*?touch-action:\s*none;/);
 
   const pbr = fs.readFileSync(path.join(ROOT, 'js/render/pbr-lab-engine.js'), 'utf8');
   assert.match(pbr, /physics-lab-core\.js/);
@@ -260,23 +265,101 @@ test('Hygiene: Zero Emoji, Zero CDN, Zero Curriculum Abbreviations, Night-Vision
 
   const app = fs.readFileSync(path.join(ROOT, 'js/app.js'), 'utf8');
   assert.match(app, /matchMedia\('\(max-width: 1099px\)'\)/);
-  assert.match(app, /printWhite:\s*true/);
+  assert.match(app, /attachSharedLabControls/);
+  const shellJsPath = fs.existsSync(path.join(ROOT, 'share', 'physics-lab-shell.js'))
+    ? path.join(ROOT, 'share', 'physics-lab-shell.js')
+    : path.resolve(ROOT, '..', '..', 'share', 'physics-lab-shell.js');
+  const shellJs = fs.readFileSync(shellJsPath, 'utf8');
+  assert.match(shellJs, /printWhite:\s*true/);
 
   const sw = fs.readFileSync(path.join(ROOT, 'sw.js'), 'utf8');
-  assert.match(sw, /CACHE_NAME\s*=\s*'work-and-energy-v3'/);
-  assert.match(sw, /ignoreSearch:\s*true/);
-  assert.match(sw, /physics-lab-core\.js/);
-  assert.match(sw, /tikz-diagram-core\.js/);
+  const swCorePath = fs.existsSync(path.join(ROOT, 'share', 'sw-core.js'))
+    ? path.join(ROOT, 'share', 'sw-core.js')
+    : path.resolve(ROOT, '..', '..', 'share', 'sw-core.js');
+  const swCore = fs.readFileSync(swCorePath, 'utf8');
+  assert.match(sw, /CACHE_NAME\s*=\s*'work-and-energy-v5'/);
+  assert.match(sw, /sw-core\.js/);
+  assert.match(swCore, /ignoreSearch:\s*true/);
+  assert.match(swCore, /physics-lab-core\.js/);
+  assert.match(swCore, /tikz-diagram-core\.js/);
+  assert.match(swCore, /physics-solvers\.js/);
+  assert.match(swCore, /sim-bridge\.js/);
 
   const toks = tokenizeCanvasMath('W_net = 120 J, E_th = 24 J, h_min = 2.5R, v_max = 3.1 m/s');
   assert.ok(toks.some((t) => t.kind === 'sub' && t.value === 'net'));
   assert.ok(toks.some((t) => t.kind === 'sub' && t.value === 'th'));
   assert.ok(toks.some((t) => t.kind === 'sub' && t.value === 'max'));
-  assert.match(renderOfflineTexToHtml('\\frac{1}{2}kx_0^2 = mgh'), /class="we-frac"/);
+  assert.match(renderOfflineTexToHtml('\\frac{1}{2}kx_0^2 = mgh'), /class="gg-frac"/);
   assert.match(renderOfflineMixedHtml('กำลัง $P_{\\max} = Fv$'), /<sub>/);
 
   const printPal = getTikzPalette(false, { transparentBg: true });
   assert.equal(printPal.halo, 'rgba(255, 255, 255, 0.94)');
+});
+
+test('v4 Shared Engine: physics-solvers, sim-bridge, g=9.8/10 missions, Mode 4 incline FBD & zero raw underscores', async () => {
+  const shareDir = fs.existsSync(path.join(ROOT, 'share', 'realworld', 'physics-solvers.js'))
+    ? path.join(ROOT, 'share')
+    : path.resolve(ROOT, '..', '..', 'share');
+  const { pathToFileURL } = await import('node:url');
+  const solvers = await import(pathToFileURL(path.join(shareDir, 'realworld', 'physics-solvers.js')).href);
+  const bridge = await import(pathToFileURL(path.join(shareDir, 'sim-bridge.js')).href);
+
+  assert.equal(solvers.resolveGravity({ urlSearch: '', isEmbed: false, storage: null }), 9.8);
+  assert.equal(solvers.resolveGravity({ urlSearch: '', isEmbed: true, storage: null }), 10);
+  assert.equal(solvers.resolveGravity({ urlSearch: '?g=9.81', isEmbed: true, storage: null }), 9.81);
+  assert.equal(solvers.resolveGravity({ urlSearch: '?g=50', isEmbed: false, storage: null }), 25);
+
+  const rk = solvers.integrateRK4({ y0: [1], t0: 0, tEnd: 1, dt: 0.01, derivFn: (y) => [-y[0]] });
+  assert.ok(Math.abs(rk.ys[rk.ys.length - 1][0] - Math.exp(-1)) < 1e-6);
+
+  const root = solvers.brentRoot((x) => x * x - 2, 1, 2);
+  assert.ok(Math.abs(root - Math.SQRT2) < 1e-9);
+  const area = solvers.integrateSimpson((x) => x * x, 0, 3, 20);
+  assert.ok(Math.abs(area - 9) < 1e-9);
+  const boris = solvers.stepBoris([0, 0, 0], [1, 0, 0], 0.01, 1, [0, 0, 0], [0, 0, 1]);
+  assert.ok(Math.abs(Math.hypot(...boris.vel) - 1) < 1e-9);
+  const eq = solvers.solveStaticEquilibrium2D([{ r: [-1, 0], F: [0, -10] }, { r: [1, 0], F: [0, -10] }, { r: [0, 0], F: [0, 20] }]);
+  assert.equal(eq.isEquilibrium, true);
+  const fric = solvers.solveCoulombFriction({ fParallel: 5, normalN: 10, muS: 0.2, muK: 0.6 });
+  assert.equal(fric.regime, 'static');
+  assert.equal(solvers.formatSI(1500, 'W', { digits: 1 }), '1.5 kW');
+
+  const pEmbed = bridge.parseSimBridgeParams('?embed=1&sub=3A&fbd=1');
+  assert.equal(pEmbed.isEmbed, true);
+  assert.equal(pEmbed.patch.activeMode, 'mode3');
+  assert.equal(pEmbed.patch.viewMode, 'diagram');
+  assert.equal(pEmbed.patch.g, 10);
+  assert.equal(pEmbed.patch.showFBD, true);
+  assert.equal(pEmbed.meta.mechOverride, false);
+  const snippet = bridge.buildQuizSnippet({ labSlug: 'work-and-energy', url: 'https://golftaweerak.github.io/work-and-energy/?sub=3A&g=10&embed=1', caption: 'ทดสอบ' });
+  assert.match(snippet, /sim:\s*\{\s*lab:\s*'work-and-energy'/);
+
+  // All 8 missions pass under both g = 9.8 and g = 10
+  for (const gVal of [9.8, 10]) {
+    for (const m of LAB_MISSIONS) {
+      const ev = evaluateMission(m.id, { ...m.solvePatch, g: gVal });
+      assert.ok(ev && ev.completed, `Mission ${m.id} failed at g=${gVal}`);
+    }
+  }
+
+  // Mode 4 incline FBD draws N and fk labels
+  const drawnText = [];
+  const fCtx = new Proxy(
+    {
+      fillText(t) { drawnText.push(String(t)); },
+      measureText(t) { return { width: String(t || '').length * 6.5 }; }
+    },
+    { get(t, p) { return p in t ? t[p] : () => {}; }, set(t, p, v) { t[p] = v; return true; } }
+  );
+  renderModeDiagram2D(fCtx, { x: 0, y: 0, w: 640, h: 420 }, {
+    activeMode: 'mode4', mode4SubView: '4A', hoistAngleDeg: 30, hoistMuK: 0.25, hoistMassKg: 50, hoistPMaxW: 1500, simTime4: 1.0, showFBD: true, g: 10
+  }, { isDark: false });
+  assert.ok(drawnText.some((t) => t === 'N'), 'Mode 4 incline FBD must draw N');
+  assert.ok(drawnText.some((t) => t === 'f' || t === 'fk'), 'Mode 4 incline FBD must draw fk');
+
+  // Zero raw underscores in visible HTML fallback text
+  const html = fs.readFileSync(path.join(ROOT, 'index.html'), 'utf8');
+  assert.equal(/E_total|P_out\(t\)|v_max/.test(html.replace(/data-latex="[^"]*"/g, '')), false, 'Visible HTML fallback must not contain raw underscores');
 });
 
 test('v2 Polish: Coaster non-self-intersecting geometry, SI unit guard & clean printWhite PNG', () => {
@@ -328,4 +411,121 @@ test('v2 Polish: Coaster non-self-intersecting geometry, SI unit guard & clean p
   assert.equal(pCtx.counts.roundRect, 0);
   assert.equal(pCtx.counts.strokeText, 0, 'printWhite must NOT emit halo strokeText');
   assert.ok(fills.some((f) => f.style === '#ffffff' && f.w === 800 && f.h === 450), 'printWhite must fill solid #ffffff');
+});
+
+test('Fix-All Regressions: brentRoot, RK4 eventFn t0, resolveGravity, -0 friction, formatSI, coaster μk>0 & 8/8 round-trip', async () => {
+  const shareDir = fs.existsSync(path.join(ROOT, 'share', 'realworld', 'physics-solvers.js'))
+    ? path.join(ROOT, 'share')
+    : path.resolve(ROOT, '..', '..', 'share');
+  const { pathToFileURL } = await import('node:url');
+  const solvers = await import(pathToFileURL(path.join(shareDir, 'realworld', 'physics-solvers.js')).href);
+  const bridge = await import(pathToFileURL(path.join(shareDir, 'sim-bridge.js')).href);
+
+  // 1) Steep brentRoot x^5 - 1e-5 = 0 on [0, 1] -> 0.1 (previously diverged!)
+  const rSteep = solvers.brentRoot((x) => x ** 5 - 1e-5, 0, 1);
+  assert.ok(Math.abs(rSteep - 0.1) < 1e-6, `Expected brentRoot ~0.1, got ${rSteep}`);
+
+  // 2) integrateRK4 must NOT trigger false event at t = t0 when y0 starts on y = 0
+  const proj = solvers.integrateRK4({
+    y0: [0, 10],
+    t0: 0,
+    tEnd: 3,
+    dt: 0.02,
+    derivFn: (y) => [y[1], -10],
+    eventFn: (y) => y[0]
+  });
+  assert.ok(proj.event && Math.abs(proj.event.t - 2.0) < 1e-5, `Expected landing at t=2.0, got ${proj.event?.t}`);
+
+  // 3) resolveGravity ignores whitespace/empty string and boolean false
+  assert.equal(solvers.resolveGravity({ urlSearch: '?g=%20', isEmbed: false, storage: null }), 9.8);
+  assert.equal(solvers.resolveGravity({ urlSearch: '', isEmbed: false, storage: { getItem: () => '   ' } }), 9.8);
+  assert.equal(solvers.normalizeGravity(false, 9.8), 9.8);
+
+  // 4) solveCoulombFriction never returns -0
+  const fZero = solvers.solveCoulombFriction({ fParallel: 0, normalN: 10 });
+  assert.equal(Object.is(fZero.fFriction, 0), true, 'Expected +0, not -0');
+
+  // 5) formatSI rounding boundary promotion
+  assert.equal(solvers.formatSI(999.999, 'N', { digits: 2 }), '1.00 kN');
+
+  // 6) sampleCoasterLoopNormals with muK > 0 matches solveCoasterTrack loop samples at 180 deg
+  const cParams = { hRatio: 4.0, muK: 0.10, radiusM: 2.0, massKg: 2.0, g: 9.8 };
+  const cSol = solveCoasterTrack(cParams);
+  assert.equal(cSol.completesLoop, true, 'Expected h=4.0R, muK=0.10 to complete the loop');
+  const cNorm = sampleCoasterLoopNormals(cParams, 36);
+  const topSample = cNorm.points.find((p) => Math.abs(p.deg - 180) < 1e-6);
+  assert.ok(topSample, 'Expected 180 deg sample');
+  const expectedTopRatio = cSol.nTop / cSol.mg;
+  assert.ok(Math.abs(topSample.nRatio - expectedTopRatio) < 0.02, `Expected ~${expectedTopRatio}, got ${topSample.nRatio}`);
+
+  // 7) 8/8 subview quiz link round-trip (serializeModeParams -> buildQuizEmbedUrl -> parseSimBridgeParams)
+  const cases = [
+    { sub: '1A', patch: { massKg: 8, pullForceN: 55, pullAngleDeg: 25, muK: 0.35, initialSpeedMs: 1.5, distanceM: 10, workProgress: 0.4 }, check: { massKg: 8, pullForceN: 55, pullAngleDeg: 25, muK: 0.35, initialSpeedMs: 1.5, distanceM: 10 } },
+    { sub: '1B', patch: { massKg: 6, varProfile: 'trapezoid', varPeakForceN: 95, varX: 4.5, initialSpeedMs: 2, distanceM: 12 }, check: { massKg: 6, varProfile: 'trapezoid', varPeakForceN: 95, varX: 4.5, initialSpeedMs: 2, distanceM: 12 } },
+    { sub: '2A', patch: { massKg2: 3.5, springK: 420, springX0: 0.65, inclineDeg: 35, muK2: 0.22 }, check: { massKg2: 3.5, springK: 420, springX0: 0.65, inclineDeg: 35, muK2: 0.22 } },
+    { sub: '2B', patch: { massKg2: 4.0, springK: 300, springX0: 0.55, inclineDeg: 25, muK2: 0.18 }, check: { massKg2: 4.0, springK: 300, springX0: 0.55, inclineDeg: 25, muK2: 0.18 } },
+    { sub: '3A', patch: { coasterR: 2.5, coasterHRatio: 3.1, coasterMassKg: 3.0, coasterMuK: 0.08 }, check: { coasterR: 2.5, coasterHRatio: 3.1, coasterMassKg: 3.0, coasterMuK: 0.08 } },
+    { sub: '3B', patch: { coasterR: 1.8, coasterHRatio: 2.5, coasterMassKg: 2.5, coasterMuK: 0.05 }, check: { coasterR: 1.8, coasterHRatio: 2.5, coasterMassKg: 2.5, coasterMuK: 0.05 } },
+    { sub: '4A', patch: { hoistMassKg: 65, hoistPMaxW: 2200, motorEffPct: 85, hoistAngleDeg: 30, hoistMuK: 0.2 }, check: { hoistMassKg: 65, hoistPMaxW: 2200, motorEffPct: 85, hoistAngleDeg: 30, hoistMuK: 0.2 } },
+    { sub: '4B', patch: { hoistMassKg: 45, hoistPMaxW: 1600, motorEffPct: 75, hoistAngleDeg: 90, hoistMuK: 0.0 }, check: { hoistMassKg: 45, hoistPMaxW: 1600, motorEffPct: 75, hoistAngleDeg: 90, hoistMuK: 0.0 } }
+  ];
+  for (const c of cases) {
+    const modeParams = bridge.serializeModeParams(c.patch, c.sub, WE_BRIDGE_SCHEMA);
+    const url = bridge.buildQuizEmbedUrl({
+      standaloneUrl: 'https://golftaweerak.github.io/work-and-energy/',
+      sub: c.sub,
+      view: 'compare',
+      fbd: true,
+      g: 10,
+      modeParams,
+      includeEmbed: true
+    });
+    const parsed = bridge.parseSimBridgeParams(new URL(url).search, WE_BRIDGE_SCHEMA);
+    assert.equal(parsed.patch.g, 10, `g mismatch for ${c.sub}`);
+    assert.equal(parsed.patch.showFBD, true, `fbd mismatch for ${c.sub}`);
+    for (const [k, v] of Object.entries(c.check)) {
+      assert.equal(parsed.patch[k], v, `Round-trip mismatch in ${c.sub} key ${k}: got ${parsed.patch[k]}, want ${v}`);
+    }
+  }
+});
+
+test('Mode 4 Hoist Rig Geometry: exact circle tangents, zero post/cable intersection & flush incline', () => {
+  // 1) computeExternalTangent2D orthogonality & exact radius contact
+  const c1 = { x: -1.18, y: -0.78, r: 0.20 };
+  const c2 = { x: 1.00, y: 2.24, r: 0.26 };
+  const tan = computeExternalTangent2D(c1, c2, 1);
+  assert.ok(Math.abs(Math.hypot(tan.p1.x - c1.x, tan.p1.y - c1.y) - c1.r) < 1e-9);
+  assert.ok(Math.abs(Math.hypot(tan.p2.x - c2.x, tan.p2.y - c2.y) - c2.r) < 1e-9);
+  const segDx = tan.p2.x - tan.p1.x;
+  const segDy = tan.p2.y - tan.p1.y;
+  const dot1 = segDx * (tan.p1.x - c1.x) + segDy * (tan.p1.y - c1.y);
+  const dot2 = segDx * (tan.p2.x - c2.x) + segDy * (tan.p2.y - c2.y);
+  assert.ok(Math.abs(dot1) < 1e-9, `Tangent not orthogonal at c1: ${dot1}`);
+  assert.ok(Math.abs(dot2) < 1e-9, `Tangent not orthogonal at c2: ${dot2}`);
+
+  // 2) Vertical 90° rig: hanging cable strictly on RIGHT rim, post strictly left & behind cable plane
+  const vr = computePowerHoistRig3D(90, 0.4);
+  assert.equal(vr.isVert, true);
+  assert.ok(Math.abs(vr.hangTop.x - (vr.pulley.x + vr.pulley.r)) < 1e-9);
+  assert.ok(Math.abs(vr.hangBottom.x - vr.hangTop.x) < 1e-9);
+  const postMaxX = vr.post.x + vr.post.w * 0.5;
+  const postMaxZ = vr.post.z + vr.post.d * 0.5;
+  assert.ok(postMaxX < vr.motor.x - vr.motor.r, 'Post must stay strictly left of motor');
+  assert.ok(postMaxZ < -0.25, 'Post must stay strictly behind cable plane z = 0');
+  assert.ok(vr.driveTangent.p1.x > postMaxX && vr.driveTangent.p2.x > postMaxX, 'Drive cable must clear post');
+
+  // 3) Incline 30° rig: ramp toe flush at yBase, cable strictly parallel (< 1e-6), motor clear of topX
+  const ir = computePowerHoistRig3D(30, 0.35);
+  assert.equal(ir.isVert, false);
+  const toeBottomY = ir.y0 - ir.T_deck * Math.cos(ir.angleRad);
+  assert.ok(Math.abs(toeBottomY - ir.yBase) < 1e-9, `Incline toe must sit flush at yBase: ${toeBottomY} vs ${ir.yBase}`);
+  const px = ir.parEnd.x - ir.hook.x;
+  const py = ir.parEnd.y - ir.hook.y;
+  const cross = Math.abs(px * Math.sin(ir.angleRad) - py * Math.cos(ir.angleRad));
+  assert.ok(cross < 1e-6, `Incline cable must be strictly parallel to deck, cross=${cross}`);
+  assert.ok(ir.drum.x - ir.drum.r > ir.topX + 0.6, 'Winch drum must sit well clear right of incline topX');
+  assert.ok(Math.abs(ir.legs[0].yBottom - ir.yBase) < 1e-9 && Math.abs(ir.legs[1].yBottom - ir.yBase) < 1e-9);
+  const tanInc = ir.driveTangent;
+  assert.ok(Math.abs(Math.hypot(tanInc.p1.x - ir.crown.x, tanInc.p1.y - ir.crown.y) - ir.crown.r) < 1e-9);
+  assert.ok(Math.abs(Math.hypot(tanInc.p2.x - ir.drum.x, tanInc.p2.y - ir.drum.y) - ir.drum.r) < 1e-9);
 });

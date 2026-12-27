@@ -1,28 +1,17 @@
 /**
- * Live Expandable Mini-Chart & 5-Bar Energy Conservation Chart (Ek • Ep • Es • Eth • E_total)
+ * Live Expandable Mini-Chart & 5-Bar Energy Conservation Chart (Ek • Ep • Es • Eth • Eรวม)
  * Pure Canvas 2D — ZERO roundRect() calls, Zero-Idle-GPU on-demand.
  */
 
-import { evaluateWorkTimeline, evaluateVariableTimeline, sampleVariableForceCurve } from '../core/physics-work.js?v=3';
-import { evaluateSpringInclineAt, sampleSpringInclineProfile } from '../core/physics-spring-incline.js?v=3';
-import { evaluateCoasterAt, sampleCoasterLoopNormals } from '../core/physics-coaster.js?v=3';
-import { evaluatePowerHoistAt, samplePowerCurves } from '../core/physics-power.js?v=3';
-import { tokenizeCanvasMath, drawWeMathTokens } from '../core/math-render.js?v=3';
+import { evaluateWorkTimeline, evaluateVariableTimeline, sampleVariableForceCurve } from '../core/physics-work.js?v=5';
+import { evaluateSpringInclineAt, sampleSpringInclineProfile } from '../core/physics-spring-incline.js?v=5';
+import { evaluateCoasterAt, sampleCoasterLoopNormals } from '../core/physics-coaster.js?v=5';
+import { evaluatePowerHoistAt, samplePowerCurves } from '../core/physics-power.js?v=5';
+import { tokenizeCanvasMath, drawWeMathTokens } from '../core/math-render.js?v=5';
+import { prepChartCanvas } from '../../share/physics-charts-core.js?v=10';
 
 function prepCanvas(canvas) {
-  if (!canvas) return null;
-  const r = canvas.getBoundingClientRect();
-  if (r.width < 40 || r.height < 40) return null;
-  const dpr = Math.min(typeof window !== 'undefined' ? (window.devicePixelRatio || 1) : 1, 2);
-  const pw = Math.round(r.width * dpr);
-  const ph = Math.round(r.height * dpr);
-  if (canvas.width !== pw || canvas.height !== ph) {
-    canvas.width = pw;
-    canvas.height = ph;
-  }
-  const ctx = canvas.getContext('2d');
-  ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
-  return { ctx, w: r.width, h: r.height };
+  return prepChartCanvas(canvas, 40, 40);
 }
 
 function getColors(isDark) {
@@ -47,7 +36,7 @@ export function computeEnergySnapshot(state = {}) {
   if (mode === 'mode1' && state.mode1SubView === '1B') {
     const ev = evaluateVariableTimeline(state.varX ?? 4, {
       varProfile: state.varProfile || 'spring', distanceM: state.distanceM ?? 8,
-      varPeakForceN: state.varPeakForceN ?? 80, massKg: state.massKg ?? 5, initialSpeedMs: state.initialSpeedMs ?? 0
+      varPeakForceN: state.varPeakForceN ?? 80, massKg: state.massKg ?? 5, initialSpeedMs: state.initialSpeedMs ?? 0, g: state.g
     });
     const ref = Math.max(1, ev.eInputRef);
     return { title: 'อนุรักษ์พลังงาน: แรงแปรผัน F(x)', ek: ev.ekNow, ep: 0, es: ev.eSpringLeft, eth: 0, eTotal: ev.eTotalNow, ref };
@@ -57,7 +46,7 @@ export function computeEnergySnapshot(state = {}) {
     const ev = evaluateWorkTimeline(state.workProgress ?? 0, {
       massKg: state.massKg ?? 5, pullForceN: state.pullForceN ?? 40,
       pullAngleDeg: state.pullAngleDeg ?? 30, muK: state.muK ?? 0.30,
-      initialSpeedMs: state.initialSpeedMs ?? 0, distanceM: state.distanceM ?? 8
+      initialSpeedMs: state.initialSpeedMs ?? 0, distanceM: state.distanceM ?? 8, g: state.g
     });
     const ref = Math.max(1, ev.eInputRef);
     return { title: 'อนุรักษ์พลังงาน: งานแรงคงตัว', ek: ev.ekNow, ep: ev.epNow, es: 0, eth: ev.eThermalNow, eTotal: ev.eTotalNow, ref };
@@ -66,7 +55,7 @@ export function computeEnergySnapshot(state = {}) {
   if (mode === 'mode2') {
     const ev = evaluateSpringInclineAt(state.simTime2 ?? 0, {
       massKg: state.massKg2 ?? 2, springK: state.springK ?? 300,
-      springX0: state.springX0 ?? 0.65, inclineDeg: state.inclineDeg ?? 30, muK: state.muK2 ?? 0.20
+      springX0: state.springX0 ?? 0.65, inclineDeg: state.inclineDeg ?? 30, muK: state.muK2 ?? 0.20, g: state.g
     });
     return { title: 'อนุรักษ์พลังงาน: สปริง & พื้นเอียง', ek: ev.ekNow, ep: ev.epNow, es: ev.esNow, eth: ev.eThermalNow, eTotal: ev.eTotalNow, ref: Math.max(1, ev.eInputRef) };
   }
@@ -74,14 +63,14 @@ export function computeEnergySnapshot(state = {}) {
   if (mode === 'mode3') {
     const ev = evaluateCoasterAt(state.simTime3 ?? 0, {
       radiusM: state.coasterR ?? 2.0, hRatio: state.coasterHRatio ?? 2.5,
-      massKg: state.coasterMassKg ?? 2.0, muK: state.coasterMuK ?? 0
+      massKg: state.coasterMassKg ?? 2.0, muK: state.coasterMuK ?? 0, g: state.g
     });
     return { title: 'อนุรักษ์พลังงาน: รางโค้ง & ห่วง', ek: ev.ekNow, ep: ev.epNow, es: 0, eth: ev.eThermalNow, eTotal: ev.eTotalNow, ref: Math.max(1, ev.eInputRef) };
   }
 
   const ev = evaluatePowerHoistAt(state.simTime4 ?? 0, {
     massKg: state.hoistMassKg ?? 50, pMaxW: state.hoistPMaxW ?? 1500,
-    motorEffPct: state.motorEffPct ?? 80, angleDeg: state.hoistAngleDeg ?? 90, muK: state.hoistMuK ?? 0
+    motorEffPct: state.motorEffPct ?? 80, angleDeg: state.hoistAngleDeg ?? 90, muK: state.hoistMuK ?? 0, g: state.g
   });
   return { title: 'อนุรักษ์พลังงาน: มอเตอร์กว้าน', ek: ev.ekNow, ep: ev.epNow, es: 0, eth: ev.eThermalNow, eTotal: ev.eTotalNow, ref: Math.max(1, ev.eInputRef) };
 }
@@ -198,7 +187,7 @@ function renderMiniCurve(ctx, w, h, state, isDark) {
   }
 
   if (mode === 'mode2') {
-    const prof = sampleSpringInclineProfile({ massKg: state.massKg2 ?? 2, springK: state.springK ?? 300, springX0: state.springX0 ?? 0.65, inclineDeg: state.inclineDeg ?? 30, muK: state.muK2 ?? 0.20 }, 40);
+    const prof = sampleSpringInclineProfile({ massKg: state.massKg2 ?? 2, springK: state.springK ?? 300, springX0: state.springX0 ?? 0.65, inclineDeg: state.inclineDeg ?? 30, muK: state.muK2 ?? 0.20, g: state.g }, 40);
     drawFrame('พลังงานตามระยะ s');
     const eMax = Math.max(1, prof.e0 * 1.12);
     const drawLine = (k, col) => {
@@ -216,7 +205,7 @@ function renderMiniCurve(ctx, w, h, state, isDark) {
   }
 
   if (mode === 'mode3') {
-    const { points } = sampleCoasterLoopNormals({ radiusM: state.coasterR ?? 2, hRatio: state.coasterHRatio ?? 2.5, massKg: state.coasterMassKg ?? 2, muK: state.coasterMuK ?? 0 }, 48);
+    const { points } = sampleCoasterLoopNormals({ radiusM: state.coasterR ?? 2, hRatio: state.coasterHRatio ?? 2.5, massKg: state.coasterMassKg ?? 2, muK: state.coasterMuK ?? 0, g: state.g }, 48);
     drawFrame('แรงแนวฉาก N/mg');
     const minN = Math.min(-0.8, ...points.map((p) => p.nRatio)) * 1.1;
     const maxN = Math.max(5.5, ...points.map((p) => p.nRatio)) * 1.1;
@@ -234,7 +223,7 @@ function renderMiniCurve(ctx, w, h, state, isDark) {
     return;
   }
 
-  const { points, sol } = samplePowerCurves({ massKg: state.hoistMassKg ?? 50, pMaxW: state.hoistPMaxW ?? 1500, motorEffPct: state.motorEffPct ?? 80, angleDeg: state.hoistAngleDeg ?? 90, muK: state.hoistMuK ?? 0 }, 40);
+  const { points, sol } = samplePowerCurves({ massKg: state.hoistMassKg ?? 50, pMaxW: state.hoistPMaxW ?? 1500, motorEffPct: state.motorEffPct ?? 80, angleDeg: state.hoistAngleDeg ?? 90, muK: state.hoistMuK ?? 0, g: state.g }, 40);
   drawFrame('ความเร็ว v(t) → vmax');
   const vMax = Math.max(0.5, sol.vMax * 1.2);
   ctx.strokeStyle = c.ep; ctx.lineWidth = 2;

@@ -3,10 +3,10 @@
  * Zero institutional abbreviations, zero emojis.
  */
 
-import { solveConstantWork, evaluateVariableTimeline } from './physics-work.js?v=3';
-import { solveSpringIncline } from './physics-spring-incline.js?v=3';
-import { solveCoasterTrack } from './physics-coaster.js?v=3';
-import { solvePowerHoist } from './physics-power.js?v=3';
+import { solveConstantWork, evaluateVariableTimeline } from './physics-work.js?v=5';
+import { solveSpringIncline } from './physics-spring-incline.js?v=5';
+import { solveCoasterTrack } from './physics-coaster.js?v=5';
+import { solvePowerHoist } from './physics-power.js?v=5';
 
 export const LAB_MISSIONS = [
   {
@@ -70,7 +70,7 @@ export const LAB_MISSIONS = [
     solvePatch: { activeMode: 'mode3', mode3SubView: '3A', coasterHRatio: 2.0, coasterMuK: 0 },
     checks: [
       { label: 'อยู่ในโหมด 3 (รางโค้ง & ห่วงตีลังกา)', test: (s) => s.activeMode === 'mode3' },
-      { label: 'รถหลุดโค้ง ($N = 0$ ก่อนยอดห่วง)', test: (s) => solveCoasterTrack({ radiusM: s.coasterR, hRatio: s.coasterHRatio, massKg: s.coasterMassKg, muK: s.coasterMuK }).detached }
+      { label: 'รถหลุดโค้ง ($N = 0$ ก่อนยอดห่วง)', test: (s) => solveCoasterTrack({ radiusM: s.coasterR, hRatio: s.coasterHRatio, massKg: s.coasterMassKg, muK: s.coasterMuK, g: s.g }).detached }
     ]
   },
   {
@@ -81,7 +81,7 @@ export const LAB_MISSIONS = [
     solvePatch: { activeMode: 'mode3', mode3SubView: '3A', coasterHRatio: 2.5, coasterMuK: 0 },
     checks: [
       { label: '$h_0/R = 2.50$ (±0.05) และ $\\mu_k = 0$', test: (s) => Math.abs((s.coasterHRatio ?? 0) - 2.5) <= 0.05 && (s.coasterMuK ?? 0) <= 0.005 },
-      { label: 'ผ่านยอดห่วงได้ด้วย $v_{\\mathrm{top}} = \\sqrt{gR}$', test: (s) => solveCoasterTrack({ radiusM: s.coasterR, hRatio: s.coasterHRatio, massKg: s.coasterMassKg, muK: s.coasterMuK }).completesLoop }
+      { label: 'ผ่านยอดห่วงได้ด้วย $v_{\\mathrm{top}} = \\sqrt{gR}$', test: (s) => solveCoasterTrack({ radiusM: s.coasterR, hRatio: s.coasterHRatio, massKg: s.coasterMassKg, muK: s.coasterMuK, g: s.g }).completesLoop }
     ]
   },
   {
@@ -92,7 +92,7 @@ export const LAB_MISSIONS = [
     solvePatch: { activeMode: 'mode4', mode4SubView: '4A', hoistMassKg: 40, hoistPMaxW: 2000, hoistAngleDeg: 90, hoistMuK: 0 },
     checks: [
       { label: 'อยู่ในโหมด 4 (กำลัง & มอเตอร์กว้าน)', test: (s) => s.activeMode === 'mode4' },
-      { label: '$v_{\\max} \\ge 4.0\\,\\text{m/s}$', test: (s) => solvePowerHoist({ massKg: s.hoistMassKg, pMaxW: s.hoistPMaxW, motorEffPct: s.motorEffPct, angleDeg: s.hoistAngleDeg, muK: s.hoistMuK }).vMax >= 4.0 }
+      { label: '$v_{\\max} \\ge 4.0\\,\\text{m/s}$', test: (s) => solvePowerHoist({ massKg: s.hoistMassKg, pMaxW: s.hoistPMaxW, motorEffPct: s.motorEffPct, angleDeg: s.hoistAngleDeg, muK: s.hoistMuK, g: s.g }).vMax >= 4.0 }
     ]
   }
 ];

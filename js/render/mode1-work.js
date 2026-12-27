@@ -5,13 +5,13 @@
 
 import { drawCleanLabel, flushCleanLabels, getCleanLabelColors } from '../../share/canvas-labels.js?v=10';
 import { getTikzPalette, drawProjectedVectorSet } from '../../share/realworld/tikz-diagram-core.js?v=10';
-import { makeCanvasMathOpts } from '../core/math-render.js?v=3';
+import { makeCanvasMathOpts } from '../core/math-render.js?v=5';
 import {
   evaluateWorkTimeline,
   evaluateVariableTimeline,
   sampleVariableForceCurve
-} from '../core/physics-work.js?v=3';
-import { renderWorkLab3D } from './pbr-lab-engine.js?v=3';
+} from '../core/physics-work.js?v=5';
+import { renderWorkLab3D } from './pbr-lab-engine.js?v=5';
 
 let lastScrubberRect = null;
 export function getLastWorkScrubberRect() {
@@ -152,10 +152,12 @@ export function renderMode1Work(ctx, rect, state, cam, { isDark = true, hideBott
       distanceM: state.distanceM ?? 8,
       varPeakForceN: state.varPeakForceN ?? 80,
       massKg: state.massKg ?? 5,
-      initialSpeedMs: state.initialSpeedMs ?? 0
+      initialSpeedMs: state.initialSpeedMs ?? 0,
+      g: state.g
     };
     const ev = evaluateVariableTimeline(state.varX ?? 4.0, varParams);
     const res3d = renderWorkLab3D(ctx, stageRect, ev, state, cam, isDark, true);
+    if (!res3d.rendered) return { fellBack: true };
     if (res3d.rendered) {
       const tPal = getTikzPalette(isDark);
       drawProjectedVectorSet(ctx, res3d.vectors, tPal, { useHalo: true });
@@ -200,10 +202,12 @@ export function renderMode1Work(ctx, rect, state, cam, { isDark = true, hideBott
     pullAngleDeg: state.pullAngleDeg ?? 30,
     muK: state.muK ?? 0.30,
     initialSpeedMs: state.initialSpeedMs ?? 0,
-    distanceM: state.distanceM ?? 8
+    distanceM: state.distanceM ?? 8,
+    g: state.g
   });
   const sol = simData.solution;
   const res3d = renderWorkLab3D(ctx, stageRect, simData, state, cam, isDark, false);
+  if (!res3d.rendered) return { fellBack: true };
   const tPal = getTikzPalette(isDark);
 
   if (res3d.rendered) {

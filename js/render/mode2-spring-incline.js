@@ -5,9 +5,9 @@
 
 import { drawCleanLabel, flushCleanLabels, getCleanLabelColors } from '../../share/canvas-labels.js?v=10';
 import { getTikzPalette, drawProjectedVectorSet } from '../../share/realworld/tikz-diagram-core.js?v=10';
-import { makeCanvasMathOpts } from '../core/math-render.js?v=3';
-import { evaluateSpringInclineAt, sampleSpringInclineProfile } from '../core/physics-spring-incline.js?v=3';
-import { renderSpringIncline3D } from './pbr-lab-engine.js?v=3';
+import { makeCanvasMathOpts } from '../core/math-render.js?v=5';
+import { evaluateSpringInclineAt, sampleSpringInclineProfile } from '../core/physics-spring-incline.js?v=5';
+import { renderSpringIncline3D } from './pbr-lab-engine.js?v=5';
 
 export function drawSpringEnergyStrip(ctx, panelRect, simData, params, { isDark = true, pal = getCleanLabelColors(isDark), compact = false } = {}) {
   const gx = panelRect.x;
@@ -64,7 +64,8 @@ export function renderMode2SpringIncline(ctx, rect, state, cam, { isDark = true,
     springK: state.springK ?? 300,
     springX0: state.springX0 ?? 0.65,
     inclineDeg: state.inclineDeg ?? 30,
-    muK: state.muK2 ?? 0.20
+    muK: state.muK2 ?? 0.20,
+    g: state.g
   };
   const simData = evaluateSpringInclineAt(state.simTime2 ?? 0, params);
   const isSplit2B = state.mode2SubView === '2B' && !hideBottomPanel;
@@ -72,6 +73,7 @@ export function renderMode2SpringIncline(ctx, rect, state, cam, { isDark = true,
   const stageRect = { x: rect.x, y: rect.y, w: rect.w, h: Math.max(120, rect.h - bottomH) };
 
   const res3d = renderSpringIncline3D(ctx, stageRect, simData, state, cam, isDark);
+  if (!res3d.rendered) return { fellBack: true };
   if (res3d.rendered) {
     drawProjectedVectorSet(ctx, res3d.vectors, tPal, { useHalo: true });
     const q = [];

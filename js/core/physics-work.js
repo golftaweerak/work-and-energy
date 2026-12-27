@@ -11,10 +11,10 @@
  *   - Exact closed-form antiderivative Φ(x): W_{x1→x2} = Φ(x2) - Φ(x1) ≡ ΔE_k
  */
 
-export const G = 9.81;
-const DEG2RAD = Math.PI / 180;
-const RAD2DEG = 180 / Math.PI;
-const clamp = (v, lo, hi) => Math.max(lo, Math.min(hi, v));
+import { G_DEFAULT, DEG2RAD, RAD2DEG, clampNum, normalizeGravity } from '../../share/realworld/physics-solvers.js?v=10';
+
+export const G = G_DEFAULT;
+const clamp = (v, lo, hi) => clampNum(v, lo, hi, lo);
 
 export const VARIABLE_PROFILES = {
   spring: {
@@ -43,7 +43,8 @@ export function solveConstantWork(params = {}) {
   const u = Math.max(0, Number(params.initialSpeedMs ?? 0));
   const targetDist = Math.max(0.5, Number(params.distanceM) || 8.0);
 
-  const mg = m * G;
+  const g = normalizeGravity(params.g, G_DEFAULT);
+  const mg = m * g;
   const Fx = F * Math.cos(thetaRad);
   const Fy = F * Math.sin(thetaRad);
   const isLifted = Fy >= mg - 1e-9;
@@ -78,6 +79,7 @@ export function solveConstantWork(params = {}) {
       pullForceN: F,
       pullAngleDeg: thetaDeg,
       muK,
+      g,
       u,
       targetDist,
       mg,
@@ -116,6 +118,7 @@ export function solveConstantWork(params = {}) {
       pullForceN: F,
       pullAngleDeg: thetaDeg,
       muK,
+      g,
       u: 0,
       targetDist,
       mg,
@@ -168,7 +171,7 @@ export function solveConstantWork(params = {}) {
     const disc = Math.max(0, u * u + 2 * ax * sEff);
     tTotal = (-u + Math.sqrt(disc)) / ax;
   }
-  tTotal = Math.max(0.2, tTotal);
+  tTotal = Math.max(1e-4, tTotal);
 
   const vFinal = stoppedEarly ? 0 : Math.sqrt(Math.max(0, u * u + 2 * ax * sEff));
   const wForce = Fx * sEff;
@@ -182,6 +185,7 @@ export function solveConstantWork(params = {}) {
     pullForceN: F,
     pullAngleDeg: thetaDeg,
     muK,
+    g,
     u,
     targetDist,
     mg,
@@ -392,7 +396,8 @@ export function evaluateVariableTimeline(xCur, params = {}) {
     eTotalNow: ekNow + eSpringLeft,
     eInputRef: vp.profile === 'spring' ? Math.max(1e-6, ekInitial + integrateVariableWork(vp.xStart, vp.L, params)) : totalPossible,
     vMs,
-    N: vp.massKg * G,
-    mg: vp.massKg * G
+    N: vp.massKg * normalizeGravity(params.g, G_DEFAULT),
+    mg: vp.massKg * normalizeGravity(params.g, G_DEFAULT),
+    g: normalizeGravity(params.g, G_DEFAULT)
   };
 }

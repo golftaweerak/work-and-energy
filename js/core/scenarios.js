@@ -3,10 +3,53 @@
  * Pure JS — Zero DOM imports, zero institutional abbreviations.
  */
 
-import { solveConstantWork, evaluateVariableTimeline } from './physics-work.js?v=3';
-import { solveSpringIncline } from './physics-spring-incline.js?v=3';
-import { solveCoasterTrack } from './physics-coaster.js?v=3';
-import { solvePowerHoist } from './physics-power.js?v=3';
+import { solveConstantWork, evaluateVariableTimeline } from './physics-work.js?v=5';
+import { solveSpringIncline } from './physics-spring-incline.js?v=5';
+import { solveCoasterTrack } from './physics-coaster.js?v=5';
+import { solvePowerHoist } from './physics-power.js?v=5';
+
+export const WE_BRIDGE_SCHEMA = {
+  defaultSub: '1A',
+  subMap: {
+    '1A': { mode: 'mode1', subKey: 'mode1SubView' },
+    '1B': { mode: 'mode1', subKey: 'mode1SubView' },
+    '2A': { mode: 'mode2', subKey: 'mode2SubView' },
+    '2B': { mode: 'mode2', subKey: 'mode2SubView' },
+    '3A': { mode: 'mode3', subKey: 'mode3SubView' },
+    '3B': { mode: 'mode3', subKey: 'mode3SubView' },
+    '4A': { mode: 'mode4', subKey: 'mode4SubView' },
+    '4B': { mode: 'mode4', subKey: 'mode4SubView' }
+  },
+  fields: [
+    { key: 'm', stateKey: 'massKg', type: 'number', min: 0.5, max: 30, subs: ['1A', '1B'] },
+    { key: 'F', stateKey: 'pullForceN', type: 'number', min: 0, max: 200, subs: ['1A'] },
+    { key: 'theta', stateKey: 'pullAngleDeg', type: 'number', min: 0, max: 85, subs: ['1A'] },
+    { key: 'mu', stateKey: 'muK', type: 'number', min: 0, max: 1, subs: ['1A'] },
+    { key: 'u', stateKey: 'initialSpeedMs', type: 'number', min: 0, max: 20, subs: ['1A', '1B'] },
+    { key: 's', stateKey: 'distanceM', type: 'number', min: 1, max: 20, subs: ['1A', '1B'] },
+    { key: 'p', stateKey: 'workProgress', type: 'number', min: 0, max: 1, subs: ['1A'] },
+    { key: 'prof', stateKey: 'varProfile', type: 'enum', allowed: ['spring', 'trapezoid', 'sign-change'], subs: ['1B'] },
+    { key: 'Fmax', stateKey: 'varPeakForceN', type: 'number', min: 10, max: 200, subs: ['1B'] },
+    { key: 'x', stateKey: 'varX', type: 'number', min: 0, max: 20, subs: ['1B'] },
+    { key: 'm', stateKey: 'massKg2', type: 'number', min: 0.5, max: 30, subs: ['2A', '2B'] },
+    { key: 'k', stateKey: 'springK', type: 'number', min: 20, max: 1000, subs: ['2A', '2B'] },
+    { key: 'x0', stateKey: 'springX0', type: 'number', min: 0.15, max: 1.2, subs: ['2A', '2B'] },
+    { key: 'alpha', stateKey: 'inclineDeg', type: 'number', min: 5, max: 60, subs: ['2A', '2B'] },
+    { key: 'mu', stateKey: 'muK2', type: 'number', min: 0, max: 1, subs: ['2A', '2B'] },
+    { key: 't', stateKey: 'simTime2', type: 'number', min: 0, max: 20, subs: ['2A', '2B'] },
+    { key: 'R', stateKey: 'coasterR', type: 'number', min: 1.0, max: 4.0, subs: ['3A', '3B'] },
+    { key: 'h0', stateKey: 'coasterHRatio', type: 'number', min: 0.6, max: 4.2, subs: ['3A', '3B'] },
+    { key: 'm', stateKey: 'coasterMassKg', type: 'number', min: 0.5, max: 30, subs: ['3A', '3B'] },
+    { key: 'mu', stateKey: 'coasterMuK', type: 'number', min: 0, max: 0.5, subs: ['3A', '3B'] },
+    { key: 't', stateKey: 'simTime3', type: 'number', min: 0, max: 20, subs: ['3A', '3B'] },
+    { key: 'm', stateKey: 'hoistMassKg', type: 'number', min: 5, max: 200, subs: ['4A', '4B'] },
+    { key: 'Pmax', stateKey: 'hoistPMaxW', type: 'number', min: 100, max: 6000, subs: ['4A', '4B'] },
+    { key: 'eff', stateKey: 'motorEffPct', type: 'number', min: 30, max: 100, subs: ['4A', '4B'] },
+    { key: 'alpha', stateKey: 'hoistAngleDeg', type: 'number', min: 15, max: 90, subs: ['4A', '4B'] },
+    { key: 'mu', stateKey: 'hoistMuK', type: 'number', min: 0, max: 0.8, subs: ['4A', '4B'] },
+    { key: 't', stateKey: 'simTime4', type: 'number', min: 0, max: 20, subs: ['4A', '4B'] }
+  ]
+};
 
 export function getActiveParamSubview(state = {}) {
   if (state.activeMode === 'mode1') return state.mode1SubView || '1A';
@@ -89,7 +132,8 @@ export function computeDynamicMechanismSummary(state = {}) {
       pullAngleDeg: state.pullAngleDeg ?? 30,
       muK: state.muK ?? 0.30,
       initialSpeedMs: state.initialSpeedMs ?? 0,
-      distanceM: state.distanceM ?? 8
+      distanceM: state.distanceM ?? 8,
+      g: state.g
     });
     if (sol.isLifted) {
       return {
@@ -113,7 +157,8 @@ export function computeDynamicMechanismSummary(state = {}) {
       distanceM: state.distanceM ?? 8,
       varPeakForceN: state.varPeakForceN ?? 80,
       massKg: state.massKg ?? 5,
-      initialSpeedMs: state.initialSpeedMs ?? 0
+      initialSpeedMs: state.initialSpeedMs ?? 0,
+      g: state.g
     });
     return {
       titleTh: 'งานของแรงแปรผัน F(x)',
@@ -129,7 +174,8 @@ export function computeDynamicMechanismSummary(state = {}) {
       springK: state.springK ?? 300,
       springX0: state.springX0 ?? 0.65,
       inclineDeg: state.inclineDeg ?? 30,
-      muK: state.muK2 ?? state.muK ?? 0.20
+      muK: state.muK2 ?? state.muK ?? 0.20,
+      g: state.g
     });
     const outcomeTh = sol.outcome === 'stuck-at-launch'
       ? 'แรงสปริงไม่พอปล่อยมวล'
@@ -138,7 +184,7 @@ export function computeDynamicMechanismSummary(state = {}) {
       titleTh: `สปริง & พื้นเอียง: ${outcomeTh}`,
       formulaTex: '\\frac{1}{2}kx_0^2 = mgh + \\mu_k mg\\cos\\alpha\\cdot s + \\frac{1}{2}mv^2',
       bodyTex: `พลังงานตั้งต้น $E_0 = ${sol.e0.toFixed(1)}\\,\\text{J}$ • ระยะสูงสุด $s_{\\max} = ${sol.sMax.toFixed(2)}\\,\\text{m}$ ($h = ${sol.hMax.toFixed(2)}\\,\\text{m}$)`,
-      bodyTh: `E0 = ${sol.e0.toFixed(1)} J • s_max = ${sol.sMax.toFixed(2)} m • h_max = ${sol.hMax.toFixed(2)} m`
+      bodyTh: `E0 = ${sol.e0.toFixed(1)} J • smax = ${sol.sMax.toFixed(2)} m • hmax = ${sol.hMax.toFixed(2)} m`
     };
   }
 
@@ -147,7 +193,8 @@ export function computeDynamicMechanismSummary(state = {}) {
       radiusM: state.coasterR ?? 2.0,
       hRatio: state.coasterHRatio ?? 2.5,
       massKg: state.coasterMassKg ?? 2.0,
-      muK: state.coasterMuK ?? 0
+      muK: state.coasterMuK ?? 0,
+      g: state.g
     });
     return {
       titleTh: sol.detached ? 'รถหลุดโค้งก่อนถึงยอดห่วง!' : (sol.turnedBack ? 'ความสูงไม่พอขึ้นยอดห่วง' : 'ผ่านห่วงตีลังกาได้สมบูรณ์'),
@@ -157,7 +204,7 @@ export function computeDynamicMechanismSummary(state = {}) {
         : `ที่ยอดห่วง $N_{\\mathrm{top}} = ${sol.nTop.toFixed(1)}\\,\\text{N}$ และ $v_{\\mathrm{top}} = ${sol.vTop.toFixed(2)}\\,\\text{m/s}$`,
       bodyTh: sol.detached
         ? `หลุดโค้งที่มุม ${sol.detachInfo?.thetaDeg.toFixed(1)}° เข้าสู่วิถีโปรเจกไทล์`
-        : `ผ่านยอดห่วง: N_top = ${sol.nTop.toFixed(1)} N, v_top = ${sol.vTop.toFixed(2)} m/s`
+        : `ผ่านยอดห่วง: Ntop = ${sol.nTop.toFixed(1)} N, vtop = ${sol.vTop.toFixed(2)} m/s`
     };
   }
 
@@ -166,12 +213,13 @@ export function computeDynamicMechanismSummary(state = {}) {
     pMaxW: state.hoistPMaxW ?? 1500,
     motorEffPct: state.motorEffPct ?? 80,
     angleDeg: state.hoistAngleDeg ?? 90,
-    muK: state.hoistMuK ?? 0
+    muK: state.hoistMuK ?? 0,
+    g: state.g
   });
   return {
     titleTh: `มอเตอร์กว้าน (${sol.angleDeg.toFixed(0)}°)`,
     formulaTex: 'P = Fv,\\quad v_{\\max} = \\frac{P_{\\max}}{mg\\sin\\alpha + f_k}',
     bodyTex: `ความเร็วปลายคงที่ $v_{\\max} = ${sol.vMax.toFixed(2)}\\,\\text{m/s}$ • ประสิทธิภาพรวม $\\eta = ${sol.overallEffMaxPct.toFixed(1)}\\%$`,
-    bodyTh: `v_max = ${sol.vMax.toFixed(2)} m/s • Pmax = ${(sol.pMaxW / 1000).toFixed(2)} kW • η = ${sol.overallEffMaxPct.toFixed(1)}%`
+    bodyTh: `vmax = ${sol.vMax.toFixed(2)} m/s • Pmax = ${(sol.pMaxW / 1000).toFixed(2)} kW • η = ${sol.overallEffMaxPct.toFixed(1)}%`
   };
 }

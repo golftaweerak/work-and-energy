@@ -13,8 +13,10 @@
  *   h_min = 2.5R  ⇒  v_top = √(gR),  N_top = 0
  */
 
-export const G = 9.81;
-const clamp = (v, lo, hi) => Math.max(lo, Math.min(hi, v));
+import { G_DEFAULT, clampNum, normalizeGravity } from '../../share/realworld/physics-solvers.js?v=10';
+
+export const G = G_DEFAULT;
+const clamp = (v, lo, hi) => clampNum(v, lo, hi, lo);
 
 export const COASTER_PRESETS = {
   'below-critical': { id: 'below-critical', hRatio: 2.0, muK: 0, labelTh: 'ต่ำกว่าวิกฤต h = 2.0R (หลุดโค้ง)' },
@@ -77,11 +79,12 @@ export function solveCoasterTrack(params = {}) {
   const m = Math.max(0.5, Number(params.massKg) || 2.0);
   const muK = clamp(Number(params.muK ?? 0), 0, 0.25);
 
+  const g = normalizeGravity(params.g, G_DEFAULT);
   const h0 = hRatio * R;
-  const mg = m * G;
+  const mg = m * g;
   const e0 = mg * h0;
   const hCritical = 2.5 * R;
-  const vTopCritical = Math.sqrt(G * R);
+  const vTopCritical = Math.sqrt(g * R);
 
   const rampPts = buildRampArc(h0, R, 96);
   const rampLen = rampPts[rampPts.length - 1].s;
@@ -109,7 +112,7 @@ export function solveCoasterTrack(params = {}) {
   // 1) Ramp
   for (let i = 0; i < rampPts.length; i += 1) {
     const p = rampPts[i];
-    let v2 = 2 * G * Math.max(0, h0 - p.y) - (2 * eth) / m;
+    let v2 = 2 * g * Math.max(0, h0 - p.y) - (2 * eth) / m;
     const v = Math.sqrt(Math.max(0, v2));
     // Approximate curvature for ramp normal force (gentle cosine)
     const nVal = Math.max(0, mg * p.ny);
@@ -142,11 +145,11 @@ export function solveCoasterTrack(params = {}) {
     let v2;
     let N;
     if (muK === 0) {
-      v2 = 2 * G * (h0 - y);
+      v2 = 2 * g * (h0 - y);
       // Exact: N(θ) = mg(2 h0/R - 2 + 3 cos θ)
       N = mg * (2 * hRatio - 2 + 3 * Math.cos(theta));
     } else {
-      v2 = 2 * G * (h0 - y) - (2 * eth) / m;
+      v2 = 2 * g * (h0 - y) - (2 * eth) / m;
       N = mg * Math.cos(theta) + (m * Math.max(0, v2)) / R;
     }
 
@@ -165,10 +168,10 @@ export function solveCoasterTrack(params = {}) {
         const thetaD = Math.acos(cosTd);
         const xd = R * Math.sin(thetaD);
         const yd = R * (1 - cosTd);
-        const vd = Math.sqrt(Math.max(0, G * R * (-cosTd)));
+        const vd = Math.sqrt(Math.max(0, g * R * (-cosTd)));
         const txd = Math.cos(thetaD);
         const tyd = Math.sin(thetaD);
-        const tFall = (vd * tyd + Math.sqrt((vd * tyd) ** 2 + 2 * G * Math.max(0, yd))) / G;
+        const tFall = (vd * tyd + Math.sqrt((vd * tyd) ** 2 + 2 * g * Math.max(0, yd))) / g;
         detached = true;
         detachInfo = {
           thetaD,
@@ -188,7 +191,7 @@ export function solveCoasterTrack(params = {}) {
         break;
       } else {
         const v = Math.sqrt(Math.max(0, v2));
-        const tFall = (v * ty + Math.sqrt((v * ty) ** 2 + 2 * G * Math.max(0, y))) / G;
+        const tFall = (v * ty + Math.sqrt((v * ty) ** 2 + 2 * g * Math.max(0, y))) / g;
         detached = true;
         detachInfo = {
           thetaD: theta,
@@ -216,7 +219,7 @@ export function solveCoasterTrack(params = {}) {
   // Exact frictionless values at top if completes loop
   if (!detached && !turnedBack && muK === 0) {
     nTop = Math.max(0, mg * (2 * hRatio - 5));
-    vTop = Math.sqrt(Math.max(0, 2 * G * (h0 - 2 * R)));
+    vTop = Math.sqrt(Math.max(0, 2 * g * (h0 - 2 * R)));
   }
 
   // 3) Exit straightaway if loop completed
@@ -227,7 +230,7 @@ export function solveCoasterTrack(params = {}) {
       const frac = i / exitSteps;
       const x = frac * exitLen;
       const s = sLoopEnd + x;
-      const v2 = Math.max(0, 2 * G * h0 - (2 * eth) / m);
+      const v2 = Math.max(0, 2 * g * h0 - (2 * eth) / m);
       const v = Math.sqrt(v2);
       if (muK > 0) eth += muK * mg * (exitLen / exitSteps);
       pushSample(s, x, 0, 1, 0, 0, 1, 'exit', Math.PI * 2, v, mg, eth);
@@ -264,10 +267,10 @@ export function solveCoasterTrack(params = {}) {
 
   const completesLoop = !detached && !turnedBack;
   const nBottom = mg * (2 * hRatio + 1);
-  const vBottom = Math.sqrt(Math.max(0, 2 * G * h0));
+  const vBottom = Math.sqrt(Math.max(0, 2 * g * h0));
 
   return {
-    R, hRatio, h0, hCritical, massKg: m, muK, mg, e0,
+    R, hRatio, h0, hCritical, massKg: m, muK, g, mg, e0,
     vTopCritical,
     vBottom,
     nBottom,
@@ -307,9 +310,9 @@ export function evaluateCoasterAt(tSec = 0, params = {}) {
     const d = sol.detachInfo;
     const tau = Math.min(d.tFall, t - sol.tTrackEnd);
     const x = d.x + d.vx * tau;
-    const y = Math.max(0, d.y + d.vy * tau - 0.5 * G * tau * tau);
+    const y = Math.max(0, d.y + d.vy * tau - 0.5 * sol.g * tau * tau);
     const vx = d.vx;
-    const vy = d.vy - G * tau;
+    const vy = d.vy - sol.g * tau;
     const v = Math.hypot(vx, vy);
     const vNorm = v > 1e-6 ? v : 1;
     const ek = 0.5 * sol.massKg * v * v;
@@ -400,12 +403,32 @@ function sampleAtTime(sol, tLookup, tDisplay, forcePhase) {
 export function sampleCoasterLoopNormals(params = {}, steps = 72) {
   const sol = solveCoasterTrack(params);
   const points = [];
+  const loopSamples = sol.muK > 0 ? sol.samples.filter((s) => s.seg === 'loop') : [];
+  const lastLoop = loopSamples.length > 0 ? loopSamples[loopSamples.length - 1] : null;
+  const lastNRatio = lastLoop ? (lastLoop.N / Math.max(1e-9, sol.mg)) : (2 * sol.hRatio - 2 + 3);
+
   for (let i = 0; i <= steps; i += 1) {
     const theta = (i / steps) * Math.PI * 2;
     const deg = (theta * 180) / Math.PI;
-    // Theoretical N/mg around loop (shows negative region when h < 2.5R!)
-    const nRatioRaw = 2 * sol.hRatio - 2 + 3 * Math.cos(theta);
-    const nRatio = sol.muK === 0 ? nRatioRaw : nRatioRaw - (2 * sol.muK * theta);
+    let nRatio;
+    if (sol.muK === 0 || loopSamples.length < 2) {
+      nRatio = 2 * sol.hRatio - 2 + 3 * Math.cos(theta);
+    } else if (theta <= lastLoop.theta + 1e-6) {
+      let lo = 0;
+      let hi = loopSamples.length - 1;
+      while (hi - lo > 1) {
+        const mid = (lo + hi) >> 1;
+        if (loopSamples[mid].theta <= theta) lo = mid;
+        else hi = mid;
+      }
+      const a = loopSamples[lo];
+      const b = loopSamples[hi];
+      const span = Math.max(1e-9, b.theta - a.theta);
+      const frac = Math.max(0, Math.min(1, (theta - a.theta) / span));
+      nRatio = ((a.N + (b.N - a.N) * frac) / Math.max(1e-9, sol.mg));
+    } else {
+      nRatio = lastNRatio + 3 * (Math.cos(theta) - Math.cos(lastLoop.theta)) - 2 * sol.muK * (theta - lastLoop.theta);
+    }
     points.push({ deg, theta, nRatio, nClamped: Math.max(0, nRatio) });
   }
   return { points, sol };

@@ -11,9 +11,10 @@
  *     stuck check (tan α <= μ_k), and exact slide-back + spring recompression.
  */
 
-export const G = 9.81;
-const DEG2RAD = Math.PI / 180;
-const clamp = (v, lo, hi) => Math.max(lo, Math.min(hi, v));
+import { G_DEFAULT, DEG2RAD, clampNum, normalizeGravity } from '../../share/realworld/physics-solvers.js?v=10';
+
+export const G = G_DEFAULT;
+const clamp = (v, lo, hi) => clampNum(v, lo, hi, lo);
 
 export function solveSpringIncline(params = {}) {
   const m = Math.max(0.5, Number(params.massKg) || 2.0);
@@ -23,10 +24,11 @@ export function solveSpringIncline(params = {}) {
   const alphaRad = alphaDeg * DEG2RAD;
   const muK = clamp(Number(params.muK ?? 0.20), 0, 0.9);
 
+  const g = normalizeGravity(params.g, G_DEFAULT);
   const sinA = Math.sin(alphaRad);
   const cosA = Math.cos(alphaRad);
   const tanA = Math.tan(alphaRad);
-  const mg = m * G;
+  const mg = m * g;
   const mgSin = mg * sinA;
   const mgCos = mg * cosA;
   const N = mgCos;
@@ -38,7 +40,7 @@ export function solveSpringIncline(params = {}) {
   const stuckAtLaunch = k * x0 <= rUp + 1e-9;
   if (stuckAtLaunch) {
     return {
-      massKg: m, springK: k, springX0: x0, inclineDeg: alphaDeg, alphaRad, muK,
+      massKg: m, springK: k, springX0: x0, inclineDeg: alphaDeg, alphaRad, muK, g,
       sinA, cosA, tanA, mg, mgSin, mgCos, N, fk, rUp, e0, omega,
       stuckAtLaunch: true, stopsOnSpring: true, leavesSpring: false,
       sMax: 0, hMax: 0, vLeave: 0, sEq: 0,
@@ -95,7 +97,7 @@ export function solveSpringIncline(params = {}) {
   let vHitSpring = 0;
 
   if (slidesBack) {
-    aDown = G * (sinA - muK * cosA);
+    aDown = g * (sinA - muK * cosA);
     const distDown = sMax - x0;
     const tFreeDown = Math.sqrt((2 * distDown) / Math.max(1e-9, aDown));
     tReturnSpring = tPeak + tFreeDown;
@@ -118,7 +120,7 @@ export function solveSpringIncline(params = {}) {
   const tEndCycle = slidesBack ? (tRebound + 0.35) : (tPeak + 0.85);
 
   return {
-    massKg: m, springK: k, springX0: x0, inclineDeg: alphaDeg, alphaRad, muK,
+    massKg: m, springK: k, springX0: x0, inclineDeg: alphaDeg, alphaRad, muK, g,
     sinA, cosA, tanA, mg, mgSin, mgCos, N, fk, rUp, e0, omega,
     stuckAtLaunch: false, stopsOnSpring, leavesSpring,
     sMax, hMax, vLeave, sEq,
