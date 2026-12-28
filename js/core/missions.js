@@ -3,10 +3,10 @@
  * Zero institutional abbreviations, zero emojis.
  */
 
-import { solveConstantWork, evaluateVariableTimeline } from './physics-work.js?v=11';
-import { solveSpringIncline } from './physics-spring-incline.js?v=11';
-import { solveCoasterTrack } from './physics-coaster.js?v=11';
-import { solvePowerHoist } from './physics-power.js?v=11';
+import { solveConstantWork, evaluateVariableTimeline } from './physics-work.js?v=12';
+import { solveSpringIncline } from './physics-spring-incline.js?v=12';
+import { solveCoasterTrack } from './physics-coaster.js?v=12';
+import { solvePowerHoist } from './physics-power.js?v=12';
 
 export const GLOSSARY_TERMS = {
   Work: {
@@ -30,8 +30,8 @@ export const GLOSSARY_TERMS = {
     body: 'เงื่อนไขที่รถผ่านยอดห่วงตีลังการัศมี R ได้โดยไม่หลุดโค้งคือ N ≥ 0 ที่จุดสูงสุด ซึ่งต้องมี vtop ≥ √(gR) เมื่ออนุรักษ์พลังงานจากจุดปล่อยจะได้ความสูงต่ำสุด hmin = 2.5R'
   },
   Power: {
-    title: 'กำลังเครื่องกล (P = W/t = Fv)',
-    body: 'อัตราการทำงานหรือการถ่ายโอนพลังงาน มีหน่วยวัตต์ (W = J/s) สำหรับมอเตอร์ที่มีกำลังสูงสุด Pmax เมื่อความเร็ว v เพิ่มขึ้น แรงดึงจะลดลงจนเข้าสู่ความเร็วปลาย vmax = Pmax/Fต้าน'
+    title: 'กำลังเครื่องกล (Pout = η·Pin = Fv)',
+    body: 'อัตราการทำงานหรือการถ่ายโอนพลังงาน มีหน่วยวัตต์ (W = J/s) เมื่อสไลเดอร์กำหนดกำลังไฟฟ้าขาเข้า Pin และประสิทธิภาพมอเตอร์ η กำลังเชิงกลดึงเชือกคือ Pout = η·Pin และความเร็วปลาย vmax = η·Pin / Fต้าน'
   }
 };
 
@@ -127,10 +127,10 @@ export const LAB_MISSIONS = [
   {
     id: 'm8-winch-terminal',
     titleTh: '8. ออกแบบมอเตอร์กว้าน $v_{\\max} \\ge 4\\,\\text{m/s}$',
-    goalTh: 'ปรับกำลังมอเตอร์ $P_{\\max}$ หรือมวล $m$ จนความเร็วปลาย $v_{\\max} \\ge 4.0\\,\\text{m/s}$',
-    hintTh: 'จาก $P = Fv$ เมื่อเพิ่มกำลัง $P_{\\max}$ หรือลดมวล $m$ จะทำให้ $v_{\\max}$ สูงขึ้น',
-    solveExplanationTh: 'เมื่อมอเตอร์ทำงานด้วยกำลังคงที่ Pmax ความเร็วจะเพิ่มขึ้นจนแรงดึง F = Pmax/v เท่ากับน้ำหนัก mg ทำให้ได้ความเร็วปลาย vmax = Pmax/(mg) ≥ 4.0 m/s',
-    solvePatch: { activeMode: 'mode4', mode4SubView: '4A', hoistMassKg: 40, hoistPMaxW: 2000, hoistAngleDeg: 90, hoistMuK: 0 },
+    goalTh: 'ปรับกำลังไฟฟ้าขาเข้า $P_{\\mathrm{in}}$, ประสิทธิภาพ $\\eta$ หรือมวล $m$ จนความเร็วปลาย $v_{\\max} \\ge 4.0\\,\\text{m/s}$',
+    hintTh: 'จาก $P_{\\mathrm{out}} = \\eta P_{\\mathrm{in}} = Fv$ เมื่อเพิ่ม $P_{\\mathrm{in}}$, เพิ่ม $\\eta$ หรือลดมวล $m$ จะทำให้ $v_{\\max}$ สูงขึ้น',
+    solveExplanationTh: 'เมื่อมอเตอร์ทำงานด้วยกำลังไฟฟ้าขาเข้า Pin และประสิทธิภาพ η กำลังเชิงกลขาออก Pout = η·Pin ทำให้ความเร็วเพิ่มขึ้นจนแรงดึง F = Pout/v เท่ากับน้ำหนัก mg ได้ความเร็วปลาย vmax = η·Pin/(mg) ≥ 4.0 m/s',
+    solvePatch: { activeMode: 'mode4', mode4SubView: '4A', hoistMassKg: 40, hoistPMaxW: 2000, motorEffPct: 80, hoistAngleDeg: 90, hoistMuK: 0 },
     checks: [
       { label: 'อยู่ในโหมด 4 (กำลัง & มอเตอร์กว้าน)', test: (s) => s.activeMode === 'mode4' },
       { label: '$v_{\\max} \\ge 4.0\\,\\text{m/s}$', test: (s) => solvePowerHoist({ massKg: s.hoistMassKg, pMaxW: s.hoistPMaxW, motorEffPct: s.motorEffPct, angleDeg: s.hoistAngleDeg, muK: s.hoistMuK, g: s.g }).vMax >= 4.0 }

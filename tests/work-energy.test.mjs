@@ -162,14 +162,18 @@ test('Mode 3: Roller coaster critical 2.5R, N_top = 0, v_top = √(gR) & parabol
   assert.ok(normals.points.some((p) => p.nRatio < 0));
 });
 
-test('Mode 4: Power hoist terminal velocity v_max = P_max / F_load & efficiency', () => {
+test('Mode 4: Power hoist terminal velocity v_max = η·P_in / F_load & efficiency', () => {
   const solV = solvePowerHoist({ massKg: 50, pMaxW: 1500, motorEffPct: 80, angleDeg: 90, muK: 0 });
-  assert.ok(Math.abs(solV.vMax - 1500 / (50 * G)) < 1e-6);
+  const expectedPout = 1500 * 0.80;
+  assert.ok(Math.abs(solV.pInputMaxW - 1500) < 1e-6);
+  assert.ok(Math.abs(solV.pOutMaxW - expectedPout) < 1e-6);
+  assert.ok(Math.abs(solV.vMax - expectedPout / (50 * G)) < 1e-6);
   assert.ok(Math.abs(solV.overallEffMaxPct - 80) < 1e-6);
-  assert.ok(Math.abs(solV.pMaxHp - 1500 / WATTS_PER_HP) < 1e-6);
+  assert.ok(Math.abs(solV.pMaxHp - expectedPout / WATTS_PER_HP) < 1e-6);
 
   const evLate = evaluatePowerHoistAt(solV.tTotal * 0.95, { massKg: 50, pMaxW: 1500, motorEffPct: 80, angleDeg: 90, muK: 0 });
-  assert.ok(Math.abs(evLate.pOutW - 1500) < 1e-3);
+  assert.ok(Math.abs(evLate.pOutW - expectedPout) < 1e-3);
+  assert.ok(Math.abs(evLate.pInW - 1500) < 1e-3);
   assert.ok(evLate.vMs <= solV.vMax + 1e-6);
   assert.ok(Math.abs((evLate.ekNow + evLate.epNow + evLate.eThermalNow) - evLate.eInJ) < 1e-3);
 
@@ -277,7 +281,7 @@ test('Hygiene: Zero Emoji, Zero CDN, Zero Curriculum Abbreviations, Night-Vision
     ? path.join(ROOT, 'share', 'sw-core.js')
     : path.resolve(ROOT, '..', '..', 'share', 'sw-core.js');
   const swCore = fs.readFileSync(swCorePath, 'utf8');
-  assert.match(sw, /CACHE_NAME\s*=\s*'work-and-energy-v11'/);
+  assert.match(sw, /CACHE_NAME\s*=\s*'work-and-energy-v12'/);
   assert.match(sw, /sw-core\.js/);
   assert.match(swCore, /ignoreSearch:\s*true/);
   assert.match(swCore, /physics-lab-core\.js/);
@@ -674,7 +678,7 @@ test('Golden UX v9: Glossary terms, Mission Solve Lock, Progressive Disclosure &
     const src = fs.readFileSync(f, 'utf8');
     const relImports = [...src.matchAll(/from\s+['"](\.\.?\/(?:core\/|render\/)?[a-z0-9\-]+\.js(?:\?v=\d+)?)['"]/gi)];
     for (const m of relImports) {
-      assert.ok(m[1].endsWith('?v=11'), `Split/stale import ${m[1]} in ${path.relative(ROOT, f)}`);
+      assert.ok(m[1].endsWith('?v=12'), `Split/stale import ${m[1]} in ${path.relative(ROOT, f)}`);
     }
   }
   // Zero pre-satisfied missions at initialState (0/8)

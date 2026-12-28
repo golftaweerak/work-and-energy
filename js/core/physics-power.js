@@ -2,7 +2,7 @@
  * Pure Physics Engine — Mode 4: Mechanical Power & Winch Hoist Efficiency
  * Zero DOM / Canvas imports. Analytical 2-phase dynamics:
  *   Phase 1: Torque-limited acceleration (T_max = 1.6 F_load)
- *   Phase 2: Power-limited ascent P(t) = T(t) * v(t) ≡ P_max -> v approaches v_max = P_max / F_load
+ *   Phase 2: Power-limited ascent P_out(t) = T(t) * v(t) ≡ η·P_in -> v approaches v_max = η·P_in / F_load
  */
 
 import { G_DEFAULT, PHYS_CONST, DEG2RAD, clampNum, normalizeGravity } from '../../share/realworld/physics-solvers.js?v=10';
@@ -18,9 +18,10 @@ export const HOIST_PRESETS = {
 
 export function solvePowerHoist(params = {}) {
   const m = Math.max(1, Number(params.massKg) || 50);
-  const pMax = Math.max(100, Number(params.pMaxW) || 1500);
+  const pInMax = Math.max(100, Number(params.pMaxW) || 1500);
   const effPct = clamp(Number(params.motorEffPct ?? 80), 30, 100);
   const eta = effPct / 100;
+  const pMax = pInMax * eta; // Mechanical output power P_out,max = η · P_in
   const angleDeg = clamp(Number(params.angleDeg ?? 90), 15, 90);
   const angleRad = angleDeg * DEG2RAD;
   const muK = angleDeg >= 89.5 ? 0 : clamp(Number(params.muK ?? 0.20), 0, 0.8);
@@ -73,13 +74,15 @@ export function solvePowerHoist(params = {}) {
 
   const wUsefulMax = mg * distM * sinA;
   const eRampHeatMax = fk * distM;
-  const pInputMaxW = pMax / eta;
+  const pInputMaxW = pInMax;
   const overallEffMaxPct = ((mg * sinA) / fLoad) * effPct;
 
   return {
     massKg: m,
     pMaxW: pMax,
+    pOutMaxW: pMax,
     pMaxHp: pMax / WATTS_PER_HP,
+    pInputMaxW,
     motorEffPct: effPct,
     eta,
     angleDeg,
@@ -102,7 +105,6 @@ export function solvePowerHoist(params = {}) {
     wCable1,
     tauP,
     tTotal,
-    pInputMaxW,
     wUsefulMax,
     eRampHeatMax,
     overallEffMaxPct

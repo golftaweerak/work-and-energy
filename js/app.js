@@ -5,26 +5,26 @@
  * Print-Ready 2x Transparent Diagram PNG Export, Split 50:50 & Offline PWA.
  */
 
-import { solveConstantWork, evaluateWorkTimeline, evaluateVariableTimeline } from './core/physics-work.js?v=11';
-import { solveSpringIncline, evaluateSpringInclineAt } from './core/physics-spring-incline.js?v=11';
-import { COASTER_PRESETS, solveCoasterTrack, evaluateCoasterAt } from './core/physics-coaster.js?v=11';
-import { HOIST_PRESETS, solvePowerHoist, evaluatePowerHoistAt } from './core/physics-power.js?v=11';
-import { QUICK_SCENARIOS, WE_BRIDGE_SCHEMA, getActiveParamSubview, computeDynamicMechanismSummary } from './core/scenarios.js?v=11';
-import { LAB_MISSIONS, GLOSSARY_TERMS, canUnlockMissionSolve, evaluateMission } from './core/missions.js?v=11';
-import { renderOfflineStaticMath, renderOfflineMixedHtml, renderOfflineTexToHtml } from './core/math-render.js?v=11';
+import { solveConstantWork, evaluateWorkTimeline, evaluateVariableTimeline } from './core/physics-work.js?v=12';
+import { solveSpringIncline, evaluateSpringInclineAt } from './core/physics-spring-incline.js?v=12';
+import { COASTER_PRESETS, solveCoasterTrack, evaluateCoasterAt } from './core/physics-coaster.js?v=12';
+import { HOIST_PRESETS, solvePowerHoist, evaluatePowerHoistAt } from './core/physics-power.js?v=12';
+import { QUICK_SCENARIOS, WE_BRIDGE_SCHEMA, getActiveParamSubview, computeDynamicMechanismSummary } from './core/scenarios.js?v=12';
+import { LAB_MISSIONS, GLOSSARY_TERMS, canUnlockMissionSolve, evaluateMission } from './core/missions.js?v=12';
+import { renderOfflineStaticMath, renderOfflineMixedHtml, renderOfflineTexToHtml } from './core/math-render.js?v=12';
 import { drawStaticBackdrop, getDefaultPhysicsLayers } from '../share/realworld/physics-lab-core.js?v=10';
 import { G_DEFAULT } from '../share/realworld/physics-solvers.js?v=10';
 import { parseSimBridgeParams } from '../share/sim-bridge.js?v=10';
 import { attachSharedLabControls, initPhysicsGoldenUx } from '../share/physics-lab-shell.js?v=10';
 import { applyExternalThemeSync } from '../share/aurora-sidebar.js?v=10';
-import { renderMode1Work, getLastWorkScrubberRect, drawVariableForceGraph } from './render/mode1-work.js?v=11';
-import { renderMode2SpringIncline, drawSpringEnergyStrip } from './render/mode2-spring-incline.js?v=11';
-import { renderMode3Coaster, drawCoasterNormalStrip } from './render/mode3-coaster.js?v=11';
-import { renderMode4Power, drawPowerVelocityGraph } from './render/mode4-power.js?v=11';
-import { renderModeDiagram2D } from './render/diagram-2d.js?v=11';
-import { renderMiniChart } from './render/mini-chart.js?v=11';
-import { renderLiveCharts } from './render/charts.js?v=11';
-import { disposeWorkEnergyLab3D } from './render/pbr-lab-engine.js?v=11';
+import { renderMode1Work, getLastWorkScrubberRect, drawVariableForceGraph } from './render/mode1-work.js?v=12';
+import { renderMode2SpringIncline, drawSpringEnergyStrip } from './render/mode2-spring-incline.js?v=12';
+import { renderMode3Coaster, drawCoasterNormalStrip } from './render/mode3-coaster.js?v=12';
+import { renderMode4Power, drawPowerVelocityGraph } from './render/mode4-power.js?v=12';
+import { renderModeDiagram2D } from './render/diagram-2d.js?v=12';
+import { renderMiniChart } from './render/mini-chart.js?v=12';
+import { renderLiveCharts } from './render/charts.js?v=12';
+import { disposeWorkEnergyLab3D } from './render/pbr-lab-engine.js?v=12';
 import { drawCleanLabel, getCleanLabelColors } from '../share/canvas-labels.js?v=10';
 
 const TIP_KEY = 'we_tip_dismissed_v1';
@@ -663,7 +663,7 @@ export function initWorkAndEnergyApp({ initAuroraSidebar, toggleColorMode }) {
         `</div>` +
         slider('coasterHRatio', 'h0/R', 1.2, 3.8, 0.05, state.coasterHRatio);
     } else {
-      html = slider('hoistPMaxW', 'Pmax', 500, 4000, 100, state.hoistPMaxW) +
+      html = slider('hoistPMaxW', 'Pin', 500, 4000, 100, state.hoistPMaxW) +
         slider('motorEffPct', 'η', 40, 100, 5, state.motorEffPct);
     }
     quickBar.innerHTML = html + `<div class="pl-quick-row"><button type="button" class="pl-quick-sheet-btn" data-qq-open-sheet="1">ปรับค่าทั้งหมด</button></div>`;

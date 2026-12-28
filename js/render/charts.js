@@ -3,11 +3,11 @@
  * Pure Canvas 2D — ZERO roundRect() calls, full numeric X/Y ticks, dual Y-axis & live markers.
  */
 
-import { solveConstantWork } from '../core/physics-work.js?v=11';
-import { evaluateSpringInclineAt, sampleSpringInclineProfile } from '../core/physics-spring-incline.js?v=11';
-import { evaluateCoasterAt, sampleCoasterLoopNormals } from '../core/physics-coaster.js?v=11';
-import { evaluatePowerHoistAt, samplePowerCurves } from '../core/physics-power.js?v=11';
-import { renderEnergyBarsOnCanvas } from './mini-chart.js?v=11';
+import { solveConstantWork } from '../core/physics-work.js?v=12';
+import { evaluateSpringInclineAt, sampleSpringInclineProfile } from '../core/physics-spring-incline.js?v=12';
+import { evaluateCoasterAt, sampleCoasterLoopNormals } from '../core/physics-coaster.js?v=12';
+import { evaluatePowerHoistAt, samplePowerCurves } from '../core/physics-power.js?v=12';
+import { renderEnergyBarsOnCanvas } from './mini-chart.js?v=12';
 import { prepChartCanvas, getChartPalette } from '../../share/physics-charts-core.js?v=10';
 
 const GROUP_TO_MODE = {
@@ -276,7 +276,7 @@ export function renderLiveCharts(state = {}, isDark = true) {
     ctx.font = '600 9.5px Sarabun, Kanit, sans-serif';
     ctx.textAlign = 'right';
     ctx.textBaseline = 'top';
-    ctx.fillText('เส้นประ: h₀ = 2.5R', w - pad.r - 2, pad.t + 2);
+    ctx.fillText('เกณฑ์อ้างอิงไร้ความเสียดทาน (h₀ = 2.5R, μk = 0)', w - pad.r - 2, pad.t + 2);
 
     // Live loop angle marker dot
     const ev3 = evaluateCoasterAt(state.simTime3 ?? 0, cArgs);
@@ -336,8 +336,8 @@ export function renderLiveCharts(state = {}, isDark = true) {
     const ev4 = evaluatePowerHoistAt(state.simTime4 ?? 0, hArgs);
     const tx = pad.l + Math.min(1, Math.max(0, (state.simTime4 ?? 0) / tMax)) * pw;
     ctx.fillStyle = pColor;
-    ctx.beginPath(); ctx.arc(tx, h - pad.b - (ev4.pOut / pMax) * ph, 4.4, 0, Math.PI * 2); ctx.fill();
+    ctx.beginPath(); ctx.arc(tx, h - pad.b - (ev4.pOutW / pMax) * ph, 4.4, 0, Math.PI * 2); ctx.fill();
     ctx.fillStyle = vColor;
-    ctx.beginPath(); ctx.arc(tx, h - pad.b - (ev4.v / vMax) * ph, 4.4, 0, Math.PI * 2); ctx.fill();
+    ctx.beginPath(); ctx.arc(tx, h - pad.b - (ev4.vMs / vMax) * ph, 4.4, 0, Math.PI * 2); ctx.fill();
   }
 }

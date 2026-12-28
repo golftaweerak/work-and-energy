@@ -12,7 +12,7 @@
   <link rel="icon" type="image/svg+xml" href="./assets/icon.svg">
   <link rel="stylesheet" href="./share/aurora-shell.css?v=10">
   <link rel="stylesheet" href="./share/physics-lab-shell.css?v=10">
-  <link rel="stylesheet" href="styles/main.css?v=11">
+  <link rel="stylesheet" href="styles/main.css?v=12">
 </head>
 
 <body class="pl-stage-view">
@@ -513,12 +513,12 @@
     <p><strong>1. งานของแรงคงตัว &amp; แปรผัน:</strong> <span data-latex="W = Fs\cos\theta - f_k s = \Delta E_k">W = Fs cosθ − fk s = ΔEk</span> และ <span data-latex="W = \int_{x_1}^{x_2} F(x)\,dx">W = ∫F(x) dx</span> เมื่อ <span data-latex="F\sin\theta \ge mg">F sinθ ≥ mg</span> กล่องจะลอยตัว (<span data-latex="N = 0">N = 0</span>)</p>
     <p><strong>2. พลังงานสปริง &amp; พื้นเอียง:</strong> <span data-latex="\frac{1}{2}kx_0^2 = mgh + \mu_k mg\cos\alpha\cdot s + \frac{1}{2}mv^2">½kx0² = mgh + μk mg cosα·s + ½mv²</span> เมื่อ <span data-latex="\tan\alpha \le \mu_k">tanα ≤ μk</span> มวลจะติดค้างที่จุดสูงสุด</p>
     <p><strong>3. ห่วงตีลังกา 2.5R:</strong> ที่ยอดห่วง <span data-latex="N + mg = \frac{mv^2}{R}">N + mg = mv²/R</span> ความสูงวิกฤตไร้ความเสียดทานคือ <span data-latex="h_{\min} = 2.5R">hmin = 2.5R</span> ได้ <span data-latex="v_{\mathrm{top}} = \sqrt{gR}">vtop = √(gR)</span> และหาก <span data-latex="h_0 < 2.5R">h0 &lt; 2.5R</span> รถจะหลุดโค้งเป็นวิถีโปรเจกไทล์</p>
-    <p><strong>4. กำลัง &amp; ประสิทธิภาพ:</strong> <span data-latex="P = Fv">P = Fv</span> เมื่อกำลังจำกัด <span data-latex="P_{\max}">Pmax</span> ความเร็วปลายคือ <span data-latex="v_{\max} = \frac{P_{\max}}{mg\sin\alpha + f_k}">vmax = Pmax/(mg sinα + fk)</span> และ <span data-latex="\eta = \frac{W_{\mathrm{out}}}{E_{\mathrm{in}}}\times 100\%">η = (Wout/Ein)×100%</span></p>
+    <p><strong>4. กำลัง &amp; ประสิทธิภาพ:</strong> <span data-latex="P_{\mathrm{out}} = \eta P_{\mathrm{in}} = Fv">Pout = η·Pin = Fv</span> เมื่อกำลังไฟฟ้าขาเข้าจำกัด <span data-latex="P_{\mathrm{in}}">Pin</span> ความเร็วปลายคือ <span data-latex="v_{\max} = \frac{\eta P_{\mathrm{in}}}{mg\sin\alpha + f_k}">vmax = η·Pin/(mg sinα + fk)</span> และ <span data-latex="\eta = \frac{W_{\mathrm{out}}}{E_{\mathrm{in}}}\times 100\%">η = (Wout/Ein)×100%</span></p>
   </dialog>
 
   <script type="module">
     import { initAuroraSidebar, toggleColorMode } from './share/aurora-sidebar.js?v=10';
-    import { initWorkAndEnergyApp } from './js/app.js?v=11';
+    import { initWorkAndEnergyApp } from './js/app.js?v=12';
     initWorkAndEnergyApp({ initAuroraSidebar, toggleColorMode });
   </script>
   <div class="pl-term-popover" id="weTermPopover" role="dialog" aria-modal="false" hidden>
