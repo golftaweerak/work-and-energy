@@ -3,10 +3,10 @@
  * Pure JS — Zero DOM imports, zero institutional abbreviations.
  */
 
-import { solveConstantWork, evaluateVariableTimeline } from './physics-work.js?v=12';
-import { solveSpringIncline } from './physics-spring-incline.js?v=12';
-import { solveCoasterTrack } from './physics-coaster.js?v=12';
-import { solvePowerHoist } from './physics-power.js?v=12';
+import { solveConstantWork, evaluateVariableTimeline } from './physics-work.js?v=13';
+import { solveSpringIncline } from './physics-spring-incline.js?v=13';
+import { solveCoasterTrack } from './physics-coaster.js?v=13';
+import { solvePowerHoist } from './physics-power.js?v=13';
 
 export const WE_BRIDGE_SCHEMA = {
   defaultSub: '1A',
@@ -218,8 +218,8 @@ export function computeDynamicMechanismSummary(state = {}) {
   });
   return {
     titleTh: `มอเตอร์กว้าน (${sol.angleDeg.toFixed(0)}°)`,
-    formulaTex: 'P = Fv,\\quad v_{\\max} = \\frac{P_{\\max}}{mg\\sin\\alpha + f_k}',
+    formulaTex: 'P_{\\mathrm{out}} = \\eta P_{\\mathrm{in}} = Fv,\\quad v_{\\max} = \\frac{\\eta P_{\\mathrm{in}}}{mg\\sin\\alpha + f_k}',
     bodyTex: `ความเร็วปลายคงที่ $v_{\\max} = ${sol.vMax.toFixed(2)}\\,\\text{m/s}$ • ประสิทธิภาพรวม $\\eta = ${sol.overallEffMaxPct.toFixed(1)}\\%$`,
-    bodyTh: `vmax = ${sol.vMax.toFixed(2)} m/s • Pmax = ${(sol.pMaxW / 1000).toFixed(2)} kW • η = ${sol.overallEffMaxPct.toFixed(1)}%`
+    bodyTh: `vmax = ${sol.vMax.toFixed(2)} m/s • Pout = ${(sol.pOutMaxW / 1000).toFixed(2)} kW (Pin = ${(sol.pInputMaxW / 1000).toFixed(2)} kW) • ηรวม = ${sol.overallEffMaxPct.toFixed(1)}%`
   };
 }

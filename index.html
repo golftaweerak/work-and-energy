@@ -12,7 +12,7 @@
   <link rel="icon" type="image/svg+xml" href="./assets/icon.svg">
   <link rel="stylesheet" href="./share/aurora-shell.css?v=10">
   <link rel="stylesheet" href="./share/physics-lab-shell.css?v=10">
-  <link rel="stylesheet" href="styles/main.css?v=12">
+  <link rel="stylesheet" href="styles/main.css?v=13">
 </head>
 
 <body class="pl-stage-view">
@@ -275,7 +275,7 @@
               <button type="button" class="pl-seg-btn" data-hoist-preset="incline">พื้นเอียง 30°</button>
             </div>
             <div class="pl-field">
-              <div class="pl-field-head"><label for="slHoistPMax">กำลังสูงสุด (<span data-latex="P_{\max}">Pmax</span>)</label><span class="pl-val" id="slHoistPMaxVal">1,500 W</span></div>
+              <div class="pl-field-head"><label for="slHoistPMax">กำลังไฟฟ้าขาเข้า (<span data-latex="P_{\mathrm{in}}">P<sub>in</sub></span>)</label><span class="pl-val" id="slHoistPMaxVal">1,500 W</span></div>
               <input type="range" id="slHoistPMax" min="500" max="4000" step="100" value="1500">
             </div>
             <div class="pl-field">
@@ -458,7 +458,7 @@
         </article>
         <article class="pl-chart-card">
           <h2>กำลัง <span data-latex="P(t)">P(t)</span> และความเร็วปลาย <span data-latex="v(t)">v(t)</span> ของมอเตอร์กว้าน</h2>
-          <div class="chart-formula" data-latex="P = Fv \implies v_{\max} = \frac{P_{\max}}{mg\sin\alpha + f_k}">P = Fv ⇒ vmax = Pmax / (mg sinα + fk)</div>
+          <div class="chart-formula" data-latex="P_{\mathrm{out}} = \eta P_{\mathrm{in}} = Fv \implies v_{\max} = \frac{\eta P_{\mathrm{in}}}{mg\sin\alpha + f_k}">P<sub>out</sub> = η·P<sub>in</sub> = Fv ⇒ v<sub>max</sub> = η·P<sub>in</sub> / (mg sinα + f<sub>k</sub>)</div>
           <p>สีส้ม <span data-latex="P_{\mathrm{out}}(t)">Pout(t)</span> • สีเขียว <span data-latex="v(t)">v(t)</span> ลู่เข้าความเร็วปลาย <span data-latex="v_{\max}">vmax</span></p>
           <canvas id="weChartPower" class="pl-chart-canvas"></canvas>
         </article>
@@ -518,7 +518,7 @@
 
   <script type="module">
     import { initAuroraSidebar, toggleColorMode } from './share/aurora-sidebar.js?v=10';
-    import { initWorkAndEnergyApp } from './js/app.js?v=12';
+    import { initWorkAndEnergyApp } from './js/app.js?v=13';
     initWorkAndEnergyApp({ initAuroraSidebar, toggleColorMode });
   </script>
   <div class="pl-term-popover" id="weTermPopover" role="dialog" aria-modal="false" hidden>
