@@ -277,7 +277,7 @@ test('Hygiene: Zero Emoji, Zero CDN, Zero Curriculum Abbreviations, Night-Vision
     ? path.join(ROOT, 'share', 'sw-core.js')
     : path.resolve(ROOT, '..', '..', 'share', 'sw-core.js');
   const swCore = fs.readFileSync(swCorePath, 'utf8');
-  assert.match(sw, /CACHE_NAME\s*=\s*'work-and-energy-v7'/);
+  assert.match(sw, /CACHE_NAME\s*=\s*'work-and-energy-v11'/);
   assert.match(sw, /sw-core\.js/);
   assert.match(swCore, /ignoreSearch:\s*true/);
   assert.match(swCore, /physics-lab-core\.js/);
@@ -568,4 +568,132 @@ test('High-DPR Mobile WebGL Blit: blitWebGLToCanvas preserves 2D DPR=2 scale whe
   assert.equal(c2.setTransform, 1, 'Exact 1:1 should reset transform for crisp physical pixel blit');
   assert.equal(c2.smoothing, false);
   assert.deepEqual(c2.drawImage.slice(5), [0, 200, 800, 1200]);
+});
+
+test('WebGLFallbackSync: auto-switches to diagram, disables 3d/compare, and shows notice', async () => {
+  const shareDir = fs.existsSync(path.join(ROOT, 'share', 'physics-lab-shell.js'))
+    ? path.join(ROOT, 'share')
+    : path.resolve(ROOT, '..', '..', 'share');
+  const { pathToFileURL } = await import('node:url');
+  const shell = await import(pathToFileURL(path.join(shareDir, 'physics-lab-shell.js')).href);
+
+  const mkBtn = (mode) => {
+    const attrs = new Map([['data-view-mode', mode]]);
+    const cls = new Set();
+    return {
+      disabled: false,
+      classList: {
+        add: (c) => cls.add(c),
+        remove: (c) => cls.delete(c),
+        contains: (c) => cls.has(c)
+      },
+      getAttribute: (k) => attrs.get(k) ?? null,
+      setAttribute: (k, v) => attrs.set(k, String(v)),
+      removeAttribute: (k) => attrs.delete(k)
+    };
+  };
+  const btns = [mkBtn('3d'), mkBtn('diagram'), mkBtn('compare')];
+  let createdNotice = null;
+  const host = { appendChild: (el) => { createdNotice = el; } };
+  const mockDoc = {
+    querySelectorAll: (sel) => (sel === '[data-view-mode]' ? btns : []),
+    querySelector: (sel) => (sel === '.pl-stage-panel' ? host : null),
+    getElementById: (id) => (id === 'plWebglFallbackNotice' ? createdNotice : null),
+    createElement: () => {
+      const attrs = new Map();
+      return {
+        id: '', className: '', textContent: '', hidden: true,
+        setAttribute: (k, v) => attrs.set(k, String(v)),
+        getAttribute: (k) => attrs.get(k) ?? null
+      };
+    },
+    body: host
+  };
+  const st = { viewMode: '3d' };
+  let synced = 0;
+  const didFallback = shell.syncWebGLFallbackUi({
+    state: st,
+    fellBack: true,
+    syncViewModeUi: () => { synced += 1; },
+    doc: mockDoc
+  });
+  assert.equal(didFallback, true);
+  assert.equal(st.viewMode, 'diagram');
+  assert.equal(synced, 1);
+  assert.equal(btns[0].disabled, true);
+  assert.equal(btns[0].getAttribute('aria-disabled'), 'true');
+  assert.equal(btns[0].classList.contains('is-active'), false);
+  assert.equal(btns[1].disabled, false);
+  assert.equal(btns[1].classList.contains('is-active'), true);
+  assert.equal(btns[1].getAttribute('aria-pressed'), 'true');
+  assert.equal(btns[2].disabled, true);
+  assert.equal(btns[2].getAttribute('aria-disabled'), 'true');
+  assert.ok(createdNotice && createdNotice.textContent.includes('โหมด 2 มิติอัตโนมัติ'));
+});
+
+test('ThaiFontFallback: shared CSS/math/texture stacks include Sarabun/Kanit fallback', () => {
+  const shareDir = fs.existsSync(path.join(ROOT, 'share', 'aurora-shell.css'))
+    ? path.join(ROOT, 'share')
+    : path.resolve(ROOT, '..', '..', 'share');
+  for (const rel of ['aurora-shell.css', 'physics-lab-shell.css', 'math-core.js', 'realworld/physics-lab-core.js']) {
+    const txt = fs.readFileSync(path.join(shareDir, rel), 'utf8');
+    assert.ok(txt.includes('Sarabun') && txt.includes('Kanit'), `${rel} must include Sarabun/Kanit fallback`);
+  }
+  const m1 = fs.readFileSync(path.join(ROOT, 'js', 'render', 'mode1-work.js'), 'utf8');
+  assert.equal((m1.match(/vAnchor\.sy - 30/g) || []).length >= 2, true, 'v label must be lifted to sy - 30 in Mode 1A & 1B');
+});
+
+test('Golden UX v9: Glossary terms, Mission Solve Lock, Progressive Disclosure & Mobile Sheet anchors', async () => {
+  const { pathToFileURL } = await import('node:url');
+  const missionsMod = await import(pathToFileURL(path.join(ROOT, 'js/core/missions.js')).href);
+  const { GLOSSARY_TERMS, canUnlockMissionSolve, LAB_MISSIONS: ms } = missionsMod;
+  const keys = Object.keys(GLOSSARY_TERMS);
+  assert.ok(keys.length >= 6);
+  const bannedRe = /สสวท|สอวน|\bIPST\b|\bPOSN\b|\bIPhO\b|ว30162/i;
+  for (const k of keys) {
+    assert.ok(GLOSSARY_TERMS[k].title && GLOSSARY_TERMS[k].body.length > 20);
+    assert.equal(bannedRe.test(GLOSSARY_TERMS[k].body), false);
+  }
+  assert.equal(canUnlockMissionSolve({ attempts: 0, hintViewed: false }), false);
+  assert.equal(canUnlockMissionSolve({ attempts: 1, hintViewed: false }), true);
+  assert.equal(canUnlockMissionSolve({ attempts: 0, hintViewed: true }), true);
+  for (const m of ms) {
+    assert.ok(m.solveExplanationTh && m.solveExplanationTh.length > 20, `Missing solveExplanationTh on ${m.id}`);
+    assert.equal(bannedRe.test(m.solveExplanationTh), false);
+  }
+  const html = fs.readFileSync(path.join(ROOT, 'index.html'), 'utf8');
+  for (const token of ['chkShowAllParams', 'pl-advanced-details', 'weTermPopover', 'weChartsSheetBtn', 'weMissionProgress', 'weMissionHudExplain', 'เฉลยตั้งค่า', 'ขั้นตอนย่อย']) {
+    assert.ok(html.includes(token), `index.html missing Golden UX token: ${token}`);
+  }
+  // Zero split ES module ?v= imports inside js/
+  const walkJs = (dir) => fs.readdirSync(dir, { withFileTypes: true }).flatMap((d) => {
+    const p = path.join(dir, d.name);
+    return d.isDirectory() ? walkJs(p) : (d.name.endsWith('.js') ? [p] : []);
+  });
+  for (const f of walkJs(path.join(ROOT, 'js'))) {
+    const src = fs.readFileSync(f, 'utf8');
+    const relImports = [...src.matchAll(/from\s+['"](\.\.?\/(?:core\/|render\/)?[a-z0-9\-]+\.js(?:\?v=\d+)?)['"]/gi)];
+    for (const m of relImports) {
+      assert.ok(m[1].endsWith('?v=11'), `Split/stale import ${m[1]} in ${path.relative(ROOT, f)}`);
+    }
+  }
+  // Zero pre-satisfied missions at initialState (0/8)
+  const { evaluateMission: evalWe } = missionsMod;
+  const initialWe = {
+    activeMode: 'mode1', mode1SubView: '1A', mode2SubView: '2A', mode3SubView: '3A', mode4SubView: '4A',
+    massKg: 5.0, pullForceN: 40, pullAngleDeg: 30, muK: 0.30, initialSpeedMs: 0, distanceM: 8.0, workProgress: 0.35,
+    varProfile: 'spring', varPeakForceN: 80, varX: 4.0,
+    massKg2: 2.0, springK: 300, springX0: 0.65, inclineDeg: 30, muK2: 0.20,
+    coasterR: 2.0, coasterHRatio: 2.5, coasterMassKg: 2.0, coasterMuK: 0,
+    hoistMassKg: 50, hoistPMaxW: 1500, motorEffPct: 80, hoistAngleDeg: 90, hoistMuK: 0, g: 9.8
+  };
+  const prePassed = ms.filter((m) => evalWe(m.id, initialWe)?.completed);
+  assert.equal(prePassed.length, 0, `Expected 0/8 auto-pass missions, got: ${prePassed.map((x) => x.id).join(', ')}`);
+  // Open vs Closed energy bars semantics
+  const miniMod = await import(pathToFileURL(path.join(ROOT, 'js/render/mini-chart.js')).href);
+  const snap1A = miniMod.computeEnergySnapshot(initialWe);
+  assert.equal(snap1A.isOpenSystem, true);
+  assert.equal(/อนุรักษ์พลังงาน/.test(snap1A.title), false, 'Mode 1A open system must NOT be labeled อนุรักษ์พลังงาน');
+  const snapTrap = miniMod.computeEnergySnapshot({ ...initialWe, mode1SubView: '1B', varProfile: 'trapezoid' });
+  assert.equal(snapTrap.showEs, false, 'Mode 1B trapezoid must NOT show elastic spring Es');
 });

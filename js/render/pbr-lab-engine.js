@@ -33,8 +33,8 @@ import {
   disposePhysicsLabCore
 } from '../../share/realworld/physics-lab-core.js?v=10';
 
-import { RAMP_START_RATIO, RAMP_FLAT_RATIO, EXIT_END_RATIO } from '../core/physics-coaster.js?v=7';
-import { computePowerHoistRig3D } from '../core/physics-power.js?v=7';
+import { RAMP_START_RATIO, RAMP_FLAT_RATIO, EXIT_END_RATIO } from '../core/physics-coaster.js?v=11';
+import { computePowerHoistRig3D } from '../core/physics-power.js?v=11';
 const DEG2RAD = Math.PI / 180;
 
 const scenes = {
@@ -147,7 +147,11 @@ export function renderWorkLab3D(ctx, rect, simData, state, cam, isDark = true, i
     const vLen = clamp((simData.vMs || 0) * 0.22, 0, 1.55);
     if (layers.showVelocityVec !== false && vLen > 0.08) {
       const vVec = projectVec3D(s.camera, rect, [bx + 0.15, 0.92, 0.36], [1, 0, 0], vLen, { kind: 'v', originDot: true });
-      if (vVec) { vectors.push(vVec); anchors.velTip = { sx: vVec.sx1, sy: vVec.sy1 }; }
+      if (vVec) {
+        vectors.push(vVec);
+        anchors.velTip = { sx: vVec.sx1, sy: vVec.sy1 };
+        anchors.velMid = { sx: (vVec.sx0 + vVec.sx1) * 0.5, sy: Math.min(vVec.sy0, vVec.sy1) };
+      }
     }
     const fVal = simData.fNow || 0;
     const fLen = clamp(Math.abs(fVal) / 48, 0, 1.65);
@@ -206,7 +210,11 @@ export function renderWorkLab3D(ctx, rect, simData, state, cam, isDark = true, i
   if (layers.showVelocityVec !== false && vLen > 0.08) {
     const vxOff = state.showFBD ? bx + 0.30 : bx;
     const vVec = projectVec3D(s.camera, rect, [vxOff, by + 1.18, 0.34], [simData.vx, simData.vy, 0], vLen, { kind: 'v', originDot: true });
-    if (vVec) { vectors.push(vVec); anchors.velTip = { sx: vVec.sx1, sy: vVec.sy1 }; }
+    if (vVec) {
+      vectors.push(vVec);
+      anchors.velTip = { sx: vVec.sx1, sy: vVec.sy1 };
+      anchors.velMid = { sx: (vVec.sx0 + vVec.sx1) * 0.5, sy: Math.min(vVec.sy0, vVec.sy1) };
+    }
   }
 
   if (state.showFBD) {

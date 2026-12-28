@@ -3,10 +3,10 @@
  * Pure JS — Zero DOM imports, zero institutional abbreviations.
  */
 
-import { solveConstantWork, evaluateVariableTimeline } from './physics-work.js?v=7';
-import { solveSpringIncline } from './physics-spring-incline.js?v=7';
-import { solveCoasterTrack } from './physics-coaster.js?v=7';
-import { solvePowerHoist } from './physics-power.js?v=7';
+import { solveConstantWork, evaluateVariableTimeline } from './physics-work.js?v=11';
+import { solveSpringIncline } from './physics-spring-incline.js?v=11';
+import { solveCoasterTrack } from './physics-coaster.js?v=11';
+import { solvePowerHoist } from './physics-power.js?v=11';
 
 export const WE_BRIDGE_SCHEMA = {
   defaultSub: '1A',
@@ -82,13 +82,13 @@ export const QUICK_SCENARIOS = [
     id: 'spring-smooth',
     titleTh: '4. ปืนสปริงพื้นเอียงลื่น ($\\mu_k = 0$)',
     descTh: 'พลังงานสปริง $E_s$ เปลี่ยนเป็น $E_p$ ได้ครบ 100%',
-    patch: { activeMode: 'mode2', mode2SubView: '2A', springK: 360, springX0: 0.70, inclineDeg: 30, muK: 0, massKg2: 2.0, simTime2: 0.65 }
+    patch: { activeMode: 'mode2', mode2SubView: '2A', springK: 360, springX0: 0.70, inclineDeg: 30, muK2: 0, massKg2: 2.0, simTime2: 0.65 }
   },
   {
     id: 'spring-stuck',
     titleTh: '5. มวลติดค้างบนพื้นเอียงฝืด',
     descTh: 'เมื่อ $\\tan\\alpha \\le \\mu_k$ มวลหยุดค้างที่จุดสูงสุดไม่ไถลกลับ',
-    patch: { activeMode: 'mode2', mode2SubView: '2A', springK: 380, springX0: 0.75, inclineDeg: 22, muK: 0.50, massKg2: 2.0, simTime2: 0.90 }
+    patch: { activeMode: 'mode2', mode2SubView: '2A', springK: 380, springX0: 0.75, inclineDeg: 22, muK2: 0.50, massKg2: 2.0, simTime2: 0.90 }
   },
   {
     id: 'coaster-detach',
@@ -118,7 +118,7 @@ export const QUICK_SCENARIOS = [
     id: 'winch-incline',
     titleTh: '10. กว้านลากมวลขึ้นพื้นเอียง $30^\\circ$',
     descTh: 'เทียบความร้อนสูญเสีย $E_{\\mathrm{th}}$ จากมอเตอร์และรางเอียง',
-    patch: { activeMode: 'mode4', mode4SubView: '4A', hoistAngleDeg: 30, hoistMuK: 0.25, hoistMassKg: 60, hoistPMaxW: 1800, motorEffPct: 75, simTime4: 2.5 }
+    patch: { activeMode: 'mode4', mode4SubView: '4A', hoistAngleDeg: 30, hoistMuK: 0.20, hoistMassKg: 60, hoistPMaxW: 1800, motorEffPct: 75, simTime4: 2.5 }
   }
 ];
 

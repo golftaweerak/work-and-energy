@@ -5,26 +5,26 @@
  * Print-Ready 2x Transparent Diagram PNG Export, Split 50:50 & Offline PWA.
  */
 
-import { solveConstantWork, evaluateWorkTimeline, evaluateVariableTimeline } from './core/physics-work.js?v=7';
-import { solveSpringIncline, evaluateSpringInclineAt } from './core/physics-spring-incline.js?v=7';
-import { COASTER_PRESETS, solveCoasterTrack, evaluateCoasterAt } from './core/physics-coaster.js?v=7';
-import { HOIST_PRESETS, solvePowerHoist, evaluatePowerHoistAt } from './core/physics-power.js?v=7';
-import { QUICK_SCENARIOS, WE_BRIDGE_SCHEMA, getActiveParamSubview, computeDynamicMechanismSummary } from './core/scenarios.js?v=7';
-import { LAB_MISSIONS, evaluateMission } from './core/missions.js?v=7';
-import { renderOfflineStaticMath, renderOfflineMixedHtml, renderOfflineTexToHtml } from './core/math-render.js?v=7';
+import { solveConstantWork, evaluateWorkTimeline, evaluateVariableTimeline } from './core/physics-work.js?v=11';
+import { solveSpringIncline, evaluateSpringInclineAt } from './core/physics-spring-incline.js?v=11';
+import { COASTER_PRESETS, solveCoasterTrack, evaluateCoasterAt } from './core/physics-coaster.js?v=11';
+import { HOIST_PRESETS, solvePowerHoist, evaluatePowerHoistAt } from './core/physics-power.js?v=11';
+import { QUICK_SCENARIOS, WE_BRIDGE_SCHEMA, getActiveParamSubview, computeDynamicMechanismSummary } from './core/scenarios.js?v=11';
+import { LAB_MISSIONS, GLOSSARY_TERMS, canUnlockMissionSolve, evaluateMission } from './core/missions.js?v=11';
+import { renderOfflineStaticMath, renderOfflineMixedHtml, renderOfflineTexToHtml } from './core/math-render.js?v=11';
 import { drawStaticBackdrop, getDefaultPhysicsLayers } from '../share/realworld/physics-lab-core.js?v=10';
 import { G_DEFAULT } from '../share/realworld/physics-solvers.js?v=10';
 import { parseSimBridgeParams } from '../share/sim-bridge.js?v=10';
-import { attachSharedLabControls } from '../share/physics-lab-shell.js?v=10';
+import { attachSharedLabControls, initPhysicsGoldenUx } from '../share/physics-lab-shell.js?v=10';
 import { applyExternalThemeSync } from '../share/aurora-sidebar.js?v=10';
-import { renderMode1Work, getLastWorkScrubberRect, drawVariableForceGraph } from './render/mode1-work.js?v=7';
-import { renderMode2SpringIncline, drawSpringEnergyStrip } from './render/mode2-spring-incline.js?v=7';
-import { renderMode3Coaster, drawCoasterNormalStrip } from './render/mode3-coaster.js?v=7';
-import { renderMode4Power, drawPowerVelocityGraph } from './render/mode4-power.js?v=7';
-import { renderModeDiagram2D } from './render/diagram-2d.js?v=7';
-import { renderMiniChart } from './render/mini-chart.js?v=7';
-import { renderLiveCharts } from './render/charts.js?v=7';
-import { disposeWorkEnergyLab3D } from './render/pbr-lab-engine.js?v=7';
+import { renderMode1Work, getLastWorkScrubberRect, drawVariableForceGraph } from './render/mode1-work.js?v=11';
+import { renderMode2SpringIncline, drawSpringEnergyStrip } from './render/mode2-spring-incline.js?v=11';
+import { renderMode3Coaster, drawCoasterNormalStrip } from './render/mode3-coaster.js?v=11';
+import { renderMode4Power, drawPowerVelocityGraph } from './render/mode4-power.js?v=11';
+import { renderModeDiagram2D } from './render/diagram-2d.js?v=11';
+import { renderMiniChart } from './render/mini-chart.js?v=11';
+import { renderLiveCharts } from './render/charts.js?v=11';
+import { disposeWorkEnergyLab3D } from './render/pbr-lab-engine.js?v=11';
 import { drawCleanLabel, getCleanLabelColors } from '../share/canvas-labels.js?v=10';
 
 const TIP_KEY = 'we_tip_dismissed_v1';
@@ -145,6 +145,9 @@ export function initWorkAndEnergyApp({ initAuroraSidebar, toggleColorMode }) {
   const cams = defaultCams();
 
   let activeMissionId = null;
+  let missionAttempts = 0;
+  let missionHintViewed = false;
+  let missionSolvedExplain = '';
   let completedMissions = new Set();
   try {
     const saved = JSON.parse(localStorage.getItem(MISSIONS_DONE_KEY) || '[]');
@@ -161,6 +164,46 @@ export function initWorkAndEnergyApp({ initAuroraSidebar, toggleColorMode }) {
     defaultOpenDesktop: !isEmbed,
     currentLab: 'work-and-energy'
   });
+
+  const goldenUx = initPhysicsGoldenUx({
+    storageKey: 'we_show_all_params_v1',
+    glossaryTerms: GLOSSARY_TERMS,
+    sidebarId: 'controlSidebar',
+    popoverId: 'weTermPopover',
+    showAllId: 'chkShowAllParams',
+    chartsSheetBtnId: 'weChartsSheetBtn',
+    onBeforeOpenSheet: () => {
+      if (quickBarOpen) {
+        quickBarOpen = false;
+        renderQuickControls();
+      }
+    }
+  });
+
+  const syncAdvancedBadgesFromState = () => {
+    goldenUx.syncAdvancedBadges({
+      '1A': Math.abs(state.muK - DEFAULT_STATE.muK) > 1e-4 ? 1 : 0,
+      '2': (Math.abs(state.inclineDeg - DEFAULT_STATE.inclineDeg) > 1e-4 ? 1 : 0)
+        + (Math.abs(state.muK2 - DEFAULT_STATE.muK2) > 1e-4 ? 1 : 0),
+      '3': Math.abs(state.coasterMuK - DEFAULT_STATE.coasterMuK) > 1e-4 ? 1 : 0,
+      '4': Math.abs(state.motorEffPct - DEFAULT_STATE.motorEffPct) > 1e-4 ? 1 : 0
+    });
+  };
+
+  const expandTouchedAdvanced = (patch = {}) => {
+    const diff = (k) => k in patch && Math.abs(Number(patch[k]) - Number(DEFAULT_STATE[k])) > 1e-4;
+    if (diff('muK')) goldenUx.expandAdvancedFor('1A');
+    if (diff('inclineDeg') || diff('muK2')) goldenUx.expandAdvancedFor('2');
+    if (diff('coasterMuK')) goldenUx.expandAdvancedFor('3');
+    if (diff('motorEffPct')) goldenUx.expandAdvancedFor('4');
+  };
+
+  const recordMissionAttempt = () => {
+    if (!activeMissionId) return;
+    missionAttempts += 1;
+    const solveBtn = document.getElementById('weMissionSolveBtn');
+    if (solveBtn) solveBtn.disabled = !canUnlockMissionSolve({ attempts: missionAttempts, hintViewed: missionHintViewed });
+  };
   if (parsedBridge.meta.theme || parsedBridge.meta.shop) {
     applyExternalThemeSync({ colorMode: parsedBridge.meta.theme, shopTheme: parsedBridge.meta.shop });
   }
@@ -227,7 +270,7 @@ export function initWorkAndEnergyApp({ initAuroraSidebar, toggleColorMode }) {
 
   function syncViewModeUi() {
     document.querySelectorAll('[data-view-mode]').forEach((b) => {
-      const act = b.getAttribute('data-view-mode') === state.viewMode;
+      const act = !b.disabled && b.getAttribute('data-view-mode') === state.viewMode;
       b.classList.toggle('is-active', act);
       b.setAttribute('aria-pressed', String(act));
     });
@@ -305,16 +348,20 @@ export function initWorkAndEnergyApp({ initAuroraSidebar, toggleColorMode }) {
     const topEl = document.querySelector('.pl-stage-top');
     const topH = topEl ? Math.round(topEl.getBoundingClientRect().height + 14) : 54;
     metrics.topSafe = Math.max(48, topH);
-    const dockEl = document.getElementById('weControlDock');
-    const dockTop = dockEl ? dockEl.getBoundingClientRect().top : window.innerHeight - 58;
-    const stageBot = panelStage ? panelStage.getBoundingClientRect().bottom : window.innerHeight;
-    metrics.bottomSafe = Math.max(58, Math.round(stageBot - dockTop) + 8);
+    if (window.innerWidth <= 1099 && window.innerHeight >= 541 && document.body.classList.contains('gg-sidebar-open')) {
+      metrics.bottomSafe = 8;
+    } else {
+      const dockEl = document.getElementById('weControlDock');
+      const dockTop = dockEl ? dockEl.getBoundingClientRect().top : window.innerHeight - 58;
+      const stageBot = panelStage ? panelStage.getBoundingClientRect().bottom : window.innerHeight;
+      metrics.bottomSafe = Math.max(58, Math.round(stageBot - dockTop) + 8);
+    }
     return metrics;
   }
 
   function drawCurrent() {
     if (!ctx || state.activeMode === 'charts') {
-      if (state.activeMode === 'charts') renderLiveCharts(state, isDarkMode());
+      if (state.activeMode === 'charts') renderLiveCharts({ ...state, chartsParamGroup }, isDarkMode());
       return;
     }
     const m = ensureMetrics();
@@ -341,6 +388,7 @@ export function initWorkAndEnergyApp({ initAuroraSidebar, toggleColorMode }) {
       else res = renderMode4Power(ctx, targetRect, state, cam, { isDark, ...opts });
       if (res && res.fellBack) {
         fellBackToDiagram = true;
+        sharedShell?.handleWebGLFallback?.(true);
         renderModeDiagram2D(ctx, targetRect, state, {
           isDark, compact: targetRect.w < 540, ...opts,
           setScrubber: (sr) => { diagramScrubberRect = sr; }
@@ -448,9 +496,40 @@ export function initWorkAndEnergyApp({ initAuroraSidebar, toggleColorMode }) {
     invalidateMetrics();
   }
 
+  function syncChartsCardHighlight() {
+    const g = chartsParamGroup || '1A';
+    const isOpen = g === '1A' || g === '1B' || g === '4A' || g === '4B' || g === '4';
+    const titleEl = document.getElementById('weChartConservationTitle');
+    const formEl = document.getElementById('weChartConservationFormula');
+    const subEl = document.getElementById('weChartConservationSub');
+    if (titleEl) {
+      titleEl.textContent = isOpen
+        ? 'การถ่ายโอนงานสู่พลังงานสะสม (ระบบเปิด)'
+        : 'อนุรักษ์พลังงานกลและงานความเสียดทาน';
+    }
+    if (formEl) {
+      formEl.textContent = isOpen
+        ? 'งานที่ป้อน → Ek + Ep + Eth (หน่วย: J)'
+        : 'Ek + Ep + Es + Eth = Etotal';
+    }
+    if (subEl) {
+      subEl.textContent = isOpen
+        ? 'ระบบเปิดที่มีแรงหรือมอเตอร์ภายนอกกระทำต่อเนื่อง แสดงพลังงานเป็นจูล (J) รวมลงตัว'
+        : 'ระบบปิดเทียบกับเส้นประพลังงานตั้งต้น Etotal (100%)';
+    }
+    const focusCanvasId = (g === '1A' || g === '1B') ? 'weChartWorkAngle'
+      : (g === '2A' || g === '2B' || g === '2') ? 'weChartSpringIncline'
+        : (g === '3A' || g === '3B' || g === '3') ? 'weChartCoaster'
+          : 'weChartPower';
+    document.querySelectorAll('#panelCharts .pl-chart-card').forEach((card) => {
+      card.classList.toggle('is-chart-focus', Boolean(card.querySelector(`#${focusCanvasId}`)));
+    });
+  }
+
   function syncSidebarParamGroups() {
     const isCharts = state.activeMode === 'charts';
     if (chartsParamSwitch) chartsParamSwitch.hidden = !isCharts;
+    document.body.classList.toggle('is-charts-mode', isCharts);
     const sv = isCharts ? chartsParamGroup : getActiveParamSubview(state);
     document.querySelectorAll('[data-chart-param]').forEach((b) => {
       b.classList.toggle('is-active', b.getAttribute('data-chart-param') === chartsParamGroup);
@@ -465,6 +544,7 @@ export function initWorkAndEnergyApp({ initAuroraSidebar, toggleColorMode }) {
       else if (tag === '4' && (sv === '4A' || sv === '4B')) show = true;
       grp.hidden = !show;
     });
+    syncChartsCardHighlight();
   }
 
   function syncControlsFromState() {
@@ -481,7 +561,9 @@ export function initWorkAndEnergyApp({ initAuroraSidebar, toggleColorMode }) {
     setRange('slVarPeak', state.varPeakForceN, `${Number(state.varPeakForceN).toFixed(0)} N`);
     setRange('slVarX', state.varX, `${Number(state.varX).toFixed(1)} m`);
     document.querySelectorAll('[data-var-profile]').forEach((b) => {
-      b.classList.toggle('is-active', b.getAttribute('data-var-profile') === state.varProfile);
+      const act = b.getAttribute('data-var-profile') === state.varProfile;
+      b.classList.toggle('is-active', act);
+      b.setAttribute('aria-pressed', String(act));
     });
 
     setRange('slSpringK', state.springK, `${Number(state.springK).toFixed(0)} N/m`);
@@ -493,7 +575,9 @@ export function initWorkAndEnergyApp({ initAuroraSidebar, toggleColorMode }) {
     setRange('slCoasterMu', state.coasterMuK, Number(state.coasterMuK).toFixed(2));
     document.querySelectorAll('[data-coaster-preset]').forEach((b) => {
       const p = COASTER_PRESETS[b.getAttribute('data-coaster-preset')];
-      b.classList.toggle('is-active', Boolean(p && Math.abs(p.hRatio - state.coasterHRatio) < 0.03));
+      const act = Boolean(p && Math.abs(p.hRatio - state.coasterHRatio) < 0.03 && Math.abs(p.muK - state.coasterMuK) < 0.005);
+      b.classList.toggle('is-active', act);
+      b.setAttribute('aria-pressed', String(act));
     });
 
     setRange('slHoistPMax', state.hoistPMaxW, `${Number(state.hoistPMaxW).toLocaleString()} W`);
@@ -501,8 +585,12 @@ export function initWorkAndEnergyApp({ initAuroraSidebar, toggleColorMode }) {
     setRange('slMotorEff', state.motorEffPct, `${Number(state.motorEffPct).toFixed(0)}%`);
     document.querySelectorAll('[data-hoist-preset]').forEach((b) => {
       const p = HOIST_PRESETS[b.getAttribute('data-hoist-preset')];
-      b.classList.toggle('is-active', Boolean(p && Math.abs(p.angleDeg - state.hoistAngleDeg) < 1));
+      const act = Boolean(p && Math.abs(p.angleDeg - state.hoistAngleDeg) < 1 && Math.abs(p.muK - state.hoistMuK) < 0.01);
+      b.classList.toggle('is-active', act);
+      b.setAttribute('aria-pressed', String(act));
     });
+
+    syncAdvancedBadgesFromState();
 
     const syncChk = (idA, idB, val) => {
       const a = document.getElementById(idA);
@@ -519,6 +607,20 @@ export function initWorkAndEnergyApp({ initAuroraSidebar, toggleColorMode }) {
     playBtn?.classList.toggle('is-playing', state.playing);
   }
 
+  const formatQuickVal = (k, val) => {
+    const n = Number(val);
+    if (k === 'pullAngleDeg' || k === 'inclineDeg' || k === 'hoistAngleDeg') return `${n.toFixed(0)}°`;
+    if (k === 'muK' || k === 'muK2' || k === 'coasterMuK') return n.toFixed(2);
+    if (k === 'springX0') return `${n.toFixed(2)} m`;
+    if (k === 'coasterHRatio') return `${n.toFixed(2)} R`;
+    if (k === 'motorEffPct') return `${n.toFixed(0)}%`;
+    if (k === 'varX') return `${n.toFixed(1)} m`;
+    if (k === 'hoistPMaxW') return `${n.toLocaleString()} W`;
+    if (k === 'pullForceN' || k === 'varPeakForceN') return `${n.toFixed(0)} N`;
+    if (k === 'springK') return `${n.toFixed(0)} N/m`;
+    return String(val);
+  };
+
   function renderQuickControls() {
     if (!quickWrap || !quickBar) return;
     const isNarrow = window.innerWidth < 1100;
@@ -531,54 +633,50 @@ export function initWorkAndEnergyApp({ initAuroraSidebar, toggleColorMode }) {
     if (!show) return;
 
     const sv = getActiveParamSubview(state);
-    const slider = (key, label, min, max, step, val, fmt) => (
+    const slider = (key, label, min, max, step, val) => (
       `<div class="pl-quick-slider"><label for="qq_${key}">${label}</label>` +
       `<input id="qq_${key}" type="range" data-qq-key="${key}" min="${min}" max="${max}" step="${step}" value="${val}">` +
-      `<span class="pl-quick-val" id="qqv_${key}">${fmt(val)}</span></div>`
+      `<span class="pl-quick-val" id="qqv_${key}">${formatQuickVal(key, val)}</span></div>`
     );
 
     let html = '';
     if (sv === '1A') {
-      html = slider('pullAngleDeg', 'มุมดึง θ', 0, 80, 1, state.pullAngleDeg, (v) => `${v}°`) +
-        slider('pullForceN', 'แรง F', 5, 120, 1, state.pullForceN, (v) => `${v} N`) +
-        slider('muK', 'μk', 0, 0.8, 0.05, state.muK, (v) => Number(v).toFixed(2));
+      html = slider('pullAngleDeg', 'มุมดึง θ', 0, 80, 1, state.pullAngleDeg) +
+        slider('pullForceN', 'แรง F', 5, 120, 1, state.pullForceN) +
+        slider('muK', 'μk', 0, 0.8, 0.05, state.muK);
     } else if (sv === '1B') {
-      html = slider('varX', 'ตำแหน่ง x', 0, 8, 0.1, state.varX, (v) => `${Number(v).toFixed(1)} m`) +
-        slider('varPeakForceN', 'Fmax', 20, 150, 5, state.varPeakForceN, (v) => `${v} N`);
+      html = slider('varX', 'ตำแหน่ง x', 0, 8, 0.1, state.varX) +
+        slider('varPeakForceN', 'Fmax', 20, 150, 5, state.varPeakForceN);
     } else if (sv === '2A' || sv === '2B') {
-      html = slider('springX0', 'อัดสปริง x0', 0.2, 1.1, 0.05, state.springX0, (v) => `${Number(v).toFixed(2)} m`) +
-        slider('inclineDeg', 'มุมเอียง α', 10, 55, 1, state.inclineDeg, (v) => `${v}°`) +
-        slider('muK2', 'μk', 0, 0.75, 0.05, state.muK2, (v) => Number(v).toFixed(2));
+      html = slider('springX0', 'อัดสปริง x0', 0.2, 1.1, 0.05, state.springX0) +
+        slider('inclineDeg', 'มุมเอียง α', 10, 55, 1, state.inclineDeg) +
+        slider('muK2', 'μk', 0, 0.75, 0.05, state.muK2);
     } else if (sv === '3A' || sv === '3B') {
+      const isC = (key) => {
+        const p = COASTER_PRESETS[key];
+        return Boolean(p && Math.abs(p.hRatio - state.coasterHRatio) < 0.03 && Math.abs(p.muK - state.coasterMuK) < 0.005);
+      };
       html = `<div class="pl-quick-row">` +
-        `<button type="button" class="pl-quick-btn" data-qq-coaster="below-critical">2.0R หลุด</button>` +
-        `<button type="button" class="pl-quick-btn" data-qq-coaster="critical">2.5R วิกฤต</button>` +
-        `<button type="button" class="pl-quick-btn" data-qq-coaster="safe">3.2R ปลอดภัย</button>` +
+        `<button type="button" class="pl-quick-btn${isC('below-critical') ? ' is-active' : ''}" aria-pressed="${isC('below-critical')}" data-qq-coaster="below-critical">2.0R หลุด</button>` +
+        `<button type="button" class="pl-quick-btn${isC('critical') ? ' is-active' : ''}" aria-pressed="${isC('critical')}" data-qq-coaster="critical">2.5R วิกฤต</button>` +
+        `<button type="button" class="pl-quick-btn${isC('safe') ? ' is-active' : ''}" aria-pressed="${isC('safe')}" data-qq-coaster="safe">3.2R ปลอดภัย</button>` +
         `</div>` +
-        slider('coasterHRatio', 'h0/R', 1.2, 3.8, 0.05, state.coasterHRatio, (v) => `${Number(v).toFixed(2)}R`);
+        slider('coasterHRatio', 'h0/R', 1.2, 3.8, 0.05, state.coasterHRatio);
     } else {
-      html = slider('hoistPMaxW', 'Pmax', 500, 4000, 100, state.hoistPMaxW, (v) => `${v} W`) +
-        slider('motorEffPct', 'η', 40, 100, 5, state.motorEffPct, (v) => `${v}%`);
+      html = slider('hoistPMaxW', 'Pmax', 500, 4000, 100, state.hoistPMaxW) +
+        slider('motorEffPct', 'η', 40, 100, 5, state.motorEffPct);
     }
-    quickBar.innerHTML = html;
+    quickBar.innerHTML = html + `<div class="pl-quick-row"><button type="button" class="pl-quick-sheet-btn" data-qq-open-sheet="1">ปรับค่าทั้งหมด</button></div>`;
+
+    quickBar.querySelector('[data-qq-open-sheet]')?.addEventListener('click', () => goldenUx.openBottomSheet());
 
     quickBar.querySelectorAll('input[data-qq-key]').forEach((inp) => {
       const k = inp.getAttribute('data-qq-key');
       inp.addEventListener('input', () => {
         state[k] = Number(inp.value);
+        recordMissionAttempt();
         const vEl = document.getElementById(`qqv_${k}`);
-        if (vEl) {
-          const val = Number(inp.value);
-          if (k === 'pullAngleDeg' || k === 'inclineDeg' || k === 'hoistAngleDeg') vEl.textContent = `${val}°`;
-          else if (k === 'muK' || k === 'muK2' || k === 'springX0' || k === 'coasterMuK') vEl.textContent = val.toFixed(2);
-          else if (k === 'coasterHRatio') vEl.textContent = `${val.toFixed(2)}R`;
-          else if (k === 'motorEffPct') vEl.textContent = `${val}%`;
-          else if (k === 'varX') vEl.textContent = `${val.toFixed(1)} m`;
-          else if (k === 'hoistPMaxW') vEl.textContent = `${(val / 1000).toFixed(2)} kW`;
-          else if (k === 'pullForceN') vEl.textContent = `${val} N`;
-          else if (k === 'springK') vEl.textContent = `${val} N/m`;
-          else vEl.textContent = String(val);
-        }
+        if (vEl) vEl.textContent = formatQuickVal(k, state[k]);
         syncControlsFromState();
         updateHudAndReadouts();
         drawCurrent();
@@ -590,6 +688,7 @@ export function initWorkAndEnergyApp({ initAuroraSidebar, toggleColorMode }) {
       state.coasterHRatio = p.hRatio;
       state.coasterMuK = p.muK;
       state.simTime3 = 0;
+      recordMissionAttempt();
       syncControlsFromState(); renderQuickControls(); updateHudAndReadouts(); drawCurrent();
     }));
   }
@@ -640,16 +739,31 @@ export function initWorkAndEnergyApp({ initAuroraSidebar, toggleColorMode }) {
       dockStatus.innerHTML = renderOfflineMixedHtml(statusTex);
     }
 
+    const progressEl = document.getElementById('weMissionProgress');
+    if (progressEl) progressEl.textContent = `ภารกิจสำเร็จ ${completedMissions.size}/${LAB_MISSIONS.length}`;
+
     if (activeMissionId) {
       const m = LAB_MISSIONS.find((x) => x.id === activeMissionId);
       const ev = evaluateMission(activeMissionId, state);
       if (m && ev) {
-        if (ev.completed) { completedMissions.add(m.id); saveMissions(); }
+        if (ev.completed) {
+          completedMissions.add(m.id);
+          saveMissions();
+          if (!missionSolvedExplain && m.solveExplanationTh) missionSolvedExplain = m.solveExplanationTh;
+        }
+        if (progressEl) progressEl.textContent = `ภารกิจสำเร็จ ${completedMissions.size}/${LAB_MISSIONS.length}`;
         document.getElementById('weMissionHudTitle').innerHTML = renderOfflineMixedHtml(m.titleTh);
         document.getElementById('weMissionHudGoal').innerHTML = renderOfflineMixedHtml(m.goalTh);
         document.getElementById('weMissionHudHint').innerHTML = renderOfflineMixedHtml(m.hintTh);
         const passCount = ev.checks.filter((c) => c.pass).length;
-        document.getElementById('weMissionHudBadge').textContent = `${passCount}/${ev.checks.length}`;
+        document.getElementById('weMissionHudBadge').textContent = `ขั้นตอนย่อย ${passCount}/${ev.checks.length}`;
+        const solveBtn = document.getElementById('weMissionSolveBtn');
+        if (solveBtn) solveBtn.disabled = !(ev.completed || canUnlockMissionSolve({ attempts: missionAttempts, hintViewed: missionHintViewed }));
+        const expEl = document.getElementById('weMissionHudExplain');
+        if (expEl) {
+          expEl.textContent = missionSolvedExplain;
+          expEl.hidden = !missionSolvedExplain;
+        }
         const ul = document.getElementById('weMissionHudChecks');
         ul.innerHTML = '';
         ev.checks.forEach((c) => {
@@ -678,9 +792,19 @@ export function initWorkAndEnergyApp({ initAuroraSidebar, toggleColorMode }) {
       btn.append(strong, small);
       btn.addEventListener('click', () => {
         activeMissionId = m.id;
+        missionAttempts = 0;
+        missionHintViewed = false;
+        missionSolvedExplain = '';
         if (missionHud) missionHud.hidden = false;
         setMechBarVisible(false);
         document.getElementById('weMissionHudHint').hidden = true;
+        const expEl = document.getElementById('weMissionHudExplain');
+        if (expEl) { expEl.textContent = ''; expEl.hidden = true; }
+        if (m.startPatch && !completedMissions.has(m.id)) {
+          Object.assign(state, m.startPatch);
+          syncControlsFromState();
+        }
+        expandTouchedAdvanced(m.startPatch || {});
         if (m.solvePatch.activeMode) switchMode(m.solvePatch.activeMode, true);
         if (window.innerWidth < 1100) document.getElementById('ggSidebarCloseBtn')?.click();
         updateHudAndReadouts();
@@ -705,6 +829,7 @@ export function initWorkAndEnergyApp({ initAuroraSidebar, toggleColorMode }) {
       btn.addEventListener('click', () => {
         Object.assign(state, sc.patch);
         if (sc.patch.muK !== undefined && sc.patch.activeMode === 'mode2') state.muK2 = sc.patch.muK;
+        expandTouchedAdvanced(sc.patch);
         if (sc.patch.activeMode) switchMode(sc.patch.activeMode, false);
         syncControlsFromState();
         syncSidebarParamGroups();
@@ -719,6 +844,7 @@ export function initWorkAndEnergyApp({ initAuroraSidebar, toggleColorMode }) {
   }
 
   function switchMode(mode, keepMission = false) {
+    goldenUx.closePopover();
     state.activeMode = mode;
     if (!keepMission && mode === 'charts' && state.splitActive) setSplitMode(false);
     document.querySelectorAll('[role="tab"][data-mode]').forEach((tab) => {
@@ -775,20 +901,26 @@ export function initWorkAndEnergyApp({ initAuroraSidebar, toggleColorMode }) {
     lastTs = ts;
     const dt = rawDt * SPEEDS[state.speedIdx];
 
-    if (state.activeMode === 'mode1') {
-      if (state.mode1SubView === '1B') {
+    const stepMode = state.activeMode === 'charts'
+      ? ((chartsParamGroup === '1A' || chartsParamGroup === '1B') ? 'mode1'
+        : (chartsParamGroup === '2A' || chartsParamGroup === '2B' || chartsParamGroup === '2') ? 'mode2'
+          : (chartsParamGroup === '3A' || chartsParamGroup === '3B' || chartsParamGroup === '3') ? 'mode3' : 'mode4')
+      : state.activeMode;
+
+    if (stepMode === 'mode1') {
+      if (state.mode1SubView === '1B' || chartsParamGroup === '1B') {
         state.varX += dt * 2.2;
         if (state.varX > (state.distanceM || 8)) state.varX = 0;
       } else {
         state.workProgress = (state.workProgress + dt * 0.30) % 1.0;
       }
-    } else if (state.activeMode === 'mode2') {
+    } else if (stepMode === 'mode2') {
       const s = solveSpringIncline({ massKg: state.massKg2, springK: state.springK, springX0: state.springX0, inclineDeg: state.inclineDeg, muK: state.muK2, g: state.g });
       state.simTime2 = (state.simTime2 + dt * 0.9) % Math.max(1.2, s.tEndCycle);
-    } else if (state.activeMode === 'mode3') {
+    } else if (stepMode === 'mode3') {
       const s = solveCoasterTrack({ radiusM: state.coasterR, hRatio: state.coasterHRatio, massKg: state.coasterMassKg, muK: state.coasterMuK, g: state.g });
       state.simTime3 = (state.simTime3 + dt * 0.85) % s.loopPeriodSec;
-    } else if (state.activeMode === 'mode4') {
+    } else if (stepMode === 'mode4') {
       const s = solvePowerHoist({ massKg: state.hoistMassKg, pMaxW: state.hoistPMaxW, motorEffPct: state.motorEffPct, angleDeg: state.hoistAngleDeg, muK: state.hoistMuK, g: state.g });
       state.simTime4 = (state.simTime4 + dt * 0.95) % Math.max(1.5, s.tTotal);
     }
@@ -823,6 +955,7 @@ export function initWorkAndEnergyApp({ initAuroraSidebar, toggleColorMode }) {
   });
   document.querySelectorAll('.pl-sb-tab').forEach((btn) => {
     btn.addEventListener('click', () => {
+      goldenUx.closePopover();
       const target = btn.getAttribute('data-sb-tab');
       document.querySelectorAll('.pl-sb-tab').forEach((b) => {
         const active = b === btn;
@@ -839,6 +972,7 @@ export function initWorkAndEnergyApp({ initAuroraSidebar, toggleColorMode }) {
     const el = document.getElementById(id);
     el?.addEventListener('input', () => {
       state[key] = Number(el.value);
+      recordMissionAttempt();
       syncControlsFromState();
       updateHudAndReadouts();
       drawCurrent();
@@ -862,6 +996,7 @@ export function initWorkAndEnergyApp({ initAuroraSidebar, toggleColorMode }) {
 
   document.querySelectorAll('[data-var-profile]').forEach((b) => b.addEventListener('click', () => {
     state.varProfile = b.getAttribute('data-var-profile');
+    recordMissionAttempt();
     syncControlsFromState(); updateHudAndReadouts(); drawCurrent();
   }));
   document.querySelectorAll('[data-coaster-preset]').forEach((b) => b.addEventListener('click', () => {
@@ -870,6 +1005,7 @@ export function initWorkAndEnergyApp({ initAuroraSidebar, toggleColorMode }) {
     state.coasterHRatio = p.hRatio;
     state.coasterMuK = p.muK;
     state.simTime3 = 0;
+    recordMissionAttempt();
     syncControlsFromState(); updateHudAndReadouts(); drawCurrent();
   }));
   document.getElementById('btnJumpLoopTop')?.addEventListener('click', () => {
@@ -884,6 +1020,7 @@ export function initWorkAndEnergyApp({ initAuroraSidebar, toggleColorMode }) {
     state.hoistAngleDeg = p.angleDeg;
     state.hoistMuK = p.muK;
     state.simTime4 = 1.2;
+    recordMissionAttempt();
     syncControlsFromState(); updateHudAndReadouts(); drawCurrent();
   }));
 
@@ -932,6 +1069,7 @@ export function initWorkAndEnergyApp({ initAuroraSidebar, toggleColorMode }) {
   });
   document.querySelectorAll('[data-view-mode]').forEach((btn) => {
     btn.addEventListener('click', () => {
+      if (btn.disabled || btn.getAttribute('aria-disabled') === 'true') return;
       const next = btn.getAttribute('data-view-mode') || '3d';
       state.viewMode = next;
       if (next === 'compare') {
@@ -979,7 +1117,11 @@ export function initWorkAndEnergyApp({ initAuroraSidebar, toggleColorMode }) {
     syncMiniChartUi(); drawCurrent();
   });
   document.querySelectorAll('[data-chart-param]').forEach((btn) => {
-    btn.addEventListener('click', () => { chartsParamGroup = btn.getAttribute('data-chart-param') || '1A'; syncSidebarParamGroups(); });
+    btn.addEventListener('click', () => {
+      chartsParamGroup = btn.getAttribute('data-chart-param') || '1A';
+      syncSidebarParamGroups();
+      if (state.activeMode === 'charts') renderLiveCharts({ ...state, chartsParamGroup }, isDarkMode());
+    });
   });
   mechToggleBtn?.addEventListener('click', () => {
     const shown = Boolean(mechBar && !mechBar.hidden && (window.innerWidth >= 1100 || mechBar.classList.contains('is-user-shown')));
@@ -1011,11 +1153,19 @@ export function initWorkAndEnergyApp({ initAuroraSidebar, toggleColorMode }) {
   document.getElementById('closeGuideBtn')?.addEventListener('click', () => guideDialog?.close?.());
 
   document.getElementById('weMissionHudCloseBtn')?.addEventListener('click', () => { activeMissionId = null; if (missionHud) missionHud.hidden = true; });
-  document.getElementById('weMissionHintBtn')?.addEventListener('click', () => { const h = document.getElementById('weMissionHudHint'); if (h) h.hidden = !h.hidden; });
+  document.getElementById('weMissionHintBtn')?.addEventListener('click', () => {
+    const h = document.getElementById('weMissionHudHint');
+    if (h) h.hidden = !h.hidden;
+    missionHintViewed = true;
+    const solveBtn = document.getElementById('weMissionSolveBtn');
+    if (solveBtn) solveBtn.disabled = !canUnlockMissionSolve({ attempts: missionAttempts, hintViewed: missionHintViewed });
+  });
   document.getElementById('weMissionSolveBtn')?.addEventListener('click', () => {
     const m = LAB_MISSIONS.find((x) => x.id === activeMissionId);
-    if (!m) return;
+    if (!m || !canUnlockMissionSolve({ attempts: missionAttempts, hintViewed: missionHintViewed })) return;
     Object.assign(state, m.solvePatch);
+    expandTouchedAdvanced(m.solvePatch);
+    missionSolvedExplain = m.solveExplanationTh || '';
     if (m.solvePatch.activeMode) switchMode(m.solvePatch.activeMode, true);
     syncControlsFromState(); updateHudAndReadouts(); drawCurrent();
   });

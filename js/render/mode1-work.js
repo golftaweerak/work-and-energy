@@ -5,13 +5,13 @@
 
 import { drawCleanLabel, flushCleanLabels, getCleanLabelColors } from '../../share/canvas-labels.js?v=10';
 import { getTikzPalette, drawProjectedVectorSet } from '../../share/realworld/tikz-diagram-core.js?v=10';
-import { makeCanvasMathOpts } from '../core/math-render.js?v=7';
+import { makeCanvasMathOpts } from '../core/math-render.js?v=11';
 import {
   evaluateWorkTimeline,
   evaluateVariableTimeline,
   sampleVariableForceCurve
-} from '../core/physics-work.js?v=7';
-import { renderWorkLab3D } from './pbr-lab-engine.js?v=7';
+} from '../core/physics-work.js?v=11';
+import { renderWorkLab3D } from './pbr-lab-engine.js?v=11';
 
 let lastScrubberRect = null;
 export function getLastWorkScrubberRect() {
@@ -169,7 +169,8 @@ export function renderMode1Work(ctx, rect, state, cam, { isDark = true, hideBott
         q.push({ text: `F = ${ev.fNow.toFixed(1)} N`, sx: res3d.anchors.forceTip.sx, sy: res3d.anchors.forceTip.sy - 12, priority: 1, opts: makeCanvasMathOpts({ isDark, color: tPal.f, fontSize: 11, weight: '700', palette: pal }) });
       }
       if (res3d.anchors.velTip && state.layers?.showVelocityVec !== false) {
-        q.push({ text: `v = ${ev.vMs.toFixed(2)} m/s`, sx: res3d.anchors.velTip.sx, sy: res3d.anchors.velTip.sy - 12, priority: 1, opts: makeCanvasMathOpts({ isDark, color: tPal.v, fontSize: 11, weight: '600', palette: pal }) });
+        const vAnchor = res3d.anchors.velMid || res3d.anchors.velTip;
+        q.push({ text: `v = ${ev.vMs.toFixed(2)} m/s`, sx: vAnchor.sx, sy: vAnchor.sy - 30, priority: 1, opts: makeCanvasMathOpts({ isDark, color: tPal.v, fontSize: 11, weight: '600', palette: pal }) });
       }
       if (res3d.anchors.block) {
         q.push({ text: `m = ${ev.massKg.toFixed(1)} kg`, sx: res3d.anchors.block.sx, sy: res3d.anchors.block.sy + 10, priority: 2, opts: makeCanvasMathOpts({ isDark, fontSize: 11, palette: pal }) });
@@ -223,7 +224,8 @@ export function renderMode1Work(ctx, rect, state, cam, { isDark = true, hideBott
       q.push({ text: `F = ${sol.pullForceN.toFixed(0)} N (${sol.pullAngleDeg.toFixed(0)}°)`, sx: fPt.sx, sy: fPt.sy, priority: 1, opts: makeCanvasMathOpts({ isDark, color: tPal.f, fontSize: 11, weight: '700', palette: pal }) });
     }
     if (res3d.anchors.velTip && state.layers?.showVelocityVec !== false) {
-      q.push({ text: `v = ${simData.vMs.toFixed(2)} m/s`, sx: res3d.anchors.velTip.sx, sy: res3d.anchors.velTip.sy - 14, priority: 1, opts: makeCanvasMathOpts({ isDark, color: tPal.v, fontSize: 11, weight: '600', palette: pal }) });
+      const vAnchor = res3d.anchors.velMid || res3d.anchors.velTip;
+      q.push({ text: `v = ${simData.vMs.toFixed(2)} m/s`, sx: vAnchor.sx, sy: vAnchor.sy - 30, priority: 1, opts: makeCanvasMathOpts({ isDark, color: tPal.v, fontSize: 11, weight: '600', palette: pal }) });
     }
     if (res3d.anchors.block) {
       q.push({ text: `m = ${sol.massKg.toFixed(1)} kg`, sx: res3d.anchors.block.sx, sy: res3d.anchors.block.sy + 10, priority: 2, opts: makeCanvasMathOpts({ isDark, fontSize: 11, palette: pal }) });
