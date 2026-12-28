@@ -12,7 +12,7 @@
   <link rel="icon" type="image/svg+xml" href="./assets/icon.svg">
   <link rel="stylesheet" href="./share/aurora-shell.css?v=10">
   <link rel="stylesheet" href="./share/physics-lab-shell.css?v=10">
-  <link rel="stylesheet" href="styles/main.css?v=13">
+  <link rel="stylesheet" href="styles/main.css?v=14">
 </head>
 
 <body class="pl-stage-view">
@@ -160,11 +160,14 @@
             <button type="button" class="pl-term-chip" data-term="LoopTheLoop">2.5R</button>
             <button type="button" class="pl-term-chip" data-term="Power">กำลัง P</button>
           </div>
-          <div class="pl-seg pl-charts-param-switch" id="weChartsParamSwitch" hidden role="group" aria-label="เลือกหัวข้อตัวแปรสำหรับกราฟ">
-            <button type="button" class="pl-seg-btn is-active" data-chart-param="1A">งานคงตัว</button>
-            <button type="button" class="pl-seg-btn" data-chart-param="2A">สปริง</button>
-            <button type="button" class="pl-seg-btn" data-chart-param="3A">ห่วงโค้ง</button>
-            <button type="button" class="pl-seg-btn" data-chart-param="4A">กว้าน</button>
+          <div class="pl-charts-param-wrap" id="weChartsParamWrap" hidden>
+            <div class="pl-field-head" style="margin-top:4px;margin-bottom:2px;"><span style="font-size:0.75rem;color:var(--text-muted);font-weight:600;">เลือกหมวดวิเคราะห์บนกราฟ:</span></div>
+            <div class="pl-seg pl-charts-param-switch" id="weChartsParamSwitch" hidden role="group" aria-label="เลือกหัวข้อตัวแปรสำหรับกราฟ">
+              <button type="button" class="pl-seg-btn is-active" data-chart-param="1A">งานคงตัว</button>
+              <button type="button" class="pl-seg-btn" data-chart-param="2A">สปริง</button>
+              <button type="button" class="pl-seg-btn" data-chart-param="3A">ห่วงโค้ง</button>
+              <button type="button" class="pl-seg-btn" data-chart-param="4A">กว้าน</button>
+            </div>
           </div>
 
           <!-- Mode 1A: Constant Angled Force -->
@@ -434,7 +437,7 @@
       <div class="pl-chart-grid">
         <article class="pl-chart-card pl-chart-card-wide" id="weChartCardConservation">
           <h2 id="weChartConservationTitle">การถ่ายโอนงานสู่พลังงานสะสม (ระบบเปิด)</h2>
-          <div class="chart-formula" id="weChartConservationFormula">W_in = Ek + Ep + Eth (หน่วย: J)</div>
+          <div class="chart-formula" id="weChartConservationFormula">W<sub>in</sub> = E<sub>k</sub> + E<sub>p</sub> + E<sub>th</sub> (หน่วย: J)</div>
           <p id="weChartConservationSub">แสดงค่าเป็นจูล (J) ที่บวกกันลงตัวเป๊ะตามระบบที่เลือกในแผงด้านซ้าย</p>
           <canvas id="weChartConservation" class="pl-chart-canvas"></canvas>
         </article>
@@ -452,7 +455,7 @@
         </article>
         <article class="pl-chart-card">
           <h2>แรงแนวฉาก <span data-latex="N/mg">N/mg</span> รอบห่วงตีลังกา</h2>
-          <div class="chart-formula" data-latex="N(\theta) = mg\left(\frac{2h_0}{R} - 2 + 3\cos\theta\right)">N(θ) = mg(2h0/R − 2 + 3 cosθ)</div>
+          <div class="chart-formula" data-latex="N(\theta) = mg\left(\frac{2h_0}{R} - 2 + 3\cos\theta\right)\;(\mu_k = 0)">N(θ) = mg(2h<sub>0</sub>/R − 2 + 3 cosθ) (กรณีไร้ความเสียดทาน μ<sub>k</sub> = 0)</div>
           <p>เส้นประเขียวคือ <span data-latex="h_0 = 2.5R">h0 = 2.5R</span> พอดี • ต่ำกว่าเส้นแดง <span data-latex="N = 0">N = 0</span> รถหลุดโค้ง</p>
           <canvas id="weChartCoaster" class="pl-chart-canvas"></canvas>
         </article>
@@ -518,7 +521,7 @@
 
   <script type="module">
     import { initAuroraSidebar, toggleColorMode } from './share/aurora-sidebar.js?v=10';
-    import { initWorkAndEnergyApp } from './js/app.js?v=13';
+    import { initWorkAndEnergyApp } from './js/app.js?v=14';
     initWorkAndEnergyApp({ initAuroraSidebar, toggleColorMode });
   </script>
   <div class="pl-term-popover" id="weTermPopover" role="dialog" aria-modal="false" hidden>

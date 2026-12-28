@@ -3,11 +3,11 @@
  * Pure Canvas 2D — ZERO roundRect() calls, full numeric X/Y ticks, dual Y-axis & live markers.
  */
 
-import { solveConstantWork } from '../core/physics-work.js?v=13';
-import { evaluateSpringInclineAt, sampleSpringInclineProfile } from '../core/physics-spring-incline.js?v=13';
-import { evaluateCoasterAt, sampleCoasterLoopNormals } from '../core/physics-coaster.js?v=13';
-import { evaluatePowerHoistAt, samplePowerCurves } from '../core/physics-power.js?v=13';
-import { renderEnergyBarsOnCanvas } from './mini-chart.js?v=13';
+import { solveConstantWork } from '../core/physics-work.js?v=14';
+import { evaluateSpringInclineAt, sampleSpringInclineProfile } from '../core/physics-spring-incline.js?v=14';
+import { evaluateCoasterAt, sampleCoasterLoopNormals } from '../core/physics-coaster.js?v=14';
+import { evaluatePowerHoistAt, samplePowerCurves } from '../core/physics-power.js?v=14';
+import { renderEnergyBarsOnCanvas } from './mini-chart.js?v=14';
 import { prepChartCanvas, getChartPalette } from '../../share/physics-charts-core.js?v=10';
 
 const GROUP_TO_MODE = {
