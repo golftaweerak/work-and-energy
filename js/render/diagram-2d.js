@@ -25,15 +25,15 @@ import {
   drawTikzDimensionLine,
   drawTikzAngleArc
 } from '../../share/realworld/tikz-diagram-core.js?v=10';
-import { makeCanvasMathOpts } from '../core/math-render.js?v=16';
-import { evaluateWorkTimeline, evaluateVariableTimeline } from '../core/physics-work.js?v=16';
-import { evaluateSpringInclineAt } from '../core/physics-spring-incline.js?v=16';
-import { evaluateCoasterAt, RAMP_START_RATIO, RAMP_FLAT_RATIO, EXIT_END_RATIO } from '../core/physics-coaster.js?v=16';
-import { evaluatePowerHoistAt, computeExternalTangent2D } from '../core/physics-power.js?v=16';
-import { drawVariableForceGraph } from './mode1-work.js?v=16';
-import { drawSpringEnergyStrip } from './mode2-spring-incline.js?v=16';
-import { drawCoasterNormalStrip } from './mode3-coaster.js?v=16';
-import { drawPowerVelocityGraph } from './mode4-power.js?v=16';
+import { makeCanvasMathOpts } from '../core/math-render.js?v=17';
+import { evaluateWorkTimeline, evaluateVariableTimeline } from '../core/physics-work.js?v=17';
+import { evaluateSpringInclineAt } from '../core/physics-spring-incline.js?v=17';
+import { evaluateCoasterAt, RAMP_START_RATIO, RAMP_FLAT_RATIO, EXIT_END_RATIO } from '../core/physics-coaster.js?v=17';
+import { evaluatePowerHoistAt, computeExternalTangent2D } from '../core/physics-power.js?v=17';
+import { drawVariableForceGraph } from './mode1-work.js?v=17';
+import { drawSpringEnergyStrip } from './mode2-spring-incline.js?v=17';
+import { drawCoasterNormalStrip } from './mode3-coaster.js?v=17';
+import { drawPowerVelocityGraph } from './mode4-power.js?v=17';
 
 const clamp = (v, lo, hi) => Math.max(lo, Math.min(hi, v));
 const DEG2RAD = Math.PI / 180;
@@ -92,7 +92,8 @@ function drawDiagramMode1(ctx, rect, state, tp, lPal, { compact = false, hideBot
       distanceM: state.distanceM ?? 8,
       varPeakForceN: state.varPeakForceN ?? 80,
       massKg: state.massKg ?? 5,
-      initialSpeedMs: state.initialSpeedMs ?? 0
+      initialSpeedMs: state.initialSpeedMs ?? 0,
+      g: state.g
     };
     const ev = evaluateVariableTimeline(state.varX ?? 4, varParams);
     const xStart = sRect.x + margin + 28;
@@ -200,8 +201,13 @@ function drawDiagramMode1(ctx, rect, state, tp, lPal, { compact = false, hideBot
   if (layers.showVelocityVec !== false && vPx > 6) {
     const vy = Math.min(by - blockH * 0.5 - 38, fy1 - 34);
     const vx0 = bx + 12;
-    drawTikzStealthArrow(ctx, vx0, vy, vx0 + vPx, vy, { color: tp.v, lineWidth: 2.1, originDot: true });
-    pushLabel(q, `v = ${sim.vMs.toFixed(1)} m/s`, vx0 + vPx + 8, vy, { tp, lPal, color: tp.v, align: 'left', fontSize: 10.5 });
+    const vNorm = Math.max(1e-6, Math.hypot(sim.vx, sim.vy));
+    const vDirX = sol.isLifted ? sim.vx / vNorm : 1;
+    const vDirY = sol.isLifted ? -sim.vy / vNorm : 0;
+    const vx1 = vx0 + vDirX * vPx;
+    const vy1 = vy + vDirY * vPx;
+    drawTikzStealthArrow(ctx, vx0, vy, vx1, vy1, { color: tp.v, lineWidth: 2.1, originDot: true });
+    pushLabel(q, `v = ${sim.vMs.toFixed(1)} m/s`, vx1 + 8, vy1, { tp, lPal, color: tp.v, align: 'left', fontSize: 10.5 });
   }
 
   if (state.showFBD) {

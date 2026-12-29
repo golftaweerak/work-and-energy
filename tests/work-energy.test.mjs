@@ -281,7 +281,7 @@ test('Hygiene: Zero Emoji, Zero CDN, Zero Curriculum Abbreviations, Night-Vision
     ? path.join(ROOT, 'share', 'sw-core.js')
     : path.resolve(ROOT, '..', '..', 'share', 'sw-core.js');
   const swCore = fs.readFileSync(swCorePath, 'utf8');
-  assert.match(sw, /CACHE_NAME\s*=\s*'work-and-energy-v16'/);
+  assert.match(sw, /CACHE_NAME\s*=\s*'work-and-energy-v17'/);
   assert.match(sw, /sw-core\.js/);
   assert.match(swCore, /ignoreSearch:\s*true/);
   assert.match(swCore, /physics-lab-core\.js/);
@@ -678,7 +678,7 @@ test('Golden UX v9: Glossary terms, Mission Solve Lock, Progressive Disclosure &
     const src = fs.readFileSync(f, 'utf8');
     const relImports = [...src.matchAll(/from\s+['"](\.\.?\/(?:core\/|render\/)?[a-z0-9\-]+\.js(?:\?v=\d+)?)['"]/gi)];
     for (const m of relImports) {
-      assert.ok(m[1].endsWith('?v=16'), `Split/stale import ${m[1]} in ${path.relative(ROOT, f)}`);
+      assert.ok(m[1].endsWith('?v=17'), `Split/stale import ${m[1]} in ${path.relative(ROOT, f)}`);
     }
   }
   // Zero pre-satisfied missions at initialState (0/8)
@@ -700,4 +700,41 @@ test('Golden UX v9: Glossary terms, Mission Solve Lock, Progressive Disclosure &
   assert.equal(/อนุรักษ์พลังงาน/.test(snap1A.title), false, 'Mode 1A open system must NOT be labeled อนุรักษ์พลังงาน');
   const snapTrap = miniMod.computeEnergySnapshot({ ...initialWe, mode1SubView: '1B', varProfile: 'trapezoid' });
   assert.equal(snapTrap.showEs, false, 'Mode 1B trapezoid must NOT show elastic spring Es');
+});
+
+test('v17 Fixes: Mode 4 incline leg clearance at 60°, angle parity up to 85° & diagram-2d 1B g forwarding', () => {
+  // 1) Mode 4 incline leg top meets deck underside exactly (-T_deck / cos α) at 60°
+  const rig60 = computePowerHoistRig3D(60, 0.3);
+  assert.equal(rig60.isVert, false);
+  const cos60 = Math.cos(rig60.angleRad);
+  const sin60 = Math.sin(rig60.angleRad);
+  for (const leg of rig60.legs) {
+    const exactUndersideY = rig60.y0 + leg.s * sin60 - rig60.T_deck / cos60;
+    assert.ok(Math.abs(leg.yTop - exactUndersideY) < 1e-9, `Leg top poked through or missed underside at 60°: ${leg.yTop} vs ${exactUndersideY}`);
+    assert.ok(leg.yTop < rig60.y0 + leg.s * sin60 - rig60.T_deck, 'Leg top must stay strictly below vertical deck-bottom clearance');
+  }
+
+  // 2) Angle parity up to 85° (previously clamped to 75°)
+  const rig85 = computePowerHoistRig3D(85, 0.25);
+  assert.equal(rig85.isVert, false);
+  assert.ok(Math.abs((rig85.angleRad * 180) / Math.PI - 85) < 1e-6, `Expected 85° incline rig angle, got ${(rig85.angleRad * 180) / Math.PI}`);
+  assert.equal(rig85.angleDeg, 85);
+
+  // 3) diagram-2d Mode 1B forwards state.g & Mode 1A renders lifted velocity vector cleanly
+  const d2dSrc = fs.readFileSync(path.join(ROOT, 'js', 'render', 'diagram-2d.js'), 'utf8');
+  const m1bStart = d2dSrc.indexOf('if (is1B)');
+  const m1bBlock = d2dSrc.slice(m1bStart, d2dSrc.indexOf('evaluateVariableTimeline', m1bStart));
+  assert.match(m1bBlock, /\bg:\s*state\.g\b/, 'diagram-2d Mode 1B must forward g: state.g into varParams');
+
+  const dCtx = makeMockCtx();
+  renderModeDiagram2D(dCtx, { x: 0, y: 0, w: 640, h: 420 }, {
+    activeMode: 'mode1', mode1SubView: '1B', varProfile: 'spring', varX: 4, g: 10, showFBD: true
+  }, { isDark: false });
+  assert.equal(dCtx.counts.roundRect, 0);
+
+  const lCtx = makeMockCtx();
+  renderModeDiagram2D(lCtx, { x: 0, y: 0, w: 640, h: 420 }, {
+    activeMode: 'mode1', mode1SubView: '1A', massKg: 5, pullForceN: 70, pullAngleDeg: 65, muK: 0.3, workProgress: 0.5, g: 10, showFBD: true
+  }, { isDark: false });
+  assert.equal(lCtx.counts.roundRect, 0);
 });

@@ -5,9 +5,9 @@
 
 import { drawCleanLabel, flushCleanLabels, getCleanLabelColors } from '../../share/canvas-labels.js?v=10';
 import { getTikzPalette, drawProjectedVectorSet } from '../../share/realworld/tikz-diagram-core.js?v=10';
-import { makeCanvasMathOpts } from '../core/math-render.js?v=16';
-import { evaluateCoasterAt, sampleCoasterLoopNormals } from '../core/physics-coaster.js?v=16';
-import { renderCoasterLab3D } from './pbr-lab-engine.js?v=16';
+import { makeCanvasMathOpts } from '../core/math-render.js?v=17';
+import { evaluateCoasterAt, sampleCoasterLoopNormals } from '../core/physics-coaster.js?v=17';
+import { renderCoasterLab3D } from './pbr-lab-engine.js?v=17';
 
 export function drawCoasterNormalStrip(ctx, panelRect, simData, params, { isDark = true, pal = getCleanLabelColors(isDark), compact = false } = {}) {
   const gx = panelRect.x;
@@ -62,16 +62,17 @@ export function drawCoasterNormalStrip(ctx, panelRect, simData, params, { isDark
   ctx.beginPath(); ctx.moveTo(x180, gy); ctx.lineTo(x180, gy + gh); ctx.stroke();
 
   // Current dot
+  const tPal = getTikzPalette(isDark);
   if (simData.seg === 'loop') {
     const deg = (simData.theta * 180) / Math.PI;
-    ctx.fillStyle = simData.N <= 0.1 ? '#ef4444' : '#34d399';
+    ctx.fillStyle = simData.N <= 0.1 ? tPal.mg : tPal.v;
     ctx.beginPath(); ctx.arc(toX(deg), toY(simData.N / sol.mg), 4.5, 0, Math.PI * 2); ctx.fill();
   }
 
   const labelBox = { x: gx - 50, y: gy - 12, w: gw + 68, h: gh + 28 };
   drawCleanLabel(ctx, 'N/mg', gx - 6, gy + 8, labelBox, makeCanvasMathOpts({ isDark, align: 'right', fontSize: 9.5, palette: pal }));
   drawCleanLabel(ctx, '180° (ยอด)', x180, gy + gh + 10, labelBox, { isDark, tier: 'secondary', fontSize: 9.5, palette: pal });
-  drawCleanLabel(ctx, compact ? 'N = 0 หลุดโค้ง' : 'เส้นแดง N = 0 (ต่ำกว่านี้รถหลุดโค้ง)', gx + gw - 6, yZero - 8, labelBox, makeCanvasMathOpts({ isDark, align: 'right', color: '#f87171', fontSize: 9.5, palette: pal }));
+  drawCleanLabel(ctx, compact ? 'N = 0 หลุดโค้ง' : 'เส้นแดง N = 0 (ต่ำกว่านี้รถหลุดโค้ง)', gx + gw - 6, yZero - 8, labelBox, makeCanvasMathOpts({ isDark, align: 'right', color: tPal.mg, fontSize: 9.5, palette: pal }));
   ctx.restore();
 }
 

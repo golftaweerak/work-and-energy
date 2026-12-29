@@ -5,9 +5,9 @@
 
 import { drawCleanLabel, flushCleanLabels, getCleanLabelColors } from '../../share/canvas-labels.js?v=10';
 import { getTikzPalette, drawProjectedVectorSet } from '../../share/realworld/tikz-diagram-core.js?v=10';
-import { makeCanvasMathOpts } from '../core/math-render.js?v=16';
-import { evaluatePowerHoistAt, samplePowerCurves } from '../core/physics-power.js?v=16';
-import { renderPowerWinch3D } from './pbr-lab-engine.js?v=16';
+import { makeCanvasMathOpts } from '../core/math-render.js?v=17';
+import { evaluatePowerHoistAt, samplePowerCurves } from '../core/physics-power.js?v=17';
+import { renderPowerWinch3D } from './pbr-lab-engine.js?v=17';
 
 export function drawPowerVelocityGraph(ctx, panelRect, simData, params, { isDark = true, pal = getCleanLabelColors(isDark), compact = false } = {}) {
   const gx = panelRect.x;
@@ -37,8 +37,9 @@ export function drawPowerVelocityGraph(ctx, panelRect, simData, params, { isDark
   ctx.beginPath(); ctx.moveTo(gx, yTerm); ctx.lineTo(gx + gw, yTerm); ctx.stroke();
   ctx.restore();
 
+  const tPal = getTikzPalette(isDark);
   // P_out(t) orange curve
-  ctx.strokeStyle = '#fb923c';
+  ctx.strokeStyle = tPal.f;
   ctx.lineWidth = 2.0;
   ctx.beginPath();
   points.forEach((pt, idx) => {
@@ -49,7 +50,7 @@ export function drawPowerVelocityGraph(ctx, panelRect, simData, params, { isDark
   ctx.stroke();
 
   // v(t) emerald curve
-  ctx.strokeStyle = '#34d399';
+  ctx.strokeStyle = tPal.v;
   ctx.lineWidth = 2.0;
   ctx.beginPath();
   points.forEach((pt, idx) => {
@@ -61,12 +62,12 @@ export function drawPowerVelocityGraph(ctx, panelRect, simData, params, { isDark
 
   // Current time cursor
   const cx = toX(simData.tSec);
-  ctx.strokeStyle = '#38bdf8';
+  ctx.strokeStyle = tPal.p;
   ctx.lineWidth = 1.4;
   ctx.beginPath(); ctx.moveTo(cx, gy); ctx.lineTo(cx, gy + gh); ctx.stroke();
 
   const labelBox = { x: gx - 50, y: gy - 12, w: gw + 68, h: gh + 28 };
-  drawCleanLabel(ctx, `v_max=${sol.vMax.toFixed(2)}`, gx + gw - 6, yTerm - 8, labelBox, makeCanvasMathOpts({ isDark, align: 'right', color: '#34d399', fontSize: 9.5, palette: pal }));
+  drawCleanLabel(ctx, `v_max=${sol.vMax.toFixed(2)}`, gx + gw - 6, yTerm - 8, labelBox, makeCanvasMathOpts({ isDark, align: 'right', color: tPal.v, fontSize: 9.5, palette: pal }));
   drawCleanLabel(ctx, compact ? 'P(t) • v(t)' : 'ส้ม: Pout(t)  •  เขียว: v(t) → vmax', gx + gw * 0.5, gy + gh + 10, labelBox, makeCanvasMathOpts({ isDark, tier: 'secondary', fontSize: 9.5, palette: pal }));
   ctx.restore();
 }

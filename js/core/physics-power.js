@@ -281,7 +281,7 @@ export function computePowerHoistRig3D(angleDeg = 90, pFrac = 0) {
     };
   }
 
-  const a = (clamp(Number(angleDeg) || 30, 10, 75) * Math.PI) / 180;
+  const a = (clamp(Number(angleDeg) || 30, 10, 89) * Math.PI) / 180;
   const cosA = Math.cos(a);
   const sinA = Math.sin(a);
   const T_deck = 0.14;
@@ -295,7 +295,7 @@ export function computePowerHoistRig3D(angleDeg = 90, pFrac = 0) {
 
   const legAt = (s) => {
     const lx = x0 + s * cosA;
-    const yBot = y0 + s * sinA - T_deck * cosA;
+    const yBot = y0 + s * sinA - T_deck / Math.max(0.05, cosA);
     const h = Math.max(0.06, yBot - yBase);
     return { s, x: lx, yBottom: yBase, yTop: yBot, yCenter: yBase + h * 0.5, h };
   };

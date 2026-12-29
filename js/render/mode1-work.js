@@ -5,13 +5,13 @@
 
 import { drawCleanLabel, flushCleanLabels, getCleanLabelColors } from '../../share/canvas-labels.js?v=10';
 import { getTikzPalette, drawProjectedVectorSet } from '../../share/realworld/tikz-diagram-core.js?v=10';
-import { makeCanvasMathOpts } from '../core/math-render.js?v=16';
+import { makeCanvasMathOpts } from '../core/math-render.js?v=17';
 import {
   evaluateWorkTimeline,
   evaluateVariableTimeline,
   sampleVariableForceCurve
-} from '../core/physics-work.js?v=16';
-import { renderWorkLab3D } from './pbr-lab-engine.js?v=16';
+} from '../core/physics-work.js?v=17';
+import { renderWorkLab3D } from './pbr-lab-engine.js?v=17';
 
 let lastScrubberRect = null;
 export function getLastWorkScrubberRect() {
@@ -97,17 +97,18 @@ export function drawVariableForceGraph(ctx, graphRect, params, ev, { isDark = tr
   });
   ctx.stroke();
 
+  const tPal = getTikzPalette(isDark);
   // Active scrubber line & dot
   const sx = toX(curX);
   const sy = toY(ev.fNow);
-  ctx.strokeStyle = '#38bdf8';
+  ctx.strokeStyle = tPal.p;
   ctx.lineWidth = 1.5;
   ctx.beginPath();
   ctx.moveTo(sx, gy);
   ctx.lineTo(sx, gy + gh);
   ctx.stroke();
 
-  ctx.fillStyle = '#38bdf8';
+  ctx.fillStyle = tPal.p;
   ctx.beginPath();
   ctx.arc(sx, sy, 4.5, 0, Math.PI * 2);
   ctx.fill();
@@ -129,7 +130,7 @@ export function drawVariableForceGraph(ctx, graphRect, params, ev, { isDark = tr
     gx + gw - 8,
     gy + 12,
     labelBox,
-    makeCanvasMathOpts({ isDark, align: 'right', color: '#38bdf8', fontSize: compact ? 10 : 11, weight: '600', palette: pal })
+    makeCanvasMathOpts({ isDark, align: 'right', color: tPal.p, fontSize: compact ? 10 : 11, weight: '600', palette: pal })
   );
   ctx.restore();
 
@@ -180,7 +181,7 @@ export function renderMode1Work(ctx, rect, state, cam, { isDark = true, hideBott
     const tele = compact || rect.w < 430
       ? `x = ${ev.x.toFixed(1)} m • W = ${ev.workJ.toFixed(1)} J`
       : `x = ${ev.x.toFixed(2)} m  •  F(x) = ${ev.fNow.toFixed(1)} N  •  W = ${ev.workJ.toFixed(1)} J  •  ΔEk = ${ev.deltaEk.toFixed(1)} J`;
-    drawCleanLabel(ctx, tele, rect.x + 14, rect.y + 18, rect, makeCanvasMathOpts({ isDark, align: 'left', color: isDark ? '#38bdf8' : '#0369a1', fontSize: compact ? 10.5 : 12, weight: '600', palette: pal }));
+    drawCleanLabel(ctx, tele, rect.x + 14, rect.y + 18, rect, makeCanvasMathOpts({ isDark, align: 'left', color: getTikzPalette(isDark).p, fontSize: compact ? 10.5 : 12, weight: '600', palette: pal }));
 
     if (isSplit1B) {
       lastScrubberRect = drawVariableForceGraph(

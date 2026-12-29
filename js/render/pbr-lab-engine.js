@@ -33,8 +33,8 @@ import {
   disposePhysicsLabCore
 } from '../../share/realworld/physics-lab-core.js?v=10';
 
-import { RAMP_START_RATIO, RAMP_FLAT_RATIO, EXIT_END_RATIO } from '../core/physics-coaster.js?v=16';
-import { computePowerHoistRig3D } from '../core/physics-power.js?v=16';
+import { RAMP_START_RATIO, RAMP_FLAT_RATIO, EXIT_END_RATIO } from '../core/physics-coaster.js?v=17';
+import { computePowerHoistRig3D } from '../core/physics-power.js?v=17';
 const DEG2RAD = Math.PI / 180;
 
 const scenes = {
@@ -315,7 +315,8 @@ export function renderSpringIncline3D(ctx, rect, simData, state, cam, isDark = t
 
   // Adjust vertical support prop under ramp end xLocal = 4.9
   const pxLocal = 4.9;
-  const propTopY = -1.0 + Math.sin(alpha) * pxLocal - 0.12;
+  const deckThickness = 0.20;
+  const propTopY = -1.0 + Math.sin(alpha) * pxLocal - deckThickness / Math.max(0.25, Math.cos(alpha));
   const propH = Math.max(0.18, propTopY - (-1.15));
   s.prop.scale.set(1, propH / 2.0, 1);
   s.prop.position.set(-2.4 + Math.cos(alpha) * pxLocal, -1.15 + propH * 0.5, 0);
@@ -324,8 +325,8 @@ export function renderSpringIncline3D(ctx, rect, simData, state, cam, isDark = t
   const sMaxPlot = Math.max(sol.springX0 * 2.2, sol.sMax * 1.12, 3.0);
   const scaleS = 4.65 / sMaxPlot;
   const xBase = 0.24;
-  const springVisual = clamp(0.45 + (sol.springX0 - simData.springCompressionM) * scaleS * 1.15 + (simData.sM >= sol.springX0 ? 0.52 : 0), 0.28, 1.35);
-  const restSpringLen = clamp(0.45 + sol.springX0 * scaleS * 1.15 + 0.52, 0.90, 1.35);
+  const restSpringLen = clamp(0.45 + sol.springX0 * scaleS * 1.15, 0.45, 1.35);
+  const springVisual = clamp(restSpringLen - simData.springCompressionM * scaleS * 1.15, 0.28, restSpringLen);
   const blockX = simData.sM < sol.springX0
     ? xBase + springVisual + 0.34
     : xBase + restSpringLen + 0.34 + (simData.sM - sol.springX0) * scaleS;
@@ -489,20 +490,31 @@ function rebuildCoasterGeometry(s, sol) {
   railR.position.z = 0.14;
   s.trackGroup.add(railL, railR);
 
-  // Support stanchions placed clear behind the loop/ramp
+  // Support stanchions extending cleanly down to bench top (y = -1.65)
+  const yBench = -1.65;
   const stanchions = [
-    [xStart, h0],
-    [(xStart + xFlat) * 0.5, h0 * 0.5],
-    [xFlat, 0.06],
-    [0, 2 * R]
+    [xStart, h0, -0.36],
+    [(xStart + xFlat) * 0.5, h0 * 0.5, -0.36],
+    [xFlat, 0.06, -0.36],
+    [0, 2 * R, -0.36],
+    [EXIT_END_RATIO * R * 0.5, 0.05, 0.22],
+    [EXIT_END_RATIO * R, 0.05, 0.22]
   ];
-  stanchions.forEach(([px, py]) => {
-    const h = Math.max(0.25, py * sc);
+  stanchions.forEach(([px, py, pz]) => {
+    const topY = yFloor + Math.max(0.05, py * sc);
+    const h = Math.max(0.08, topY - yBench);
     const post = new THREE.Mesh(new THREE.CylinderGeometry(0.036, 0.048, h, 10), s.darkSteel);
-    post.position.set(px * sc, yFloor + h * 0.5, -0.36);
+    post.position.set(px * sc, yBench + h * 0.5, pz);
     post.castShadow = true;
     s.trackGroup.add(post);
   });
+
+  // Horizontal steel cross-arm connecting loop-top stanchion (z = -0.36) to loop rails (z = 0)
+  const crossArm = new THREE.Mesh(new THREE.CylinderGeometry(0.028, 0.028, 0.52, 10), s.darkSteel);
+  crossArm.rotation.x = Math.PI / 2;
+  crossArm.position.set(0, yFloor + 2 * R * sc, -0.10);
+  crossArm.castShadow = true;
+  s.trackGroup.add(crossArm);
 
   // Update 2.5R critical dashed line
   const yCrit = yFloor + 2.5 * R * sc;
@@ -541,9 +553,15 @@ export function renderCoasterLab3D(ctx, rect, simData, state, cam, isDark = true
 
   const sc = 0.56;
   const yFloor = -1.60;
+  const zDetach = sol.detachInfo ? (-0.22 + (sol.detachInfo.thetaD / (Math.PI * 2)) * 0.44) : 0.0;
+  const projFrac = simData.seg === 'projectile' && sol.detachInfo
+    ? clamp((simData.tSec - sol.tTrackEnd) / Math.max(0.05, Math.min(0.45, sol.detachInfo.tFall)), 0, 1)
+    : 0;
   const zCart = simData.seg === 'loop'
     ? (-0.22 + (simData.theta / (Math.PI * 2)) * 0.44)
-    : (simData.seg === 'exit' ? 0.22 : (simData.seg === 'projectile' ? 0.0 : -0.22));
+    : (simData.seg === 'exit'
+      ? 0.22
+      : (simData.seg === 'projectile' ? zDetach * (1 - projFrac) : -0.22));
 
   const cx = simData.x * sc;
   const cy = yFloor + simData.y * sc;
@@ -551,7 +569,13 @@ export function renderCoasterLab3D(ctx, rect, simData, state, cam, isDark = true
   const rotZ = Math.atan2(simData.ty, simData.tx);
   s.cart.rotation.set(0, 0, rotZ);
 
-  positionOrbitCamera(s.camera, [-0.55, yFloor + sol.R * sc * 1.15, 0], cam, 8.4, rect, 1.68);
+  const maxY = Math.max(2 * sol.R, sol.hRatio * sol.R);
+  const spanX = (EXIT_END_RATIO - RAMP_START_RATIO) * sol.R * sc;
+  const spanY = maxY * sc;
+  const targetX = 0.5 * (RAMP_START_RATIO + EXIT_END_RATIO) * sol.R * sc;
+  const targetY = yFloor + Math.max(sol.R * 1.15, maxY * 0.48) * sc;
+  const camDist = Math.max(8.4, spanX * 1.05, spanY * 2.15 + 1.8);
+  positionOrbitCamera(s.camera, [targetX, targetY, 0], cam, camDist, rect, 1.68);
   const __comp = compositeRetinaWebGL(ctx, renderer, s.scene, s.camera, rect);
   if (__comp && __comp.rendered === false) return { rendered: false, vectors: [], fbdLabels: [], anchors: {} };
 
@@ -815,8 +839,8 @@ export function renderPowerWinch3D(ctx, rect, simData, state, cam, isDark = true
 
   if (isVert) {
     s.vMotorMat.emissiveIntensity = heatGlow;
-    s.vDrum.rotation.z = -simData.sM * 2.1;
-    s.vPulley.rotation.z = -simData.sM * 1.8;
+    s.vDrum.rotation.z = simData.sM * 2.1;
+    s.vPulley.rotation.z = simData.sM * 1.8;
     s.vCargo.position.set(rig.cargo.x, rig.cargo.y, 0);
     placeCylinderBetween(s.vCableDrive, rig.driveTangent.p1, rig.driveTangent.p2, 0);
     placeCylinderBetween(s.vCableHang, rig.hangTop, rig.hangBottom, 0);
