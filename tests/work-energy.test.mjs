@@ -281,7 +281,7 @@ test('Hygiene: Zero Emoji, Zero CDN, Zero Curriculum Abbreviations, Night-Vision
     ? path.join(ROOT, 'share', 'sw-core.js')
     : path.resolve(ROOT, '..', '..', 'share', 'sw-core.js');
   const swCore = fs.readFileSync(swCorePath, 'utf8');
-  assert.match(sw, /CACHE_NAME\s*=\s*'work-and-energy-v15'/);
+  assert.match(sw, /CACHE_NAME\s*=\s*'work-and-energy-v16'/);
   assert.match(sw, /sw-core\.js/);
   assert.match(swCore, /ignoreSearch:\s*true/);
   assert.match(swCore, /physics-lab-core\.js/);
@@ -678,7 +678,7 @@ test('Golden UX v9: Glossary terms, Mission Solve Lock, Progressive Disclosure &
     const src = fs.readFileSync(f, 'utf8');
     const relImports = [...src.matchAll(/from\s+['"](\.\.?\/(?:core\/|render\/)?[a-z0-9\-]+\.js(?:\?v=\d+)?)['"]/gi)];
     for (const m of relImports) {
-      assert.ok(m[1].endsWith('?v=15'), `Split/stale import ${m[1]} in ${path.relative(ROOT, f)}`);
+      assert.ok(m[1].endsWith('?v=16'), `Split/stale import ${m[1]} in ${path.relative(ROOT, f)}`);
     }
   }
   // Zero pre-satisfied missions at initialState (0/8)
