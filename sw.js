@@ -1,7 +1,7 @@
 importScripts('./share/sw-core.js');
 
 const CACHE_PREFIX = 'work-and-energy-';
-const CACHE_NAME = 'work-and-energy-v17';
+const CACHE_NAME = 'work-and-energy-v18';
 
 self.GGieSwCore.initLabServiceWorker({
   cachePrefix: CACHE_PREFIX,
