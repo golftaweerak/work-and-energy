@@ -5,30 +5,40 @@
  * Print-Ready 2x Transparent Diagram PNG Export, Split 50:50 & Offline PWA.
  */
 
-import { solveConstantWork, evaluateWorkTimeline, evaluateVariableTimeline } from './core/physics-work.js?v=14';
-import { solveSpringIncline, evaluateSpringInclineAt } from './core/physics-spring-incline.js?v=14';
-import { COASTER_PRESETS, solveCoasterTrack, evaluateCoasterAt } from './core/physics-coaster.js?v=14';
-import { HOIST_PRESETS, solvePowerHoist, evaluatePowerHoistAt } from './core/physics-power.js?v=14';
-import { QUICK_SCENARIOS, WE_BRIDGE_SCHEMA, getActiveParamSubview, computeDynamicMechanismSummary } from './core/scenarios.js?v=14';
-import { LAB_MISSIONS, GLOSSARY_TERMS, canUnlockMissionSolve, evaluateMission } from './core/missions.js?v=14';
-import { renderOfflineStaticMath, renderOfflineMixedHtml, renderOfflineTexToHtml } from './core/math-render.js?v=14';
+import { solveConstantWork, evaluateWorkTimeline, evaluateVariableTimeline } from './core/physics-work.js?v=15';
+import { solveSpringIncline, evaluateSpringInclineAt } from './core/physics-spring-incline.js?v=15';
+import { COASTER_PRESETS, solveCoasterTrack, evaluateCoasterAt } from './core/physics-coaster.js?v=15';
+import { HOIST_PRESETS, solvePowerHoist, evaluatePowerHoistAt } from './core/physics-power.js?v=15';
+import { QUICK_SCENARIOS, WE_BRIDGE_SCHEMA, getActiveParamSubview, computeDynamicMechanismSummary } from './core/scenarios.js?v=15';
+import { LAB_MISSIONS, GLOSSARY_TERMS, canUnlockMissionSolve, evaluateMission } from './core/missions.js?v=15';
+import { renderOfflineStaticMath, renderOfflineMixedHtml, renderOfflineTexToHtml } from './core/math-render.js?v=15';
 import { drawStaticBackdrop, getDefaultPhysicsLayers } from '../share/realworld/physics-lab-core.js?v=10';
 import { G_DEFAULT } from '../share/realworld/physics-solvers.js?v=10';
 import { parseSimBridgeParams } from '../share/sim-bridge.js?v=10';
 import { attachSharedLabControls, initPhysicsGoldenUx } from '../share/physics-lab-shell.js?v=10';
 import { applyExternalThemeSync } from '../share/aurora-sidebar.js?v=10';
-import { renderMode1Work, getLastWorkScrubberRect, drawVariableForceGraph } from './render/mode1-work.js?v=14';
-import { renderMode2SpringIncline, drawSpringEnergyStrip } from './render/mode2-spring-incline.js?v=14';
-import { renderMode3Coaster, drawCoasterNormalStrip } from './render/mode3-coaster.js?v=14';
-import { renderMode4Power, drawPowerVelocityGraph } from './render/mode4-power.js?v=14';
-import { renderModeDiagram2D } from './render/diagram-2d.js?v=14';
-import { renderMiniChart } from './render/mini-chart.js?v=14';
-import { renderLiveCharts } from './render/charts.js?v=14';
-import { disposeWorkEnergyLab3D } from './render/pbr-lab-engine.js?v=14';
+import {
+  registerLabMissions,
+  recordMissionComplete,
+  markMissionAssisted,
+  clearMissionAssisted,
+  isMissionAssisted,
+  recordSimInteract,
+  bindSimInteractListeners
+} from '../share/sim-gamification.js?v=10';
+import { renderMode1Work, getLastWorkScrubberRect, drawVariableForceGraph } from './render/mode1-work.js?v=15';
+import { renderMode2SpringIncline, drawSpringEnergyStrip } from './render/mode2-spring-incline.js?v=15';
+import { renderMode3Coaster, drawCoasterNormalStrip } from './render/mode3-coaster.js?v=15';
+import { renderMode4Power, drawPowerVelocityGraph } from './render/mode4-power.js?v=15';
+import { renderModeDiagram2D } from './render/diagram-2d.js?v=15';
+import { renderMiniChart } from './render/mini-chart.js?v=15';
+import { renderLiveCharts } from './render/charts.js?v=15';
+import { disposeWorkEnergyLab3D } from './render/pbr-lab-engine.js?v=15';
 import { drawCleanLabel, getCleanLabelColors } from '../share/canvas-labels.js?v=10';
 
 const TIP_KEY = 'we_tip_dismissed_v1';
 const MISSIONS_DONE_KEY = 'we_missions_done_v1';
+const LAB_KEY = 'work-and-energy';
 const SPEEDS = [0.25, 0.5, 1, 2];
 
 const SUB_VIEWS = {
@@ -164,6 +174,9 @@ export function initWorkAndEnergyApp({ initAuroraSidebar, toggleColorMode }) {
     defaultOpenDesktop: !isEmbed,
     currentLab: 'work-and-energy'
   });
+
+  registerLabMissions(LAB_KEY, LAB_MISSIONS.length);
+  bindSimInteractListeners(LAB_KEY);
 
   const goldenUx = initPhysicsGoldenUx({
     storageKey: 'we_show_all_params_v1',
@@ -749,8 +762,12 @@ export function initWorkAndEnergyApp({ initAuroraSidebar, toggleColorMode }) {
       const ev = evaluateMission(activeMissionId, state);
       if (m && ev) {
         if (ev.completed) {
-          completedMissions.add(m.id);
-          saveMissions();
+          const assisted = isMissionAssisted(LAB_KEY, m.id);
+          if (!assisted) {
+            completedMissions.add(m.id);
+            saveMissions();
+          }
+          recordMissionComplete(LAB_KEY, m.id, { solvedBySelf: !assisted });
           if (!missionSolvedExplain && m.solveExplanationTh) missionSolvedExplain = m.solveExplanationTh;
         }
         if (progressEl) progressEl.textContent = `ภารกิจสำเร็จ ${completedMissions.size}/${LAB_MISSIONS.length}`;
@@ -803,6 +820,7 @@ export function initWorkAndEnergyApp({ initAuroraSidebar, toggleColorMode }) {
         const expEl = document.getElementById('weMissionHudExplain');
         if (expEl) { expEl.textContent = ''; expEl.hidden = true; }
         if (m.startPatch && !completedMissions.has(m.id)) {
+          clearMissionAssisted(LAB_KEY, m.id);
           Object.assign(state, m.startPatch);
           syncControlsFromState();
         }
@@ -1046,7 +1064,10 @@ export function initWorkAndEnergyApp({ initAuroraSidebar, toggleColorMode }) {
   bindLayer('chkShowSecondary', 'popShowSecondary', 'showSecondaryLabels');
   bindLayer('chkShowMechBar', 'popShowMechBar', 'showMechBar');
 
-  playBtn?.addEventListener('click', () => setPlaying(!state.playing));
+  playBtn?.addEventListener('click', () => {
+    if (!state.playing) recordSimInteract(LAB_KEY, 'run');
+    setPlaying(!state.playing);
+  });
   speedBtn?.addEventListener('click', () => {
     state.speedIdx = (state.speedIdx + 1) % SPEEDS.length;
     speedBtn.textContent = `${SPEEDS[state.speedIdx]}×`;
@@ -1165,6 +1186,7 @@ export function initWorkAndEnergyApp({ initAuroraSidebar, toggleColorMode }) {
   document.getElementById('weMissionSolveBtn')?.addEventListener('click', () => {
     const m = LAB_MISSIONS.find((x) => x.id === activeMissionId);
     if (!m || !canUnlockMissionSolve({ attempts: missionAttempts, hintViewed: missionHintViewed })) return;
+    markMissionAssisted(LAB_KEY, m.id);
     Object.assign(state, m.solvePatch);
     expandTouchedAdvanced(m.solvePatch);
     missionSolvedExplain = m.solveExplanationTh || '';
