@@ -33,8 +33,8 @@ import {
   disposePhysicsLabCore
 } from '../../share/realworld/physics-lab-core.js?v=10';
 
-import { RAMP_START_RATIO, RAMP_FLAT_RATIO, EXIT_END_RATIO } from '../core/physics-coaster.js?v=18';
-import { computePowerHoistRig3D } from '../core/physics-power.js?v=18';
+import { RAMP_START_RATIO, RAMP_FLAT_RATIO, EXIT_END_RATIO } from '../core/physics-coaster.js?v=19';
+import { computePowerHoistRig3D } from '../core/physics-power.js?v=19';
 const DEG2RAD = Math.PI / 180;
 
 const scenes = {
@@ -67,7 +67,10 @@ function getWorkScene(renderer) {
   rail.position.set(0, -0.11, 0);
   rail.receiveShadow = true;
   rail.castShadow = true;
-  const ruler = new THREE.Mesh(new THREE.PlaneGeometry(7.0, 0.20), new THREE.MeshBasicMaterial({ map: makeHighResRulerTexture(renderer) }));
+  const ruler = new THREE.Mesh(
+    new THREE.PlaneGeometry(7.0, 0.20),
+    new THREE.MeshStandardMaterial({ map: makeHighResRulerTexture(renderer), roughness: 0.45, metalness: 0.15 })
+  );
   ruler.position.set(0, -0.11, 0.71);
   scene.add(rail, ruler);
 

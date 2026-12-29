@@ -25,15 +25,15 @@ import {
   drawTikzDimensionLine,
   drawTikzAngleArc
 } from '../../share/realworld/tikz-diagram-core.js?v=10';
-import { makeCanvasMathOpts } from '../core/math-render.js?v=18';
-import { evaluateWorkTimeline, evaluateVariableTimeline } from '../core/physics-work.js?v=18';
-import { evaluateSpringInclineAt } from '../core/physics-spring-incline.js?v=18';
-import { evaluateCoasterAt, RAMP_START_RATIO, RAMP_FLAT_RATIO, EXIT_END_RATIO } from '../core/physics-coaster.js?v=18';
-import { evaluatePowerHoistAt, computeExternalTangent2D } from '../core/physics-power.js?v=18';
-import { drawVariableForceGraph } from './mode1-work.js?v=18';
-import { drawSpringEnergyStrip } from './mode2-spring-incline.js?v=18';
-import { drawCoasterNormalStrip } from './mode3-coaster.js?v=18';
-import { drawPowerVelocityGraph } from './mode4-power.js?v=18';
+import { makeCanvasMathOpts } from '../core/math-render.js?v=19';
+import { evaluateWorkTimeline, evaluateVariableTimeline } from '../core/physics-work.js?v=19';
+import { evaluateSpringInclineAt } from '../core/physics-spring-incline.js?v=19';
+import { evaluateCoasterAt, RAMP_START_RATIO, RAMP_FLAT_RATIO, EXIT_END_RATIO } from '../core/physics-coaster.js?v=19';
+import { evaluatePowerHoistAt, computeExternalTangent2D } from '../core/physics-power.js?v=19';
+import { drawVariableForceGraph } from './mode1-work.js?v=19';
+import { drawSpringEnergyStrip } from './mode2-spring-incline.js?v=19';
+import { drawCoasterNormalStrip } from './mode3-coaster.js?v=19';
+import { drawPowerVelocityGraph } from './mode4-power.js?v=19';
 
 const clamp = (v, lo, hi) => Math.max(lo, Math.min(hi, v));
 const DEG2RAD = Math.PI / 180;

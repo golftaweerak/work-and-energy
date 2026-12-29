@@ -24,12 +24,12 @@ export function solvePowerHoist(params = {}) {
   const pMax = pInMax * eta; // Mechanical output power P_out,max = η · P_in
   const angleDeg = clamp(Number(params.angleDeg ?? 90), 15, 90);
   const angleRad = angleDeg * DEG2RAD;
-  const muK = angleDeg >= 89.5 ? 0 : clamp(Number(params.muK ?? 0.20), 0, 0.8);
+  const muK = angleDeg >= 89 ? 0 : clamp(Number(params.muK ?? 0.20), 0, 0.8);
   const distM = clamp(Number(params.distanceM ?? 10), 4, 20);
 
   const g = normalizeGravity(params.g, G_DEFAULT);
   const sinA = Math.sin(angleRad);
-  const cosA = angleDeg >= 89.5 ? 0 : Math.cos(angleRad);
+  const cosA = angleDeg >= 89 ? 0 : Math.cos(angleRad);
   const mg = m * g;
   const N = mg * cosA;
   const fk = muK * N;
@@ -294,8 +294,8 @@ export function computePowerHoistRig3D(angleDeg = 90, pFrac = 0) {
   const deckY = y0 + (L_ramp * 0.5) * sinA - (T_deck * 0.5) * cosA;
 
   const legAt = (s) => {
-    const lx = x0 + s * cosA;
-    const yBot = y0 + s * sinA - T_deck / Math.max(0.05, cosA);
+    const lx = x0 + s * cosA + T_deck * sinA;
+    const yBot = Math.max(yBase + 0.06, y0 + s * sinA - T_deck * cosA);
     const h = Math.max(0.06, yBot - yBase);
     return { s, x: lx, yBottom: yBase, yTop: yBot, yCenter: yBase + h * 0.5, h };
   };

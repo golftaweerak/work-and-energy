@@ -281,7 +281,7 @@ test('Hygiene: Zero Emoji, Zero CDN, Zero Curriculum Abbreviations, Night-Vision
     ? path.join(ROOT, 'share', 'sw-core.js')
     : path.resolve(ROOT, '..', '..', 'share', 'sw-core.js');
   const swCore = fs.readFileSync(swCorePath, 'utf8');
-  assert.match(sw, /CACHE_NAME\s*=\s*'work-and-energy-v18'/);
+  assert.match(sw, /CACHE_NAME\s*=\s*'work-and-energy-v19'/);
   assert.match(sw, /sw-core\.js/);
   assert.match(swCore, /ignoreSearch:\s*true/);
   assert.match(swCore, /physics-lab-core\.js/);
@@ -678,7 +678,7 @@ test('Golden UX v9: Glossary terms, Mission Solve Lock, Progressive Disclosure &
     const src = fs.readFileSync(f, 'utf8');
     const relImports = [...src.matchAll(/from\s+['"](\.\.?\/(?:core\/|render\/)?[a-z0-9\-]+\.js(?:\?v=\d+)?)['"]/gi)];
     for (const m of relImports) {
-      assert.ok(m[1].endsWith('?v=18'), `Split/stale import ${m[1]} in ${path.relative(ROOT, f)}`);
+      assert.ok(m[1].endsWith('?v=19'), `Split/stale import ${m[1]} in ${path.relative(ROOT, f)}`);
     }
   }
   // Zero pre-satisfied missions at initialState (0/8)
@@ -703,15 +703,16 @@ test('Golden UX v9: Glossary terms, Mission Solve Lock, Progressive Disclosure &
 });
 
 test('v17 Fixes: Mode 4 incline leg clearance at 60°, angle parity up to 85° & diagram-2d 1B g forwarding', () => {
-  // 1) Mode 4 incline leg top meets deck underside exactly (-T_deck / cos α) at 60°
+  // 1) Mode 4 incline leg top meets deck underside perpendicularly at 60°
   const rig60 = computePowerHoistRig3D(60, 0.3);
   assert.equal(rig60.isVert, false);
   const cos60 = Math.cos(rig60.angleRad);
   const sin60 = Math.sin(rig60.angleRad);
   for (const leg of rig60.legs) {
-    const exactUndersideY = rig60.y0 + leg.s * sin60 - rig60.T_deck / cos60;
-    assert.ok(Math.abs(leg.yTop - exactUndersideY) < 1e-9, `Leg top poked through or missed underside at 60°: ${leg.yTop} vs ${exactUndersideY}`);
-    assert.ok(leg.yTop < rig60.y0 + leg.s * sin60 - rig60.T_deck, 'Leg top must stay strictly below vertical deck-bottom clearance');
+    const exactUndersideX = rig60.x0 + leg.s * cos60 + rig60.T_deck * sin60;
+    const exactUndersideY = Math.max(rig60.yBase + 0.06, rig60.y0 + leg.s * sin60 - rig60.T_deck * cos60);
+    assert.ok(Math.abs(leg.x - exactUndersideX) < 1e-9, `Leg x missed perpendicular underside at 60°: ${leg.x} vs ${exactUndersideX}`);
+    assert.ok(Math.abs(leg.yTop - exactUndersideY) < 1e-9, `Leg top missed perpendicular underside at 60°: ${leg.yTop} vs ${exactUndersideY}`);
   }
 
   // 2) Angle parity up to 85° (previously clamped to 75°)
@@ -737,4 +738,19 @@ test('v17 Fixes: Mode 4 incline leg clearance at 60°, angle parity up to 85° &
     activeMode: 'mode1', mode1SubView: '1A', massKg: 5, pullForceN: 70, pullAngleDeg: 65, muK: 0.3, workProgress: 0.5, g: 10, showFBD: true
   }, { isDark: false });
   assert.equal(lCtx.counts.roundRect, 0);
+});
+
+test('v19 Round 5 Fixes: Mode 4 leg clamp at 88.9° & solver/rig parity at 89°', () => {
+  const rig889 = computePowerHoistRig3D(88.9, 0.5);
+  assert.equal(rig889.isVert, false);
+  for (const leg of rig889.legs) {
+    assert.ok(leg.yTop >= rig889.yBase + 0.06, `Expected leg.yTop >= yBase + 0.06, got ${leg.yTop} vs ${rig889.yBase + 0.06}`);
+    assert.ok(leg.h > 0, `Expected leg.h > 0, got ${leg.h}`);
+  }
+
+  const rig89 = computePowerHoistRig3D(89);
+  const solved89 = solvePowerHoist({ angleDeg: 89, muK: 0.4 });
+  assert.equal(rig89.isVert, true);
+  assert.equal(solved89.muK, 0);
+  assert.equal(solved89.cosA, 0);
 });

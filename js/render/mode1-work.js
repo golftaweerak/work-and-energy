@@ -5,13 +5,13 @@
 
 import { drawCleanLabel, flushCleanLabels, getCleanLabelColors } from '../../share/canvas-labels.js?v=10';
 import { getTikzPalette, drawProjectedVectorSet } from '../../share/realworld/tikz-diagram-core.js?v=10';
-import { makeCanvasMathOpts } from '../core/math-render.js?v=18';
+import { makeCanvasMathOpts } from '../core/math-render.js?v=19';
 import {
   evaluateWorkTimeline,
   evaluateVariableTimeline,
   sampleVariableForceCurve
-} from '../core/physics-work.js?v=18';
-import { renderWorkLab3D } from './pbr-lab-engine.js?v=18';
+} from '../core/physics-work.js?v=19';
+import { renderWorkLab3D } from './pbr-lab-engine.js?v=19';
 
 let lastScrubberRect = null;
 export function getLastWorkScrubberRect() {
@@ -85,8 +85,9 @@ export function drawVariableForceGraph(ctx, graphRect, params, ev, { isDark = tr
   ctx.lineTo(gx + gw, yZero);
   ctx.stroke();
 
+  const tPal = getTikzPalette(isDark);
   // Curve stroke
-  ctx.strokeStyle = '#fb923c';
+  ctx.strokeStyle = tPal.f;
   ctx.lineWidth = 2.2;
   ctx.beginPath();
   curve.points.forEach((pt, idx) => {
@@ -97,7 +98,6 @@ export function drawVariableForceGraph(ctx, graphRect, params, ev, { isDark = tr
   });
   ctx.stroke();
 
-  const tPal = getTikzPalette(isDark);
   // Active scrubber line & dot
   const sx = toX(curX);
   const sy = toY(ev.fNow);

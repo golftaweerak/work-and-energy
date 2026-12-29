@@ -5,9 +5,9 @@
 
 import { drawCleanLabel, flushCleanLabels, getCleanLabelColors } from '../../share/canvas-labels.js?v=10';
 import { getTikzPalette, drawProjectedVectorSet } from '../../share/realworld/tikz-diagram-core.js?v=10';
-import { makeCanvasMathOpts } from '../core/math-render.js?v=18';
-import { evaluateSpringInclineAt, sampleSpringInclineProfile } from '../core/physics-spring-incline.js?v=18';
-import { renderSpringIncline3D } from './pbr-lab-engine.js?v=18';
+import { makeCanvasMathOpts } from '../core/math-render.js?v=19';
+import { evaluateSpringInclineAt, sampleSpringInclineProfile } from '../core/physics-spring-incline.js?v=19';
+import { renderSpringIncline3D } from './pbr-lab-engine.js?v=19';
 
 export function drawSpringEnergyStrip(ctx, panelRect, simData, params, { isDark = true, pal = getCleanLabelColors(isDark), compact = false } = {}) {
   const gx = panelRect.x;
@@ -39,11 +39,12 @@ export function drawSpringEnergyStrip(ctx, panelRect, simData, params, { isDark 
     ctx.restore();
   };
 
+  const tPal = getTikzPalette(isDark);
   drawCurve('eTotal', isDark ? 'rgba(248,250,252,0.55)' : 'rgba(15,23,42,0.48)', [4, 4]);
-  drawCurve('es', '#38bdf8');
-  drawCurve('ep', '#10b981');
-  drawCurve('ek', '#fbbf24');
-  drawCurve('eth', '#f97316');
+  drawCurve('es', isDark ? '#38bdf8' : '#0369a1');
+  drawCurve('ep', tPal.ep);
+  drawCurve('ek', tPal.ek);
+  drawCurve('eth', tPal.f);
 
   const curX = toX(Math.min(prof.sEnd, simData.sM));
   ctx.strokeStyle = isDark ? '#e2e8f0' : '#0f172a';
