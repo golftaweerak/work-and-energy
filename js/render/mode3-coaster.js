@@ -3,11 +3,11 @@
  * ZERO roundRect() calls — frameless drawCleanLabel + flushCleanLabels.
  */
 
-import { drawCleanLabel, flushCleanLabels, getCleanLabelColors } from '../../share/canvas-labels.js?v=11';
-import { getTikzPalette, drawProjectedVectorSet } from '../../share/realworld/tikz-diagram-core.js?v=11';
-import { makeCanvasMathOpts } from '../core/math-render.js?v=29';
-import { evaluateCoasterAt, sampleCoasterLoopNormals } from '../core/physics-coaster.js?v=29';
-import { renderCoasterLab3D } from './pbr-lab-engine.js?v=29';
+import { drawCleanLabel, flushCleanLabels, getCleanLabelColors } from '../../share/canvas-labels.js?v=12';
+import { getTikzPalette, drawProjectedVectorSet } from '../../share/realworld/tikz-diagram-core.js?v=12';
+import { makeCanvasMathOpts } from '../core/math-render.js?v=30';
+import { evaluateCoasterAt, sampleCoasterLoopNormals } from '../core/physics-coaster.js?v=30';
+import { renderCoasterLab3D } from './pbr-lab-engine.js?v=30';
 
 export function drawCoasterNormalStrip(ctx, panelRect, simData, params, { isDark = true, pal = getCleanLabelColors(isDark), compact = false } = {}) {
   const gx = panelRect.x;

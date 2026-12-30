@@ -918,8 +918,8 @@ html[data-color-mode="light"] .pl-dock-btn.is-primary {
   max-width: 100%;
   min-width: 0;
   box-sizing: border-box;
-  min-height: 36px;
-  padding: 6px 10px;
+  min-height: 0;
+  padding: 9px 34px 9px 12px;
   font-family: var(--gg-font-body, 'Sarabun', 'Kanit', 'Noto Sans Thai', 'Leelawadee UI', sans-serif);
   font-size: 0.80rem;
   line-height: 1.4;

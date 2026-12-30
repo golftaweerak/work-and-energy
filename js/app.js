@@ -5,18 +5,18 @@
  * Print-Ready 2x Transparent Diagram PNG Export, Split 50:50 & Offline PWA.
  */
 
-import { solveConstantWork, evaluateWorkTimeline, evaluateVariableTimeline } from './core/physics-work.js?v=29';
-import { solveSpringIncline, evaluateSpringInclineAt } from './core/physics-spring-incline.js?v=29';
-import { COASTER_PRESETS, solveCoasterTrack, evaluateCoasterAt } from './core/physics-coaster.js?v=29';
-import { HOIST_PRESETS, solvePowerHoist, evaluatePowerHoistAt } from './core/physics-power.js?v=29';
-import { QUICK_SCENARIOS, WE_BRIDGE_SCHEMA, getActiveParamSubview, computeDynamicMechanismSummary } from './core/scenarios.js?v=29';
-import { LAB_MISSIONS, GLOSSARY_TERMS, canUnlockMissionSolve, evaluateMission } from './core/missions.js?v=29';
-import { renderOfflineStaticMath, renderOfflineMixedHtml, renderOfflineTexToHtml } from './core/math-render.js?v=29';
-import { drawStaticBackdrop, getDefaultPhysicsLayers } from '../share/realworld/physics-lab-core.js?v=11';
-import { G_DEFAULT } from '../share/realworld/physics-solvers.js?v=11';
-import { parseSimBridgeParams } from '../share/sim-bridge.js?v=11';
-import { attachSharedLabControls, initPhysicsGoldenUx, syncCameraHintTip } from '../share/physics-lab-shell.js?v=11';
-import { applyExternalThemeSync } from '../share/aurora-sidebar.js?v=11';
+import { solveConstantWork, evaluateWorkTimeline, evaluateVariableTimeline } from './core/physics-work.js?v=30';
+import { solveSpringIncline, evaluateSpringInclineAt } from './core/physics-spring-incline.js?v=30';
+import { COASTER_PRESETS, solveCoasterTrack, evaluateCoasterAt } from './core/physics-coaster.js?v=30';
+import { HOIST_PRESETS, solvePowerHoist, evaluatePowerHoistAt } from './core/physics-power.js?v=30';
+import { QUICK_SCENARIOS, WE_BRIDGE_SCHEMA, getActiveParamSubview, computeDynamicMechanismSummary } from './core/scenarios.js?v=30';
+import { LAB_MISSIONS, GLOSSARY_TERMS, canUnlockMissionSolve, evaluateMission } from './core/missions.js?v=30';
+import { renderOfflineStaticMath, renderOfflineMixedHtml, renderOfflineTexToHtml } from './core/math-render.js?v=30';
+import { drawStaticBackdrop, getDefaultPhysicsLayers } from '../share/realworld/physics-lab-core.js?v=12';
+import { G_DEFAULT } from '../share/realworld/physics-solvers.js?v=12';
+import { parseSimBridgeParams } from '../share/sim-bridge.js?v=12';
+import { attachSharedLabControls, initPhysicsGoldenUx, syncCameraHintTip } from '../share/physics-lab-shell.js?v=12';
+import { applyExternalThemeSync } from '../share/aurora-sidebar.js?v=12';
 import {
   registerLabMissions,
   recordMissionComplete,
@@ -25,16 +25,16 @@ import {
   isMissionAssisted,
   recordSimInteract,
   bindSimInteractListeners
-} from '../share/sim-gamification.js?v=11';
-import { renderMode1Work, getLastWorkScrubberRect, drawVariableForceGraph } from './render/mode1-work.js?v=29';
-import { renderMode2SpringIncline, drawSpringEnergyStrip } from './render/mode2-spring-incline.js?v=29';
-import { renderMode3Coaster, drawCoasterNormalStrip } from './render/mode3-coaster.js?v=29';
-import { renderMode4Power, drawPowerVelocityGraph } from './render/mode4-power.js?v=29';
-import { renderModeDiagram2D } from './render/diagram-2d.js?v=29';
-import { renderMiniChart } from './render/mini-chart.js?v=29';
-import { renderLiveCharts } from './render/charts.js?v=29';
-import { disposeWorkEnergyLab3D } from './render/pbr-lab-engine.js?v=29';
-import { resetCanvasOverlayRects, drawCleanLabel, getCleanLabelColors } from '../share/canvas-labels.js?v=11';
+} from '../share/sim-gamification.js?v=12';
+import { renderMode1Work, getLastWorkScrubberRect, drawVariableForceGraph } from './render/mode1-work.js?v=30';
+import { renderMode2SpringIncline, drawSpringEnergyStrip } from './render/mode2-spring-incline.js?v=30';
+import { renderMode3Coaster, drawCoasterNormalStrip } from './render/mode3-coaster.js?v=30';
+import { renderMode4Power, drawPowerVelocityGraph } from './render/mode4-power.js?v=30';
+import { renderModeDiagram2D } from './render/diagram-2d.js?v=30';
+import { renderMiniChart } from './render/mini-chart.js?v=30';
+import { renderLiveCharts } from './render/charts.js?v=30';
+import { disposeWorkEnergyLab3D } from './render/pbr-lab-engine.js?v=30';
+import { resetCanvasOverlayRects, drawCleanLabel, getCleanLabelColors } from '../share/canvas-labels.js?v=12';
 
 const TIP_KEY = 'we_tip_dismissed_v1';
 const MISSIONS_DONE_KEY = 'we_missions_done_v1';
@@ -468,7 +468,7 @@ export function initWorkAndEnergyApp({ initAuroraSidebar, toggleColorMode }) {
       ctx.stroke();
       ctx.restore();
 
-      drawCleanLabel(ctx, '3 มิติ', r3d.x + r3d.w - 14, r3d.y + r3d.h - 14, r3d, { isDark, align: 'right', tier: 'secondary', fontSize: 10.5, weight: '700', palette: pal });
+      drawCleanLabel(ctx, 'จำลอง', r3d.x + r3d.w - 14, r3d.y + r3d.h - 14, r3d, { isDark, align: 'right', tier: 'secondary', fontSize: 10.5, weight: '700', palette: pal });
       drawCleanLabel(ctx, 'Diagram', rDiag.x + 14, rDiag.y + rDiag.h - 14, rDiag, { isDark, align: 'left', tier: 'secondary', fontSize: 10.5, weight: '700', palette: pal });
 
       if (hasSharedBottom) {

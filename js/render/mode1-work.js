@@ -3,15 +3,15 @@
  * ZERO roundRect() calls — frameless drawCleanLabel + flushCleanLabels.
  */
 
-import { drawCleanLabel, flushCleanLabels, getCleanLabelColors } from '../../share/canvas-labels.js?v=11';
-import { getTikzPalette, drawProjectedVectorSet } from '../../share/realworld/tikz-diagram-core.js?v=11';
-import { makeCanvasMathOpts } from '../core/math-render.js?v=29';
+import { drawCleanLabel, flushCleanLabels, getCleanLabelColors } from '../../share/canvas-labels.js?v=12';
+import { getTikzPalette, drawProjectedVectorSet } from '../../share/realworld/tikz-diagram-core.js?v=12';
+import { makeCanvasMathOpts } from '../core/math-render.js?v=30';
 import {
   evaluateWorkTimeline,
   evaluateVariableTimeline,
   sampleVariableForceCurve
-} from '../core/physics-work.js?v=29';
-import { renderWorkLab3D } from './pbr-lab-engine.js?v=29';
+} from '../core/physics-work.js?v=30';
+import { renderWorkLab3D } from './pbr-lab-engine.js?v=30';
 
 let lastScrubberRect = null;
 export function getLastWorkScrubberRect() {

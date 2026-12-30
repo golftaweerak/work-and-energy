@@ -13,7 +13,7 @@
  *   h_min = 2.5R  ⇒  v_top = √(gR),  N_top = 0
  */
 
-import { G_DEFAULT, clampNum, normalizeGravity } from '../../share/realworld/physics-solvers.js?v=11';
+import { G_DEFAULT, clampNum, normalizeGravity } from '../../share/realworld/physics-solvers.js?v=12';
 
 export const G = G_DEFAULT;
 const clamp = (v, lo, hi) => clampNum(v, lo, hi, lo);

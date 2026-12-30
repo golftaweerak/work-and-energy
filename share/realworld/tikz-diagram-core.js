@@ -20,7 +20,7 @@
  *   - computeExternalTangent2D(c1, c2, side)
  */
 
-import { computeExternalTangent2D } from './physics-solvers.js?v=11';
+import { computeExternalTangent2D } from './physics-solvers.js?v=12';
 export { computeExternalTangent2D };
 
 export function getTikzPalette(isDark = true, { transparentBg = false, printWhite = false } = {}) {

@@ -5,7 +5,7 @@
  *   Phase 2: Power-limited ascent P_out(t) = T(t) * v(t) ≡ η·P_in -> v approaches v_max = η·P_in / F_load
  */
 
-import { G_DEFAULT, PHYS_CONST, DEG2RAD, clampNum, normalizeGravity } from '../../share/realworld/physics-solvers.js?v=11';
+import { G_DEFAULT, PHYS_CONST, DEG2RAD, clampNum, normalizeGravity } from '../../share/realworld/physics-solvers.js?v=12';
 
 export const G = G_DEFAULT;
 export const WATTS_PER_HP = PHYS_CONST.WATTS_PER_HP;

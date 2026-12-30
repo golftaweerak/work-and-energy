@@ -12,10 +12,10 @@
  *   - Split 50:50 guard, Display popover + Escape, Guide dialog, Mini-Chart collapse, SW registration
  */
 
-import { getDefaultPhysicsLayers, releasePhysicsWebGL, isPhysicsWebGLUnavailable } from './realworld/physics-lab-core.js?v=11';
-import { isWebGLContextLost, onWebGLContextChange, registerDprSettleCallback } from './realworld/diorama-core.js?v=11';
-import { exportDiagramPng } from './realworld/tikz-diagram-core.js?v=11';
-import { G_DEFAULT, G_STORAGE_KEY, clampNum } from './realworld/physics-solvers.js?v=11';
+import { getDefaultPhysicsLayers, releasePhysicsWebGL, isPhysicsWebGLUnavailable } from './realworld/physics-lab-core.js?v=12';
+import { isWebGLContextLost, onWebGLContextChange, registerDprSettleCallback } from './realworld/diorama-core.js?v=12';
+import { exportDiagramPng } from './realworld/tikz-diagram-core.js?v=12';
+import { G_DEFAULT, G_STORAGE_KEY, clampNum } from './realworld/physics-solvers.js?v=12';
 import {
   parseSimBridgeParams,
   serializeModeParams,
@@ -24,8 +24,8 @@ import {
   stripEmbedParam,
   copyTextToClipboard,
   initBridgeMessenger
-} from './sim-bridge.js?v=11';
-import { applyExternalThemeSync, syncRangeSliderFills } from './aurora-sidebar.js?v=11';
+} from './sim-bridge.js?v=12';
+import { applyExternalThemeSync, syncRangeSliderFills } from './aurora-sidebar.js?v=12';
 
 export const WEBGL_FALLBACK_MESSAGE_TH = 'โหมด 2 มิติอัตโนมัติ (อุปกรณ์ไม่รองรับ WebGL)';
 export const DIAGRAM_2D_HINT_TH = 'โหมด Diagram 2 มิติ • เปิด FBD เพื่อดูเวกเตอร์แรงและสมการ';
@@ -53,7 +53,7 @@ export function syncCameraHintTip({
   });
   spans.forEach((span) => {
     if (!span.dataset.tip3d) span.dataset.tip3d = span.textContent || '';
-    if (is2D && span.dataset.tip3d.includes('3 มิติ')) {
+    if (is2D && span.dataset.tip3d.includes('ลากหมุน')) {
       span.textContent = DIAGRAM_2D_HINT_TH;
     } else if (!is2D && span.dataset.tip3d) {
       span.textContent = span.dataset.tip3d;
@@ -286,7 +286,7 @@ export function attachSharedLabControls({
     canvas.style.touchAction = (diagSafe || orbitLocked) ? 'pan-y' : 'none';
     document.documentElement.classList.toggle('is-touch-orbit-locked', Boolean(isEmbed && isCoarsePointer && state.viewMode !== 'diagram'));
     if (touchOrbitBtn) {
-      touchOrbitBtn.textContent = touchOrbitActive ? 'ปลดล็อกเลื่อนหน้า' : 'แตะเพื่อหมุน 3 มิติ';
+      touchOrbitBtn.textContent = touchOrbitActive ? 'ปลดล็อกเลื่อนหน้า' : 'แตะเพื่อหมุนมุมกล้อง';
       touchOrbitBtn.setAttribute('aria-pressed', String(touchOrbitActive));
     }
   };
@@ -511,7 +511,7 @@ export function createPhysicsLabShell({
     canvas.style.touchAction = (diagScrollSafe || threeDLocked) ? 'pan-y' : 'none';
     document.documentElement.classList.toggle('is-touch-orbit-locked', Boolean(isEmbed && isCoarsePointer && state.viewMode !== 'diagram'));
     if (touchOrbitBtn) {
-      touchOrbitBtn.textContent = touchOrbitActive ? 'ปลดล็อกเลื่อนหน้า' : 'แตะเพื่อหมุน 3 มิติ';
+      touchOrbitBtn.textContent = touchOrbitActive ? 'ปลดล็อกเลื่อนหน้า' : 'แตะเพื่อหมุนมุมกล้อง';
       touchOrbitBtn.setAttribute('aria-pressed', String(touchOrbitActive));
     }
   };

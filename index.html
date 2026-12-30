@@ -6,13 +6,13 @@
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
   <meta name="color-scheme" content="light dark">
   <meta name="theme-color" content="#060b19">
-  <meta name="description" content="ห้องปฏิบัติการจำลองงานและพลังงาน 3 มิติ แรงทำมุม กราฟ F-x สปริงและพื้นเอียง ห่วงตีลังกา 2.5R และกำลังมอเตอร์กว้าน พร้อม Diagram และ FBD">
+  <meta name="description" content="ห้องปฏิบัติการจำลองงานและพลังงาน แรงทำมุม กราฟ F-x สปริงและพื้นเอียง ห่วงตีลังกา 2.5R และกำลังมอเตอร์กว้าน พร้อม Diagram และ FBD">
   <title>งานและพลังงาน — Work &amp; Energy Lab</title>
   <link rel="manifest" href="./manifest.webmanifest">
   <link rel="icon" type="image/svg+xml" href="./assets/icon.svg">
-  <link rel="stylesheet" href="./share/aurora-shell.css?v=11">
-  <link rel="stylesheet" href="./share/physics-lab-shell.css?v=11">
-  <link rel="stylesheet" href="styles/main.css?v=29">
+  <link rel="stylesheet" href="./share/aurora-shell.css?v=12">
+  <link rel="stylesheet" href="./share/physics-lab-shell.css?v=12">
+  <link rel="stylesheet" href="styles/main.css?v=30">
 </head>
 
 <body class="pl-stage-view">
@@ -339,19 +339,19 @@
   </aside>
 
   <main class="gg-workspace-main">
-    <section id="panelStage" class="pl-stage-panel" aria-label="พื้นที่จำลองงานและพลังงาน 3 มิติ">
+    <section id="panelStage" class="pl-stage-panel" aria-label="พื้นที่จำลองงานและพลังงาน">
       <div class="pl-canvas-wrap">
-        <canvas id="weCanvas" class="pl-canvas" tabindex="0" aria-label="ภาพจำลอง 3 มิติ งานและพลังงาน"></canvas>
+        <canvas id="weCanvas" class="pl-canvas" tabindex="0" aria-label="ภาพจำลอง งานและพลังงาน"></canvas>
       </div>
 
       <div class="pl-stage-top">
         <div class="pl-toolbar-pill pl-subview-bar" id="weSubViewBar" role="group" aria-label="มุมมองย่อย"></div>
         <div class="pl-toolbar-pill pl-view-pill" role="group" aria-label="รูปแบบการแสดงภาพ">
-          <button type="button" class="pl-chip-btn is-active" id="weView3dBtn" data-view-mode="3d" aria-pressed="true">3 มิติ</button>
+          <button type="button" class="pl-chip-btn is-active" id="weView3dBtn" data-view-mode="3d" aria-pressed="true">จำลอง</button>
           <button type="button" class="pl-chip-btn" id="weViewDiagramBtn" data-view-mode="diagram" aria-pressed="false">Diagram</button>
           <button type="button" class="pl-chip-btn" id="weViewCompareBtn" data-view-mode="compare" aria-pressed="false">เทียบคู่</button>
           <span class="pl-sep" aria-hidden="true"></span>
-          <button type="button" class="pl-chip-btn" id="btnResetCam" data-webgl-only title="รีเซ็ตมุมกล้อง 3 มิติ">รีเซ็ตกล้อง</button>
+          <button type="button" class="pl-chip-btn" id="btnResetCam" data-webgl-only title="รีเซ็ตมุมกล้อง">รีเซ็ตกล้อง</button>
           <span class="pl-sep" aria-hidden="true"></span>
           <button type="button" class="pl-chip-btn" id="weFbdBtn" aria-pressed="false" title="เปิดหรือปิดแผนภาพแรงอิสระ (FBD)">FBD</button>
           <span class="pl-sep" aria-hidden="true"></span>
@@ -385,7 +385,7 @@
       </aside>
 
       <div class="pl-first-tip" id="weFirstTimeTip" hidden>
-        <span>ลากหมุนมุมกล้อง 3 มิติ • กดเทียบคู่ + FBD เพื่อดูเวกเตอร์</span>
+        <span>ลากหมุนมุมกล้อง • กดเทียบคู่ + FBD เพื่อดูเวกเตอร์</span>
         <button type="button" class="pl-tip-close" id="weTipCloseBtn" aria-label="ปิดคำแนะนำ">&times;</button>
       </div>
 
@@ -519,8 +519,8 @@
   </dialog>
 
   <script type="module">
-    import { initAuroraSidebar, toggleColorMode } from './share/aurora-sidebar.js?v=11';
-    import { initWorkAndEnergyApp } from './js/app.js?v=29';
+    import { initAuroraSidebar, toggleColorMode } from './share/aurora-sidebar.js?v=12';
+    import { initWorkAndEnergyApp } from './js/app.js?v=30';
     initWorkAndEnergyApp({ initAuroraSidebar, toggleColorMode });
   </script>
   <div class="pl-term-popover" id="weTermPopover" role="dialog" aria-modal="false" hidden>
@@ -530,7 +530,7 @@
     </div>
     <p class="pl-term-popover-body"></p>
   </div>
-  <button type="button" class="pl-touch-orbit-pill" id="weTouchOrbitBtn" aria-pressed="false">แตะเพื่อหมุน 3 มิติ</button>
+  <button type="button" class="pl-touch-orbit-pill" id="weTouchOrbitBtn" aria-pressed="false">แตะเพื่อหมุนมุมกล้อง</button>
 </body>
 
 </html>
