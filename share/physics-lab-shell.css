@@ -942,50 +942,7 @@ html[data-color-mode="light"] .pl-dock-btn.is-primary {
   font-variant-numeric: tabular-nums;
 }
 
-.pl-field input[type="range"] {
-  -webkit-appearance: none;
-  appearance: none;
-  width: 100%;
-  height: 34px;
-  min-height: 34px;
-  padding: 0;
-  margin: 0;
-  background: transparent;
-  border: none;
-  outline: none;
-  cursor: pointer;
-}
-.pl-field input[type="range"]::-webkit-slider-runnable-track {
-  height: 5px;
-  border-radius: 9999px;
-  background: rgba(148, 163, 184, 0.34);
-  border: none;
-}
-.pl-field input[type="range"]::-moz-range-track {
-  height: 5px;
-  border-radius: 9999px;
-  background: rgba(148, 163, 184, 0.34);
-  border: none;
-}
-.pl-field input[type="range"]::-webkit-slider-thumb {
-  -webkit-appearance: none;
-  appearance: none;
-  width: 16px;
-  height: 16px;
-  margin-top: -5.5px;
-  border-radius: 9999px;
-  background: var(--accent);
-  border: 2.5px solid #ffffff;
-  box-shadow: 0 1px 5px rgba(15, 23, 42, 0.32);
-}
-.pl-field input[type="range"]::-moz-range-thumb {
-  width: 16px;
-  height: 16px;
-  border-radius: 9999px;
-  background: var(--accent);
-  border: 2.5px solid #ffffff;
-  box-shadow: 0 1px 5px rgba(15, 23, 42, 0.32);
-}
+/* Round A: sleek 6px --gg-slider-pct track inherited from share/aurora-shell.css */
 
 .pl-field-hint {
   margin: 2px 0 0;
@@ -1442,51 +1399,7 @@ body.pl-split-active .pl-first-tip {
   min-width: 72px;
 }
 
-.pl-quick-slider input[type="range"] {
-  -webkit-appearance: none;
-  appearance: none;
-  flex: 1 1 auto;
-  min-width: 80px;
-  height: 34px;
-  min-height: 34px;
-  padding: 0;
-  margin: 0;
-  background: transparent;
-  border: none;
-  outline: none;
-  cursor: pointer;
-}
-.pl-quick-slider input[type="range"]::-webkit-slider-runnable-track {
-  height: 5px;
-  border-radius: 9999px;
-  background: rgba(148, 163, 184, 0.34);
-  border: none;
-}
-.pl-quick-slider input[type="range"]::-moz-range-track {
-  height: 5px;
-  border-radius: 9999px;
-  background: rgba(148, 163, 184, 0.34);
-  border: none;
-}
-.pl-quick-slider input[type="range"]::-webkit-slider-thumb {
-  -webkit-appearance: none;
-  appearance: none;
-  width: 16px;
-  height: 16px;
-  margin-top: -5.5px;
-  border-radius: 9999px;
-  background: var(--accent);
-  border: 2.5px solid #ffffff;
-  box-shadow: 0 1px 5px rgba(15, 23, 42, 0.32);
-}
-.pl-quick-slider input[type="range"]::-moz-range-thumb {
-  width: 16px;
-  height: 16px;
-  border-radius: 9999px;
-  background: var(--accent);
-  border: 2.5px solid #ffffff;
-  box-shadow: 0 1px 5px rgba(15, 23, 42, 0.32);
-}
+.pl-quick-slider input[type="range"] { flex: 1 1 auto; min-width: 80px; height: 26px !important; min-height: 26px !important; margin: 0 !important; }
 
 .pl-quick-val {
   font-variant-numeric: tabular-nums;
@@ -2177,10 +2090,10 @@ html[data-color-mode="dark"] .pl-preset-btn[aria-pressed="true"] {
 }
 
 /* Round C Light Mode WCAG >= 4.5:1 Contrast Override */
-html[data-color-mode="light"]:not(.dark) {
+html[data-sim-category="physics"][data-color-mode="light"]:not(.dark) {
   --aurora-accent-text: #312e81;
 }
-html[data-color-mode="light"]:not(.dark) a.gg-tree-item.gg-nav-active {
+html[data-sim-category="physics"][data-color-mode="light"]:not(.dark) a.gg-tree-item.gg-nav-active {
   color: #312e81 !important;
   background: rgba(224, 231, 255, 0.94) !important;
 }
@@ -2231,4 +2144,210 @@ body.is-charts-mode .pl-dock-wrap .pl-quick-toggle {
   padding-bottom: 12px;
   border-top: 1px solid var(--panel-border);
   flex-shrink: 0;
+}
+
+
+/* ==========================================================================
+ * Round A Platform Harmonization (Promoted from planetary-motion v7)
+ * Category-aware via --aurora-accent / --aurora-accent-text (zero hardcoded cyan)
+ * ========================================================================== */
+
+/* Zero backdrop-filter over WebGL + crisp high-opacity HUD cards */
+.pl-toolbar-pill,
+.pl-mech-bar,
+.pl-mission-hud,
+.pl-mini-chart,
+.pl-dock,
+.pl-quick-bar,
+.pl-first-tip {
+  backdrop-filter: none !important;
+  -webkit-backdrop-filter: none !important;
+  background: rgba(248, 250, 252, 0.98) !important;
+}
+:is(html.dark, html[data-color-mode="dark"], html[data-theme="dark"]) :is(.pl-toolbar-pill, .pl-mech-bar, .pl-mission-hud, .pl-mini-chart, .pl-dock, .pl-quick-bar, .pl-first-tip) {
+  background: rgba(8, 16, 32, 0.98) !important;
+}
+@media (max-width: 1099px) {
+  .pl-stage-panel.pl-quick-open .pl-mini-chart {
+    display: none !important;
+  }
+}
+
+/* Seamless Planisphere-Style Aurora Sidebar (Desktop) */
+@media (min-width: 1100px), (max-height: 540px) {
+  :is(html.dark, html[data-color-mode="dark"], html[data-theme="dark"]) #controlSidebar.gg-aurora-sidebar .gg-aurora-surface {
+    background: rgba(10, 16, 30, 0.84) !important;
+  }
+  #controlSidebar.gg-aurora-sidebar .gg-sidebar-header {
+    position: relative;
+    z-index: 2;
+    flex-shrink: 0;
+    background: transparent !important;
+    border-bottom: 1px solid rgba(15, 23, 42, 0.08);
+  }
+  :is(html.dark, html[data-color-mode="dark"], html[data-theme="dark"]) #controlSidebar.gg-aurora-sidebar .gg-sidebar-header {
+    border-bottom-color: rgba(255, 255, 255, 0.08);
+  }
+}
+
+/* Mobile Portrait Bottom Sheet — 100% Opaque Guard */
+@media (max-width: 1099px) and (min-height: 541px) {
+  :is(html.dark, html[data-color-mode="dark"], html[data-theme="dark"]) #controlSidebar.gg-aurora-sidebar .gg-aurora-surface,
+  :is(html.dark, html[data-color-mode="dark"], html[data-theme="dark"]) #controlSidebar.gg-aurora-sidebar .gg-sidebar-header {
+    background: #0a1220 !important;
+  }
+  html[data-color-mode="light"]:not(.dark) #controlSidebar.gg-aurora-sidebar .gg-aurora-surface,
+  html[data-color-mode="light"]:not(.dark) #controlSidebar.gg-aurora-sidebar .gg-sidebar-header {
+    background: #f8fafc !important;
+  }
+}
+
+/* Single Rounded Glass Tab Capsule sitting above .gg-sidebar-body */
+#controlSidebar .pl-sb-tabs {
+  position: relative;
+  z-index: 2;
+  flex-shrink: 0;
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 4px;
+  padding: 4px;
+  margin: 0.72rem 0.92rem 0.15rem 1rem;
+  border-radius: 0.95rem;
+  background: rgba(15, 23, 42, 0.05) !important;
+  border: 1px solid rgba(15, 23, 42, 0.08) !important;
+}
+:is(html.dark, html[data-color-mode="dark"], html[data-theme="dark"]) #controlSidebar .pl-sb-tabs {
+  background: rgba(15, 23, 42, 0.42) !important;
+  border: 1px solid rgba(255, 255, 255, 0.09) !important;
+}
+#controlSidebar .pl-sb-tab {
+  display: inline-flex !important;
+  align-items: center !important;
+  justify-content: center !important;
+  gap: 0.34rem !important;
+  min-height: 36px;
+  padding: 0.42rem 0.35rem !important;
+  border-radius: 0.68rem !important;
+  border: 1px solid transparent !important;
+  background: transparent !important;
+  box-shadow: none !important;
+  font-weight: 600;
+  color: #475569;
+}
+:is(html.dark, html[data-color-mode="dark"], html[data-theme="dark"]) #controlSidebar .pl-sb-tab {
+  color: #94a3b8;
+}
+:is(html.dark, html[data-color-mode="dark"], html[data-theme="dark"]) #controlSidebar .pl-sb-tab:hover {
+  color: #f1f5f9;
+}
+#controlSidebar .pl-sb-tab.is-active,
+#controlSidebar .pl-sb-tab[aria-selected="true"] {
+  border-color: transparent !important;
+  font-weight: 700 !important;
+  background: color-mix(in srgb, var(--aurora-accent) 16%, transparent) !important;
+  color: var(--aurora-accent-text, var(--aurora-accent)) !important;
+}
+:is(html.dark, html[data-color-mode="dark"], html[data-theme="dark"]) #controlSidebar .pl-sb-tab.is-active,
+:is(html.dark, html[data-color-mode="dark"], html[data-theme="dark"]) #controlSidebar .pl-sb-tab[aria-selected="true"] {
+  background: color-mix(in srgb, var(--aurora-accent) 22%, transparent) !important;
+  color: var(--aurora-accent) !important;
+}
+#controlSidebar .pl-sb-tab.is-active::after,
+#controlSidebar .pl-sb-tab[aria-selected="true"]::after {
+  content: "";
+  width: 5px;
+  height: 5px;
+  border-radius: 9999px;
+  background-color: var(--aurora-accent);
+  box-shadow: 0 0 6px var(--aurora-accent);
+  flex-shrink: 0;
+}
+#controlSidebar .gg-sidebar-body {
+  padding-top: 0.55rem;
+}
+
+/* Category-Aware เปิดทุกตัวแปร row & Dashed-Bottom Glossary Chips */
+#controlSidebar .pl-show-all-row {
+  padding: 0.46rem 0.78rem;
+  margin-bottom: 0.62rem;
+  border-radius: 0.85rem;
+  background: rgba(255, 255, 255, 0.56);
+  border: 1px solid rgba(15, 23, 42, 0.12);
+}
+:is(html.dark, html[data-color-mode="dark"], html[data-theme="dark"]) #controlSidebar .pl-show-all-row {
+  background: rgba(15, 23, 42, 0.34);
+  border-color: rgba(255, 255, 255, 0.12);
+}
+#controlSidebar .pl-glossary-row {
+  gap: 6px;
+  margin: 0 0 0.68rem;
+}
+#controlSidebar .pl-term-chip {
+  padding: 3px 9px;
+  border-radius: 8px;
+  border: 1px solid color-mix(in srgb, var(--aurora-accent) 34%, transparent);
+  border-bottom: 1.5px dashed var(--aurora-accent);
+  background: color-mix(in srgb, var(--aurora-accent) 11%, transparent);
+  color: var(--aurora-accent-text, var(--aurora-accent));
+  font-size: 0.74rem;
+  font-weight: 600;
+}
+:is(html.dark, html[data-color-mode="dark"], html[data-theme="dark"]) #controlSidebar .pl-term-chip {
+  color: var(--aurora-accent);
+}
+#controlSidebar .pl-term-chip:is(:hover, :focus-visible, .is-pinned, [aria-expanded="true"]) {
+  border-style: solid !important;
+  border-color: var(--aurora-accent) !important;
+  background: var(--aurora-accent) !important;
+  color: #0b1120 !important;
+}
+html[data-color-mode="light"]:not(.dark) #controlSidebar .pl-term-chip:is(:hover, :focus-visible, .is-pinned, [aria-expanded="true"]) {
+  border-color: var(--aurora-accent-text, var(--aurora-accent)) !important;
+  background: var(--aurora-accent-text, var(--aurora-accent)) !important;
+  color: #ffffff !important;
+}
+
+/* Compact Harmonized Quick-Control Drawer (.pl-quick-bar) Typography */
+.pl-quick-bar {
+  gap: 6px;
+  padding: 9px 11px;
+}
+.pl-quick-bar .pl-quick-item {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+.pl-quick-bar .pl-quick-item label {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  font-family: var(--gg-font-body);
+  font-size: 0.76rem;
+  font-weight: 500;
+  line-height: 1.35;
+  color: var(--text-muted);
+}
+.pl-quick-bar .pl-quick-item label strong {
+  font-size: 0.78rem;
+  font-weight: 700;
+  color: var(--aurora-accent-text, var(--aurora-accent));
+  font-variant-numeric: tabular-nums;
+}
+:is(html.dark, html[data-color-mode="dark"], html[data-theme="dark"]) .pl-quick-bar .pl-quick-item label strong {
+  color: var(--aurora-accent);
+}
+.pl-quick-bar input[type="range"] {
+  height: 26px !important;
+  min-height: 26px !important;
+  margin: 0 !important;
+}
+.pl-quick-bar .pl-quick-chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 5px;
+}
+.pl-quick-bar .pl-quick-sheet-btn {
+  min-height: 32px;
+  font-size: 0.75rem;
 }

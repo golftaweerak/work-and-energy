@@ -23,14 +23,14 @@ import {
   onWebGLContextChange,
   clamp,
   DEG2RAD
-} from './diorama-core.js?v=10';
+} from './diorama-core.js?v=11';
 import {
   computeExternalTangent2D,
   segmentIntersectsAABB2D,
   segmentIntersectsBox3D,
   assertClearanceEnvelope,
   resolveSupportType
-} from './physics-solvers.js?v=10';
+} from './physics-solvers.js?v=11';
 
 export {
   computeExternalTangent2D,

@@ -15,7 +15,7 @@
  *   - Mode 4A: circular Winch Drum with axle hub, rotation arrow & "มอเตอร์ (P)".
  */
 
-import { flushCleanLabels, getCleanLabelColors } from '../../share/canvas-labels.js?v=10';
+import { flushCleanLabels, getCleanLabelColors } from '../../share/canvas-labels.js?v=11';
 import {
   getTikzPalette,
   drawTikzHatchedSurface,
@@ -24,16 +24,16 @@ import {
   drawTikzMassBlock,
   drawTikzDimensionLine,
   drawTikzAngleArc
-} from '../../share/realworld/tikz-diagram-core.js?v=10';
-import { makeCanvasMathOpts } from '../core/math-render.js?v=28';
-import { evaluateWorkTimeline, evaluateVariableTimeline, mapWorkBlockPose } from '../core/physics-work.js?v=28';
-import { evaluateSpringInclineAt } from '../core/physics-spring-incline.js?v=28';
-import { evaluateCoasterAt, RAMP_START_RATIO, RAMP_FLAT_RATIO, EXIT_END_RATIO } from '../core/physics-coaster.js?v=28';
-import { evaluatePowerHoistAt, computeExternalTangent2D } from '../core/physics-power.js?v=28';
-import { drawVariableForceGraph } from './mode1-work.js?v=28';
-import { drawSpringEnergyStrip } from './mode2-spring-incline.js?v=28';
-import { drawCoasterNormalStrip } from './mode3-coaster.js?v=28';
-import { drawPowerVelocityGraph } from './mode4-power.js?v=28';
+} from '../../share/realworld/tikz-diagram-core.js?v=11';
+import { makeCanvasMathOpts } from '../core/math-render.js?v=29';
+import { evaluateWorkTimeline, evaluateVariableTimeline, mapWorkBlockPose } from '../core/physics-work.js?v=29';
+import { evaluateSpringInclineAt } from '../core/physics-spring-incline.js?v=29';
+import { evaluateCoasterAt, RAMP_START_RATIO, RAMP_FLAT_RATIO, EXIT_END_RATIO } from '../core/physics-coaster.js?v=29';
+import { evaluatePowerHoistAt, computeExternalTangent2D } from '../core/physics-power.js?v=29';
+import { drawVariableForceGraph } from './mode1-work.js?v=29';
+import { drawSpringEnergyStrip } from './mode2-spring-incline.js?v=29';
+import { drawCoasterNormalStrip } from './mode3-coaster.js?v=29';
+import { drawPowerVelocityGraph } from './mode4-power.js?v=29';
 
 const clamp = (v, lo, hi) => Math.max(lo, Math.min(hi, v));
 const DEG2RAD = Math.PI / 180;

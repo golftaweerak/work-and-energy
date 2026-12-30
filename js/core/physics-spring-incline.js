@@ -11,7 +11,7 @@
  *     stuck check (tan α <= μ_k), and exact slide-back + spring recompression.
  */
 
-import { G_DEFAULT, DEG2RAD, clampNum, normalizeGravity } from '../../share/realworld/physics-solvers.js?v=10';
+import { G_DEFAULT, DEG2RAD, clampNum, normalizeGravity } from '../../share/realworld/physics-solvers.js?v=11';
 
 export const G = G_DEFAULT;
 const clamp = (v, lo, hi) => clampNum(v, lo, hi, lo);

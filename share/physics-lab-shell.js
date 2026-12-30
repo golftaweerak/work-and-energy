@@ -12,10 +12,10 @@
  *   - Split 50:50 guard, Display popover + Escape, Guide dialog, Mini-Chart collapse, SW registration
  */
 
-import { getDefaultPhysicsLayers, releasePhysicsWebGL, isPhysicsWebGLUnavailable } from './realworld/physics-lab-core.js?v=10';
-import { isWebGLContextLost, onWebGLContextChange, registerDprSettleCallback } from './realworld/diorama-core.js?v=10';
-import { exportDiagramPng } from './realworld/tikz-diagram-core.js?v=10';
-import { G_DEFAULT, G_STORAGE_KEY, clampNum } from './realworld/physics-solvers.js?v=10';
+import { getDefaultPhysicsLayers, releasePhysicsWebGL, isPhysicsWebGLUnavailable } from './realworld/physics-lab-core.js?v=11';
+import { isWebGLContextLost, onWebGLContextChange, registerDprSettleCallback } from './realworld/diorama-core.js?v=11';
+import { exportDiagramPng } from './realworld/tikz-diagram-core.js?v=11';
+import { G_DEFAULT, G_STORAGE_KEY, clampNum } from './realworld/physics-solvers.js?v=11';
 import {
   parseSimBridgeParams,
   serializeModeParams,
@@ -24,8 +24,8 @@ import {
   stripEmbedParam,
   copyTextToClipboard,
   initBridgeMessenger
-} from './sim-bridge.js?v=10';
-import { applyExternalThemeSync } from './aurora-sidebar.js?v=10';
+} from './sim-bridge.js?v=11';
+import { applyExternalThemeSync, syncRangeSliderFills } from './aurora-sidebar.js?v=11';
 
 export const WEBGL_FALLBACK_MESSAGE_TH = 'โหมด 2 มิติอัตโนมัติ (อุปกรณ์ไม่รองรับ WebGL)';
 export const DIAGRAM_2D_HINT_TH = 'โหมด Diagram 2 มิติ • เปิด FBD เพื่อดูเวกเตอร์แรงและสมการ';
@@ -1038,11 +1038,24 @@ export function initPhysicsGoldenUx({
     const vh = window.innerHeight;
     const popW = Math.min(320, vw - 20);
     const popH = popoverEl.offsetHeight || 120;
+    const inSidebar = Boolean(sidebar && sidebar.contains(triggerEl));
     let left = rect.left;
-    if (left + popW > vw - 10) left = vw - popW - 10;
-    if (left < 10) left = 10;
     let top = rect.bottom + 8;
-    if (top + popH > vh - 10) top = Math.max(10, rect.top - popH - 8);
+    if (inSidebar && vw >= 1024) {
+      const sbRect = sidebar.getBoundingClientRect();
+      left = sbRect.right + 12;
+      if (left + popW > vw - 10) left = Math.max(10, vw - popW - 10);
+      top = Math.max(10, Math.min(vh - popH - 10, rect.top - 12));
+    } else if (inSidebar) {
+      if (left + popW > vw - 8) left = vw - popW - 8;
+      if (left < 8) left = 8;
+      top = rect.top - popH - 8;
+      if (top < 10) top = Math.min(vh - popH - 10, rect.bottom + 8);
+    } else {
+      if (left + popW > vw - 10) left = vw - popW - 10;
+      if (left < 10) left = 10;
+      if (top + popH > vh - 10) top = Math.max(10, rect.top - popH - 8);
+    }
     popoverEl.style.left = `${Math.round(left)}px`;
     popoverEl.style.top = `${Math.round(top)}px`;
   };
@@ -1207,6 +1220,48 @@ export function initPhysicsGoldenUx({
     });
     obs.observe(sidebar, { attributes: true, attributeFilter: ['class'] });
   }
+
+  // Mutual Exclusion: auto-hide .pl-mech-bar whenever .pl-mission-hud is visible
+  const missionHudEl = document.querySelector('.pl-mission-hud');
+  const mechBarEl = document.querySelector('.pl-mech-bar');
+  if (missionHudEl && mechBarEl) {
+    let mechWasHiddenBeforeMission = mechBarEl.hidden;
+    const syncMissionMechExclusion = () => {
+      if (!missionHudEl.hidden) {
+        if (!mechBarEl.dataset.hiddenByMission) {
+          mechWasHiddenBeforeMission = mechBarEl.hidden;
+          mechBarEl.dataset.hiddenByMission = '1';
+        }
+        mechBarEl.hidden = true;
+      } else if (mechBarEl.dataset.hiddenByMission === '1') {
+        delete mechBarEl.dataset.hiddenByMission;
+        mechBarEl.hidden = mechWasHiddenBeforeMission;
+      }
+    };
+    syncMissionMechExclusion();
+    if (typeof MutationObserver === 'function') {
+      const mObs = new MutationObserver(syncMissionMechExclusion);
+      mObs.observe(missionHudEl, { attributes: true, attributeFilter: ['hidden'] });
+    }
+  }
+
+  // Auto-select matching sub-view when interacting with another card under เปิดทุกตัวแปร
+  if (sidebar) {
+    const handleAutoSub = (e) => {
+      if (!showAll) return;
+      const card = e.target?.closest?.('[data-param-subview]');
+      const sv = card?.getAttribute('data-param-subview');
+      if (!sv) return;
+      const subBtn = document.querySelector(`[data-subview="${sv}"], [data-sub="${sv}"]`);
+      if (subBtn && !subBtn.classList.contains('is-active') && subBtn.getAttribute('aria-pressed') !== 'true') {
+        subBtn.click();
+      }
+    };
+    sidebar.addEventListener('input', handleAutoSub, true);
+    sidebar.addEventListener('change', handleAutoSub, true);
+  }
+
+  syncRangeSliderFills(document);
 
   return {
     syncAdvancedBadges,
