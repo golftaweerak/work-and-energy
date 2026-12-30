@@ -5,13 +5,13 @@
 
 import { drawCleanLabel, flushCleanLabels, getCleanLabelColors } from '../../share/canvas-labels.js?v=10';
 import { getTikzPalette, drawProjectedVectorSet } from '../../share/realworld/tikz-diagram-core.js?v=10';
-import { makeCanvasMathOpts } from '../core/math-render.js?v=24';
+import { makeCanvasMathOpts } from '../core/math-render.js?v=25';
 import {
   evaluateWorkTimeline,
   evaluateVariableTimeline,
   sampleVariableForceCurve
-} from '../core/physics-work.js?v=24';
-import { renderWorkLab3D } from './pbr-lab-engine.js?v=24';
+} from '../core/physics-work.js?v=25';
+import { renderWorkLab3D } from './pbr-lab-engine.js?v=25';
 
 let lastScrubberRect = null;
 export function getLastWorkScrubberRect() {

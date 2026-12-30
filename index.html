@@ -12,7 +12,7 @@
   <link rel="icon" type="image/svg+xml" href="./assets/icon.svg">
   <link rel="stylesheet" href="./share/aurora-shell.css?v=10">
   <link rel="stylesheet" href="./share/physics-lab-shell.css?v=10">
-  <link rel="stylesheet" href="styles/main.css?v=24">
+  <link rel="stylesheet" href="styles/main.css?v=25">
 </head>
 
 <body class="pl-stage-view">
@@ -195,7 +195,7 @@
                 </div>
               </div>
             </details>
-            <button type="button" class="pl-mini-btn" id="btnResetCam1">รีเซ็ตมุมกล้อง 3 มิติ</button>
+            <button type="button" class="pl-mini-btn" id="btnResetCam1" data-webgl-only>รีเซ็ตมุมกล้อง 3 มิติ</button>
           </div>
 
           <!-- Mode 1B: Variable Force F(x) -->
@@ -240,7 +240,7 @@
                 </div>
               </div>
             </details>
-            <button type="button" class="pl-mini-btn" id="btnResetCam2">รีเซ็ตมุมกล้อง 3 มิติ</button>
+            <button type="button" class="pl-mini-btn" id="btnResetCam2" data-webgl-only>รีเซ็ตมุมกล้อง 3 มิติ</button>
           </div>
 
           <!-- Mode 3: Roller Coaster Loop-the-Loop -->
@@ -266,7 +266,7 @@
             </details>
             <div class="pl-btn-row">
               <button type="button" class="pl-mini-btn is-accent" id="btnJumpLoopTop">ดูจุดยอดห่วง</button>
-              <button type="button" class="pl-mini-btn" id="btnResetCam3">รีเซ็ตมุมกล้อง</button>
+              <button type="button" class="pl-mini-btn" id="btnResetCam3" data-webgl-only>รีเซ็ตมุมกล้อง</button>
             </div>
           </div>
 
@@ -294,7 +294,7 @@
                 </div>
               </div>
             </details>
-            <button type="button" class="pl-mini-btn" id="btnResetCam4">รีเซ็ตมุมกล้อง 3 มิติ</button>
+            <button type="button" class="pl-mini-btn" id="btnResetCam4" data-webgl-only>รีเซ็ตมุมกล้อง 3 มิติ</button>
           </div>
         </div>
 
@@ -521,7 +521,7 @@
 
   <script type="module">
     import { initAuroraSidebar, toggleColorMode } from './share/aurora-sidebar.js?v=10';
-    import { initWorkAndEnergyApp } from './js/app.js?v=24';
+    import { initWorkAndEnergyApp } from './js/app.js?v=25';
     initWorkAndEnergyApp({ initAuroraSidebar, toggleColorMode });
   </script>
   <div class="pl-term-popover" id="weTermPopover" role="dialog" aria-modal="false" hidden>
