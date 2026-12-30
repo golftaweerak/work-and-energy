@@ -1,7 +1,7 @@
 /**
  * GGieSimulations — Shared Classic Service Worker Core for Physics 3D Labs
  * Loaded via importScripts('<shareBase>sw-core.js') — pass shareBase explicitly
- * (e.g., './share/' in Hub, rewritten to './share/' in Standalone).
+ * (e.g., '../share/' in Hub, rewritten to './share/' in Standalone).
  */
 (function initGGieSwCore(globalScope) {
   const CORE_PHYSICS_SHARE_REL_URLS = [
@@ -47,7 +47,7 @@
     return pathname.endsWith('/') || /\.(?:html|css|js|mjs|webmanifest)$/i.test(pathname);
   }
 
-  function initLabServiceWorker({ cachePrefix, cacheName, shareBase = './share/', labUrls = [] }) {
+  function initLabServiceWorker({ cachePrefix, cacheName, shareBase = '../share/', labUrls = [] }) {
     const shareUrls = CORE_PHYSICS_SHARE_REL_URLS.map((rel) => `${shareBase}${rel}`);
     const PRECACHE_URLS = [...labUrls, ...shareUrls];
     const matchCurrentCache = (req, opts) => caches.open(cacheName).then((cache) => cache.match(req, opts));

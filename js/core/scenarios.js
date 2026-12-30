@@ -3,10 +3,10 @@
  * Pure JS — Zero DOM imports, zero institutional abbreviations.
  */
 
-import { solveConstantWork, evaluateVariableTimeline } from './physics-work.js?v=25';
-import { solveSpringIncline } from './physics-spring-incline.js?v=25';
-import { solveCoasterTrack } from './physics-coaster.js?v=25';
-import { solvePowerHoist } from './physics-power.js?v=25';
+import { solveConstantWork, evaluateVariableTimeline } from './physics-work.js?v=26';
+import { solveSpringIncline } from './physics-spring-incline.js?v=26';
+import { solveCoasterTrack } from './physics-coaster.js?v=26';
+import { solvePowerHoist } from './physics-power.js?v=26';
 
 export const WE_BRIDGE_SCHEMA = {
   defaultSub: '1A',

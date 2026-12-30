@@ -17,6 +17,8 @@ import {
   getSharedWebGLRenderer,
   setSharedRendererSize,
   disposeSharedWebGLRenderer,
+  getProceduralEnvMap,
+  resolveEffectiveRenderDpr,
   isWebGLContextLost,
   onWebGLContextChange,
   clamp,
@@ -67,6 +69,10 @@ function ensureContextLossHook() {
       });
     } else if (ev === 'restored') {
       webglUnavailable = false;
+      disposePhysicsLabCore();
+      sceneDisposers.forEach((fn) => {
+        try { fn(); } catch { /* ignore */ }
+      });
     }
   });
 }
@@ -127,40 +133,14 @@ export function configurePhysicsRenderer(renderer) {
   configuredRenderer = renderer;
 }
 
-export function getPhysicsStudioEnvMap(renderer) {
-  if (studioEnvMap) return studioEnvMap;
-  const pmrem = new THREE.PMREMGenerator(renderer);
-
-  const envScene = new THREE.Scene();
-  envScene.background = new THREE.Color(0x131d33);
-
-  const addPanel = (w, h, color, intensity, pos, rot) => {
-    const geo = new THREE.PlaneGeometry(w, h);
-    const mat = new THREE.MeshBasicMaterial({
-      color: new THREE.Color(color).multiplyScalar(intensity),
-      side: THREE.DoubleSide
-    });
-    const m = new THREE.Mesh(geo, mat);
-    m.position.set(pos[0], pos[1], pos[2]);
-    m.rotation.set(rot[0], rot[1], rot[2]);
-    envScene.add(m);
-  };
-
-  addPanel(16, 10, 0xffffff, 2.45, [0, 7.5, 0], [Math.PI / 2, 0, 0]);
-  addPanel(10, 6, 0x93c5fd, 1.65, [-8.5, 2.8, 2.0], [0, Math.PI / 2, 0]);
-  addPanel(10, 6, 0xfde68a, 1.50, [8.5, 3.2, 2.5], [0, -Math.PI / 2, 0]);
-  addPanel(12, 6, 0xe0e7ff, 1.25, [0, 2.2, 8.5], [0, Math.PI, 0]);
-  addPanel(12, 6, 0x38bdf8, 1.00, [0, 3.2, -8.5], [0, 0, 0]);
-  addPanel(20, 20, 0x1e293b, 0.72, [0, -6, 0], [-Math.PI / 2, 0, 0]);
-
-  studioEnvRT = pmrem.fromScene(envScene, 0, 0.1, 100, { size: 128 });
-  studioEnvMap = studioEnvRT.texture;
-  envScene.traverse((obj) => {
-    if (obj.geometry) obj.geometry.dispose();
-    if (obj.material) obj.material.dispose();
-  });
-  pmrem.dispose();
-  return studioEnvMap;
+export function getPhysicsStudioEnvMap(renderer, opts = {}) {
+  const isDark = opts.isDark !== false;
+  const envTex = getProceduralEnvMap(renderer, { isDark, preset: 'studio' });
+  if (envTex) {
+    studioEnvMap = envTex;
+    return envTex;
+  }
+  return null;
 }
 
 export function applyCrispTextureSampling(tex, renderer = null, { repeatX = 1, repeatY = 1, srgb = true } = {}) {
@@ -230,16 +210,42 @@ export function compositeRetinaWebGL(ctx, renderer, scene, camera, rect, opts = 
 
   const dprCap = opts.dprCap ?? (isEmbeddedFrame() ? 1.5 : 2);
   const rawDpr = (typeof window !== 'undefined' ? window.devicePixelRatio : 1) || 1;
-  const renderDpr = Math.max(1, Math.min(dprCap, rawDpr));
+  const renderDpr = resolveEffectiveRenderDpr(rawDpr, { maxDpr: dprCap });
   const rw = Math.max(1, Math.round(rect.w));
   const rh = Math.max(1, Math.round(rect.h));
 
-  const ok = setSharedRendererSize(rw, rh, renderDpr);
+  const ok = setSharedRendererSize(rw, rh, renderDpr, { ignoreInteractionDpr: true });
   if (!ok) return { rendered: false, reason: 'context-lost' };
 
+  const isDark = opts.isDark ?? (
+    typeof document !== 'undefined'
+      ? (document.documentElement?.classList?.contains('dark') || document.documentElement?.getAttribute?.('data-color-mode') === 'dark')
+      : true
+  );
+  const prevEnv = scene.environment;
+  const prevEnvInt = scene.environmentIntensity;
+  const prevTM = renderer.toneMapping;
+  const prevExp = renderer.toneMappingExposure;
   const dom = renderer.domElement;
-  renderer.setClearColor(0x000000, 0);
-  renderer.render(scene, camera);
+
+  try {
+    const studioTex = getPhysicsStudioEnvMap(renderer, { isDark });
+    if (studioTex) {
+      scene.environment = studioTex;
+      if ('environmentIntensity' in scene) {
+        scene.environmentIntensity = opts.environmentIntensity ?? (isDark ? 0.62 : 0.72);
+      }
+    }
+    renderer.toneMapping = THREE.ACESFilmicToneMapping;
+    renderer.toneMappingExposure = 1.12;
+    renderer.setClearColor(0x000000, 0);
+    renderer.render(scene, camera);
+  } finally {
+    scene.environment = prevEnv;
+    if ('environmentIntensity' in scene) scene.environmentIntensity = prevEnvInt;
+    renderer.toneMapping = prevTM;
+    renderer.toneMappingExposure = prevExp;
+  }
 
   blitWebGLToCanvas(ctx, dom, rect, renderDpr);
   return { rendered: true };

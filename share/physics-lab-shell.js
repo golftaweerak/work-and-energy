@@ -13,7 +13,7 @@
  */
 
 import { getDefaultPhysicsLayers, releasePhysicsWebGL, isPhysicsWebGLUnavailable } from './realworld/physics-lab-core.js?v=10';
-import { isWebGLContextLost, onWebGLContextChange } from './realworld/diorama-core.js?v=10';
+import { isWebGLContextLost, onWebGLContextChange, registerDprSettleCallback } from './realworld/diorama-core.js?v=10';
 import { exportDiagramPng } from './realworld/tikz-diagram-core.js?v=10';
 import { G_DEFAULT, G_STORAGE_KEY, clampNum } from './realworld/physics-solvers.js?v=10';
 import {
@@ -123,6 +123,31 @@ export function syncWebGLFallbackUi({
   return true;
 }
 
+export function clearWebGLFallbackUi({
+  state,
+  restoreViewMode = null,
+  syncViewModeUi,
+  doc = typeof document !== 'undefined' ? document : null
+} = {}) {
+  if (doc) {
+    doc.documentElement?.removeAttribute?.('data-webgl-fallback');
+    const notice = doc.getElementById('plWebglFallbackNotice');
+    if (notice) notice.hidden = true;
+    doc.querySelectorAll('[data-view-mode]').forEach((btn) => {
+      const mode = btn.getAttribute('data-view-mode');
+      if (mode === '3d' || mode === 'compare') {
+        btn.disabled = false;
+        btn.removeAttribute('aria-disabled');
+      }
+    });
+  }
+  if (state && restoreViewMode) {
+    state.viewMode = restoreViewMode;
+  }
+  syncViewModeUi?.();
+  syncCameraHintTip({ state, fellBack: false, doc });
+}
+
 /**
  * Shared modular controller adopted by both work-and-energy & momentum-collisions.
  * Centralizes g toggle, Clean White PNG export, subview-aware Copy Quiz Link,
@@ -179,16 +204,29 @@ export function attachSharedLabControls({
   };
   bindMessenger();
 
-  const handleWebGLFallback = (fellBack = false) => syncWebGLFallbackUi({
-    state,
-    fellBack,
-    syncViewModeUi
-  });
+  let viewModeBeforeContextLoss = null;
+  const handleWebGLFallback = (fellBack = false) => {
+    if (fellBack && !viewModeBeforeContextLoss && state?.viewMode && state.viewMode !== 'diagram') {
+      viewModeBeforeContextLoss = state.viewMode;
+    }
+    return syncWebGLFallbackUi({
+      state,
+      fellBack,
+      syncViewModeUi
+    });
+  };
 
   const offCtxChange = onWebGLContextChange((ev) => {
-    if (ev === 'lost') handleWebGLFallback(true);
+    if (ev === 'lost') {
+      handleWebGLFallback(true);
+    } else if (ev === 'restored') {
+      clearWebGLFallbackUi({ state, restoreViewMode: viewModeBeforeContextLoss, syncViewModeUi });
+      viewModeBeforeContextLoss = null;
+    }
     drawCurrent?.();
   });
+
+  const offDprSettle = registerDprSettleCallback(() => drawCurrent?.());
 
   exportPngBtn?.addEventListener('click', () => {
     const sv = getActiveSubView?.(state) || '1A';
@@ -340,6 +378,7 @@ export function attachSharedLabControls({
       document.removeEventListener('fullscreenchange', onFullscreenChange);
       document.removeEventListener('keydown', onFullscreenKey);
       offCtxChange?.();
+      offDprSettle?.();
       messenger?.dispose?.();
     }
   };
@@ -825,8 +864,25 @@ export function createPhysicsLabShell({
   document.addEventListener('visibilitychange', () => {
     if (document.hidden && state.playing) setPlaying(false);
   });
+  let viewModeBeforeContextLoss = null;
+  const offShellCtxChange = onWebGLContextChange((ev) => {
+    if (ev === 'lost') {
+      if (!viewModeBeforeContextLoss && state.viewMode !== 'diagram') {
+        viewModeBeforeContextLoss = state.viewMode;
+      }
+      syncWebGLFallbackUi({ state, fellBack: true, syncViewModeUi });
+    } else if (ev === 'restored') {
+      clearWebGLFallbackUi({ state, restoreViewMode: viewModeBeforeContextLoss, syncViewModeUi });
+      viewModeBeforeContextLoss = null;
+    }
+    drawCurrent();
+  });
+  const offShellDprSettle = registerDprSettleCallback(() => drawCurrent());
+
   window.addEventListener('pagehide', () => {
     if (rafId) { cancelAnimationFrame(rafId); rafId = 0; }
+    offShellCtxChange?.();
+    offShellDprSettle?.();
     messenger.dispose();
     hooks.dispose3D?.();
     releasePhysicsWebGL();
