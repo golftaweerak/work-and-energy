@@ -33,8 +33,9 @@ import {
   disposePhysicsLabCore
 } from '../../share/realworld/physics-lab-core.js?v=10';
 
-import { RAMP_START_RATIO, RAMP_FLAT_RATIO, EXIT_END_RATIO } from '../core/physics-coaster.js?v=23';
-import { computePowerHoistRig3D } from '../core/physics-power.js?v=23';
+import { RAMP_START_RATIO, RAMP_FLAT_RATIO, EXIT_END_RATIO } from '../core/physics-coaster.js?v=24';
+import { computePowerHoistRig3D } from '../core/physics-power.js?v=24';
+import { mapWorkBlockPose } from '../core/physics-work.js?v=24';
 const DEG2RAD = Math.PI / 180;
 
 const scenes = {
@@ -111,7 +112,25 @@ function getWorkScene(renderer) {
   coil.mesh.position.set(-3.24, 0.28, 0);
   scene.add(wallStop, coil.mesh);
 
-  scenes.work = { scene, camera, bench, blockGroup, massStack, cable, pullRing, wallStop, coil };
+  // Mode 1A liftoff height drop line & diagonal trajectory path (pre-allocated 2-vertex lines)
+  const liftDropGeo = new THREE.BufferGeometry();
+  liftDropGeo.setAttribute('position', new THREE.BufferAttribute(new Float32Array(2 * 3), 3));
+  const liftDropLine = new THREE.Line(
+    liftDropGeo,
+    new THREE.LineDashedMaterial({ color: 0x34d399, dashSize: 0.10, gapSize: 0.08 })
+  );
+  liftDropLine.visible = false;
+
+  const liftPathGeo = new THREE.BufferGeometry();
+  liftPathGeo.setAttribute('position', new THREE.BufferAttribute(new Float32Array(2 * 3), 3));
+  const liftPathLine = new THREE.Line(
+    liftPathGeo,
+    new THREE.LineDashedMaterial({ color: 0xfbbf24, dashSize: 0.12, gapSize: 0.10 })
+  );
+  liftPathLine.visible = false;
+  scene.add(liftDropLine, liftPathLine);
+
+  scenes.work = { scene, camera, bench, blockGroup, massStack, cable, pullRing, wallStop, coil, liftDropLine, liftPathLine };
   return scenes.work;
 }
 
@@ -135,6 +154,8 @@ export function renderWorkLab3D(ctx, rect, simData, state, cam, isDark = true, i
     s.massStack.scale.setScalar(clamp(0.6 + (simData.massKg || 5) * 0.07, 0.55, 1.5));
     s.cable.visible = false;
     s.pullRing.visible = false;
+    s.liftDropLine.visible = false;
+    s.liftPathLine.visible = false;
     const isSpring = simData.profile === 'spring';
     s.wallStop.visible = isSpring;
     s.coil.mesh.visible = isSpring;
@@ -174,15 +195,36 @@ export function renderWorkLab3D(ctx, rect, simData, state, cam, isDark = true, i
     return { rendered: true, vectors, fbdLabels, anchors };
   }
 
-  // Mode 1A: Constant Angled Force
+  // Mode 1A: Constant Angled Force (isotropic scaling prevents mid-air ceiling flattening)
   const sol = simData.solution;
-  const xNorm = clamp(simData.xM / Math.max(1, sol.targetDist), 0, 1);
-  const bx = -1.75 + xNorm * 3.5;
-  const by = sol.isLifted ? clamp(simData.yM * 0.32, 0, 1.35) : 0;
+  const pose = mapWorkBlockPose(simData, { maxSpanX: 3.5, maxSpanY: 1.35 });
+  const bx = -1.75 + pose.dx;
+  const by = pose.dy;
   s.blockGroup.position.set(bx, by, 0);
   s.massStack.scale.setScalar(clamp(0.55 + sol.massKg * 0.08, 0.55, 1.55));
   s.wallStop.visible = false;
   s.coil.mesh.visible = false;
+
+  if (sol.isLifted && by > 0.02) {
+    const dropAttr = s.liftDropLine.geometry.getAttribute('position');
+    dropAttr.setXYZ(0, bx, 0, 0);
+    dropAttr.setXYZ(1, bx, by, 0);
+    dropAttr.needsUpdate = true;
+    s.liftDropLine.geometry.computeBoundingSphere();
+    s.liftDropLine.computeLineDistances();
+    s.liftDropLine.visible = true;
+
+    const pathAttr = s.liftPathLine.geometry.getAttribute('position');
+    pathAttr.setXYZ(0, -1.75, 0.26, 0);
+    pathAttr.setXYZ(1, bx, by + 0.26, 0);
+    pathAttr.needsUpdate = true;
+    s.liftPathLine.geometry.computeBoundingSphere();
+    s.liftPathLine.computeLineDistances();
+    s.liftPathLine.visible = true;
+  } else {
+    s.liftDropLine.visible = false;
+    s.liftPathLine.visible = false;
+  }
 
   const th = sol.pullAngleDeg * DEG2RAD;
   const ropeLen = clamp(0.8 + sol.pullForceN * 0.012, 0.9, 1.85);
@@ -197,7 +239,8 @@ export function renderWorkLab3D(ctx, rect, simData, state, cam, isDark = true, i
   s.cable.rotation.set(0, 0, th - Math.PI * 0.5);
   s.pullRing.position.set(tx, ty, 0);
 
-  positionOrbitCamera(s.camera, [-0.15, 0.42, 0], cam, 7.2, rect, 1.72);
+  const targetY = 0.42 + by * 0.28;
+  positionOrbitCamera(s.camera, [-0.15, targetY, 0], cam, 7.2, rect, 1.72);
   const __comp = compositeRetinaWebGL(ctx, renderer, s.scene, s.camera, rect);
   if (__comp && __comp.rendered === false) return { rendered: false, vectors: [], fbdLabels: [], anchors: {} };
 
@@ -208,11 +251,12 @@ export function renderWorkLab3D(ctx, rect, simData, state, cam, isDark = true, i
     if (fVec) { vectors.push(fVec); anchors.forceTip = { sx: fVec.sx1, sy: fVec.sy1 }; }
   }
 
-  // Velocity vector raised clear above brass stack & pull rope
+  // Velocity vector raised clear above brass stack & pull rope (slightly lower when lifted to stay in frame)
   const vLen = clamp(simData.vMs * 0.24, 0, 1.55);
   if (layers.showVelocityVec !== false && vLen > 0.08) {
     const vxOff = state.showFBD ? bx + 0.30 : bx;
-    const vVec = projectVec3D(s.camera, rect, [vxOff, by + 1.18, 0.34], [simData.vx, simData.vy, 0], vLen, { kind: 'v', originDot: true });
+    const vOrgY = by + (sol.isLifted ? 0.92 : 1.18);
+    const vVec = projectVec3D(s.camera, rect, [vxOff, vOrgY, 0.34], [simData.vx, simData.vy, 0], vLen, { kind: 'v', originDot: true });
     if (vVec) {
       vectors.push(vVec);
       anchors.velTip = { sx: vVec.sx1, sy: vVec.sy1 };
@@ -236,7 +280,15 @@ export function renderWorkLab3D(ctx, rect, simData, state, cam, isDark = true, i
       if (fkVec) { vectors.push(fkVec); fbdLabels.push({ text: 'fk', sx: fkVec.sx1 - 12, sy: fkVec.sy1 - 10, kind: 'f' }); }
     }
   }
-  anchors.block = projectPoint(s.camera, rect, bx, -0.52, 0.56);
+  if (sol.isLifted) {
+    anchors.liftMid = by > 0.05 ? projectPoint(s.camera, rect, bx - 0.12, by * 0.5, 0.36) : null;
+    anchors.liftNotice = projectPoint(s.camera, rect, bx, -0.32, 0.58);
+    anchors.block = by > 0.35
+      ? projectPoint(s.camera, rect, bx - 0.55, by + 0.26, 0.40)
+      : projectPoint(s.camera, rect, bx, -0.52, 0.56);
+  } else {
+    anchors.block = projectPoint(s.camera, rect, bx, -0.52, 0.56);
+  }
   anchors.pullRing = projectPoint(s.camera, rect, tx, ty + 0.14, 0);
   return { rendered: true, vectors, fbdLabels, anchors };
 }

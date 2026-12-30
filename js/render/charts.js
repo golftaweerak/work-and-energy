@@ -3,11 +3,11 @@
  * Pure Canvas 2D — ZERO roundRect() calls, full numeric X/Y ticks, dual Y-axis & live markers.
  */
 
-import { solveConstantWork } from '../core/physics-work.js?v=23';
-import { evaluateSpringInclineAt, sampleSpringInclineProfile } from '../core/physics-spring-incline.js?v=23';
-import { evaluateCoasterAt, sampleCoasterLoopNormals } from '../core/physics-coaster.js?v=23';
-import { evaluatePowerHoistAt, samplePowerCurves } from '../core/physics-power.js?v=23';
-import { renderEnergyBarsOnCanvas } from './mini-chart.js?v=23';
+import { solveConstantWork } from '../core/physics-work.js?v=24';
+import { evaluateSpringInclineAt, sampleSpringInclineProfile } from '../core/physics-spring-incline.js?v=24';
+import { evaluateCoasterAt, sampleCoasterLoopNormals } from '../core/physics-coaster.js?v=24';
+import { evaluatePowerHoistAt, samplePowerCurves } from '../core/physics-power.js?v=24';
+import { renderEnergyBarsOnCanvas } from './mini-chart.js?v=24';
 import { prepChartCanvas, getChartPalette } from '../../share/physics-charts-core.js?v=10';
 
 const GROUP_TO_MODE = {
@@ -155,21 +155,84 @@ export function renderLiveCharts(state = {}, isDark = true) {
     ctx.lineTo(xOpt, h - pad.b);
     ctx.stroke();
     ctx.restore();
-    ctx.fillStyle = isDark ? '#34d399' : '#047857';
-    ctx.font = '600 9.5px Sarabun, Kanit, sans-serif';
-    ctx.textAlign = thetaOptDeg > 52 ? 'right' : 'left';
-    ctx.textBaseline = 'top';
-    ctx.fillText(`θopt = ${thetaOptDeg.toFixed(1)}°`, xOpt + (thetaOptDeg > 52 ? -4 : 4), pad.t + 2);
+    const drawChartNote = (txt, x, y, color, align) => {
+      ctx.save();
+      ctx.font = '600 9.5px Sarabun, Kanit, sans-serif';
+      ctx.textAlign = align;
+      ctx.textBaseline = 'top';
+      ctx.lineWidth = 3.2;
+      ctx.lineJoin = 'round';
+      ctx.strokeStyle = isDark ? 'rgba(15, 23, 42, 0.92)' : 'rgba(255, 255, 255, 0.94)';
+      ctx.strokeText(txt, x, y);
+      ctx.fillStyle = color;
+      ctx.fillText(txt, x, y);
+      ctx.restore();
+    };
+    drawChartNote(`θopt = ${thetaOptDeg.toFixed(1)}°`, xOpt + (thetaOptDeg > 52 ? -4 : 4), pad.t + 2, isDark ? '#34d399' : '#047857', thetaOptDeg > 52 ? 'right' : 'left');
 
-    ctx.strokeStyle = '#fb923c';
-    ctx.lineWidth = 2.2;
-    ctx.beginPath();
-    pts.forEach((p, i) => {
-      const x = pad.l + (p.deg / 80) * pw;
-      const y = h - pad.b - (p.w / yMax) * ph;
-      if (i === 0) ctx.moveTo(x, y); else ctx.lineTo(x, y);
-    });
-    ctx.stroke();
+    // Liftoff threshold regime shading & vertical dashed line (F sinθ >= mg)
+    const baseSol = solveConstantWork({ massKg: state.massKg ?? 5, pullForceN: state.pullForceN ?? 40, pullAngleDeg: 0, muK, initialSpeedMs: 0, distanceM: state.distanceM ?? 8, g: state.g });
+    const thetaLiftDeg = baseSol.liftoffAngleDeg;
+    const liftColor = isDark ? '#fbbf24' : '#b45309';
+    if (thetaLiftDeg !== null && thetaLiftDeg <= 80) {
+      const xLift = pad.l + (thetaLiftDeg / 80) * pw;
+      ctx.save();
+      ctx.fillStyle = isDark ? 'rgba(251, 191, 36, 0.10)' : 'rgba(217, 119, 6, 0.08)';
+      ctx.fillRect(xLift, pad.t, w - pad.r - xLift, ph);
+      ctx.strokeStyle = liftColor;
+      ctx.setLineDash([4, 3]);
+      ctx.lineWidth = 1.3;
+      ctx.beginPath();
+      ctx.moveTo(xLift, pad.t);
+      ctx.lineTo(xLift, h - pad.b);
+      ctx.stroke();
+      ctx.restore();
+      const liftAlign = thetaLiftDeg > 45 ? 'right' : 'left';
+      drawChartNote(`ลอยตัว θ ≥ ${thetaLiftDeg.toFixed(1)}°`, xLift + (liftAlign === 'right' ? -4 : 4), pad.t + 16, liftColor, liftAlign);
+    }
+
+    const toPtX = (deg) => pad.l + (deg / 80) * pw;
+    const toPtY = (wv) => h - pad.b - (wv / yMax) * ph;
+    if (thetaLiftDeg !== null && thetaLiftDeg <= 80) {
+      const groundPts = pts.filter((p) => p.deg < thetaLiftDeg);
+      const liftSol = solveConstantWork({ massKg: state.massKg ?? 5, pullForceN: state.pullForceN ?? 40, pullAngleDeg: thetaLiftDeg, muK, initialSpeedMs: 0, distanceM: state.distanceM ?? 8, g: state.g });
+      const bPt = { deg: thetaLiftDeg, w: Math.max(0, liftSol.wNet) };
+      const liftedPts = pts.filter((p) => p.deg > thetaLiftDeg);
+
+      if (groundPts.length) {
+        ctx.strokeStyle = '#fb923c';
+        ctx.lineWidth = 2.2;
+        ctx.beginPath();
+        [...groundPts, bPt].forEach((p, i) => {
+          const x = toPtX(p.deg);
+          const y = toPtY(p.w);
+          if (i === 0) ctx.moveTo(x, y); else ctx.lineTo(x, y);
+        });
+        ctx.stroke();
+      }
+      ctx.save();
+      ctx.strokeStyle = liftColor;
+      ctx.lineWidth = 2.2;
+      ctx.setLineDash([5, 3]);
+      ctx.beginPath();
+      [bPt, ...liftedPts].forEach((p, i) => {
+        const x = toPtX(p.deg);
+        const y = toPtY(p.w);
+        if (i === 0) ctx.moveTo(x, y); else ctx.lineTo(x, y);
+      });
+      ctx.stroke();
+      ctx.restore();
+    } else {
+      ctx.strokeStyle = '#fb923c';
+      ctx.lineWidth = 2.2;
+      ctx.beginPath();
+      pts.forEach((p, i) => {
+        const x = toPtX(p.deg);
+        const y = toPtY(p.w);
+        if (i === 0) ctx.moveTo(x, y); else ctx.lineTo(x, y);
+      });
+      ctx.stroke();
+    }
 
     const curSol = solveConstantWork({ massKg: state.massKg ?? 5, pullForceN: state.pullForceN ?? 40, pullAngleDeg: state.pullAngleDeg ?? 30, muK, initialSpeedMs: 0, distanceM: state.distanceM ?? 8, g: state.g });
     const cx = pad.l + ((state.pullAngleDeg ?? 30) / 80) * pw;

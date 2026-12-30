@@ -5,13 +5,13 @@
 
 import { drawCleanLabel, flushCleanLabels, getCleanLabelColors } from '../../share/canvas-labels.js?v=10';
 import { getTikzPalette, drawProjectedVectorSet } from '../../share/realworld/tikz-diagram-core.js?v=10';
-import { makeCanvasMathOpts } from '../core/math-render.js?v=23';
+import { makeCanvasMathOpts } from '../core/math-render.js?v=24';
 import {
   evaluateWorkTimeline,
   evaluateVariableTimeline,
   sampleVariableForceCurve
-} from '../core/physics-work.js?v=23';
-import { renderWorkLab3D } from './pbr-lab-engine.js?v=23';
+} from '../core/physics-work.js?v=24';
+import { renderWorkLab3D } from './pbr-lab-engine.js?v=24';
 
 let lastScrubberRect = null;
 export function getLastWorkScrubberRect() {
@@ -228,6 +228,18 @@ export function renderMode1Work(ctx, rect, state, cam, { isDark = true, hideBott
       const vAnchor = res3d.anchors.velMid || res3d.anchors.velTip;
       q.push({ text: `v = ${simData.vMs.toFixed(2)} m/s`, sx: vAnchor.sx, sy: vAnchor.sy - 30, priority: 1, opts: makeCanvasMathOpts({ isDark, color: tPal.v, fontSize: 11, weight: '600', palette: pal }) });
     }
+    if (res3d.anchors.liftMid && sol.isLifted && simData.yM > 0.02) {
+      q.push({ text: `y = ${simData.yM.toFixed(2)} m`, sx: res3d.anchors.liftMid.sx - 10, sy: res3d.anchors.liftMid.sy, priority: 1, opts: makeCanvasMathOpts({ isDark, align: 'right', color: tPal.ep, fontSize: 10.5, weight: '700', palette: pal }) });
+    }
+    if (res3d.anchors.liftNotice && sol.isLifted) {
+      q.push({
+        text: compact ? 'F sinθ > mg → ลอยตัว (N = 0)' : `F sinθ (${sol.Fy.toFixed(1)} N) ≥ mg (${sol.mg.toFixed(1)} N) → ลอยพ้นพื้น (N = 0)`,
+        sx: res3d.anchors.liftNotice.sx,
+        sy: res3d.anchors.liftNotice.sy + 14,
+        priority: 1,
+        opts: makeCanvasMathOpts({ isDark, color: tPal.ek, fontSize: compact ? 10 : 11, weight: '700', palette: pal })
+      });
+    }
     if (res3d.anchors.block) {
       q.push({ text: `m = ${sol.massKg.toFixed(1)} kg`, sx: res3d.anchors.block.sx, sy: res3d.anchors.block.sy + 10, priority: 2, opts: makeCanvasMathOpts({ isDark, fontSize: 11, palette: pal }) });
     }
@@ -236,7 +248,7 @@ export function renderMode1Work(ctx, rect, state, cam, { isDark = true, hideBott
 
   const isNarrow = compact || rect.w < 430;
   const tele = sol.isLifted
-    ? (isNarrow ? 'ลอยตัว N = 0' : `กล่องลอยตัว! N = 0 N  •  fk = 0 N  •  Wnet = ${simData.wNetNow.toFixed(1)} J`)
+    ? (isNarrow ? 'F sinθ ≥ mg → ลอยตัว (N = 0)' : `ลอยพ้นพื้น (F sinθ = ${sol.Fy.toFixed(1)} N ≥ mg = ${sol.mg.toFixed(1)} N)  •  N = 0 N  •  Wnet = ${simData.wNetNow.toFixed(1)} J`)
     : (isNarrow
       ? `N = ${sol.N.toFixed(1)} N • fk = ${sol.fk.toFixed(1)} N`
       : `N = ${sol.N.toFixed(1)} N  •  fk = ${sol.fk.toFixed(1)} N  •  Wnet = ${simData.wNetNow.toFixed(1)} J  •  ΔEk = ${(simData.ekNow - sol.ekInitial).toFixed(1)} J`);

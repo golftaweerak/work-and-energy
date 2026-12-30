@@ -12,7 +12,7 @@
   <link rel="icon" type="image/svg+xml" href="./assets/icon.svg">
   <link rel="stylesheet" href="./share/aurora-shell.css?v=10">
   <link rel="stylesheet" href="./share/physics-lab-shell.css?v=10">
-  <link rel="stylesheet" href="styles/main.css?v=23">
+  <link rel="stylesheet" href="styles/main.css?v=24">
 </head>
 
 <body class="pl-stage-view">
@@ -184,7 +184,7 @@
             <div class="pl-field">
               <div class="pl-field-head"><label for="slPullAngle">มุมดึง (<span data-latex="\theta">θ</span>)</label><span class="pl-val" id="slPullAngleVal">30°</span></div>
               <input type="range" id="slPullAngle" min="0" max="80" step="1" value="30">
-              <p class="pl-field-hint">เมื่อเพิ่ม <span data-latex="\theta">θ</span> แรงแนวฉาก <span data-latex="N = mg - F\sin\theta">N = mg − F sinθ</span> จะลดลง</p>
+              <p class="pl-field-hint">เมื่อเพิ่ม <span data-latex="\theta">θ</span> ค่า <span data-latex="N = mg - F\sin\theta">N = mg − F sinθ</span> จะลดลง และหาก <span data-latex="F\sin\theta \ge mg">F sinθ ≥ mg</span> กล่องจะลอยเฉียงขึ้นจากพื้น (<span data-latex="N = 0">N = 0</span>)</p>
             </div>
             <details class="pl-advanced-details" data-adv-group="1A">
               <summary><span>+ ปัจจัยเพิ่มเติม (1)</span><span class="pl-adv-badge" hidden></span></summary>
@@ -444,7 +444,7 @@
         <article class="pl-chart-card">
           <h2>งานสุทธิ <span data-latex="W_{\mathrm{net}}">Wnet</span> เทียบกับมุมดึง <span data-latex="\theta">θ</span></h2>
           <div class="chart-formula" data-latex="W_{\mathrm{net}} = (F\cos\theta - \mu_k(mg - F\sin\theta))s">Wnet = (F cosθ − μk(mg − F sinθ))s</div>
-          <p>เห็นจุดยอดมุมดึงประหยัดแรงที่สุดที่ <span data-latex="\tan\theta = \mu_k">tanθ = μk</span></p>
+          <p>เห็นจุดยอดมุมดึงประหยัดแรงที่สุดที่ <span data-latex="\tan\theta = \mu_k">tanθ = μk</span> (ติดพื้นเมื่อ <span data-latex="F\sin\theta < mg">F sinθ &lt; mg</span>; หากเกินจะเข้าช่วงลอยตัว <span data-latex="N = 0">N = 0</span>)</p>
           <canvas id="weChartWorkAngle" class="pl-chart-canvas"></canvas>
         </article>
         <article class="pl-chart-card">
@@ -521,7 +521,7 @@
 
   <script type="module">
     import { initAuroraSidebar, toggleColorMode } from './share/aurora-sidebar.js?v=10';
-    import { initWorkAndEnergyApp } from './js/app.js?v=23';
+    import { initWorkAndEnergyApp } from './js/app.js?v=24';
     initWorkAndEnergyApp({ initAuroraSidebar, toggleColorMode });
   </script>
   <div class="pl-term-popover" id="weTermPopover" role="dialog" aria-modal="false" hidden>

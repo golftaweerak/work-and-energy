@@ -52,6 +52,7 @@ export function solveConstantWork(params = {}) {
   const fkMax = muK * N;
 
   const optimalAngleDeg = Math.atan(muK) * RAD2DEG;
+  const liftoffAngleDeg = F > mg + 1e-9 ? Math.asin(clamp(mg / F, 0, 1)) * RAD2DEG : null;
   const ekInitial = 0.5 * m * u * u;
 
   if (isLifted) {
@@ -106,7 +107,8 @@ export function solveConstantWork(params = {}) {
       ekInitial,
       ekFinal,
       deltaEk: ekFinal - ekInitial,
-      optimalAngleDeg
+      optimalAngleDeg,
+      liftoffAngleDeg
     };
   }
 
@@ -145,7 +147,8 @@ export function solveConstantWork(params = {}) {
       ekInitial: 0,
       ekFinal: 0,
       deltaEk: 0,
-      optimalAngleDeg
+      optimalAngleDeg,
+      liftoffAngleDeg
     };
   }
 
@@ -213,8 +216,31 @@ export function solveConstantWork(params = {}) {
     ekInitial,
     ekFinal,
     deltaEk: ekFinal - ekInitial,
-    optimalAngleDeg
+    optimalAngleDeg,
+    liftoffAngleDeg
   };
+}
+
+/**
+ * Pure isotropic trajectory mapper for Mode 1A (zero DOM/Canvas/Three.js imports).
+ * Uses a single uniform scale so lifted trajectories (dx, dy) NEVER flatten against
+ * an artificial Y ceiling while still staying inside [0, maxSpanX] x [0, maxSpanY].
+ */
+export function mapWorkBlockPose(simData, { maxSpanX = 3.5, maxSpanY = 1.35 } = {}) {
+  const sol = simData?.solution || {};
+  if (!sol.isLifted) {
+    const target = Math.max(1, sol.targetDist || 8);
+    const scale = maxSpanX / target;
+    const dx = clamp((simData?.xM || 0) / target, 0, 1) * maxSpanX;
+    return { dx, dy: 0, scale, isLifted: false };
+  }
+  const maxX = Math.max(1, sol.targetDist || 8, sol.sEff || 0);
+  const scaleX = maxSpanX / maxX;
+  const scaleY = (sol.deltaY || 0) > 1e-6 ? maxSpanY / sol.deltaY : scaleX;
+  const scale = Math.min(scaleX, scaleY);
+  const dx = Math.max(0, simData?.xM || 0) * scale;
+  const dy = Math.max(0, simData?.yM || 0) * scale;
+  return { dx, dy, scale, isLifted: true };
 }
 
 export function evaluateWorkTimeline(progress = 0, params = {}) {

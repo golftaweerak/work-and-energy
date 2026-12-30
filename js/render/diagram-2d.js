@@ -25,15 +25,15 @@ import {
   drawTikzDimensionLine,
   drawTikzAngleArc
 } from '../../share/realworld/tikz-diagram-core.js?v=10';
-import { makeCanvasMathOpts } from '../core/math-render.js?v=23';
-import { evaluateWorkTimeline, evaluateVariableTimeline } from '../core/physics-work.js?v=23';
-import { evaluateSpringInclineAt } from '../core/physics-spring-incline.js?v=23';
-import { evaluateCoasterAt, RAMP_START_RATIO, RAMP_FLAT_RATIO, EXIT_END_RATIO } from '../core/physics-coaster.js?v=23';
-import { evaluatePowerHoistAt, computeExternalTangent2D } from '../core/physics-power.js?v=23';
-import { drawVariableForceGraph } from './mode1-work.js?v=23';
-import { drawSpringEnergyStrip } from './mode2-spring-incline.js?v=23';
-import { drawCoasterNormalStrip } from './mode3-coaster.js?v=23';
-import { drawPowerVelocityGraph } from './mode4-power.js?v=23';
+import { makeCanvasMathOpts } from '../core/math-render.js?v=24';
+import { evaluateWorkTimeline, evaluateVariableTimeline, mapWorkBlockPose } from '../core/physics-work.js?v=24';
+import { evaluateSpringInclineAt } from '../core/physics-spring-incline.js?v=24';
+import { evaluateCoasterAt, RAMP_START_RATIO, RAMP_FLAT_RATIO, EXIT_END_RATIO } from '../core/physics-coaster.js?v=24';
+import { evaluatePowerHoistAt, computeExternalTangent2D } from '../core/physics-power.js?v=24';
+import { drawVariableForceGraph } from './mode1-work.js?v=24';
+import { drawSpringEnergyStrip } from './mode2-spring-incline.js?v=24';
+import { drawCoasterNormalStrip } from './mode3-coaster.js?v=24';
+import { drawPowerVelocityGraph } from './mode4-power.js?v=24';
 
 const clamp = (v, lo, hi) => Math.max(lo, Math.min(hi, v));
 const DEG2RAD = Math.PI / 180;
@@ -80,7 +80,7 @@ function drawDiagramMode1(ctx, rect, state, tp, lPal, { compact = false, hideBot
   const blockW = clamp(sRect.w * (tp.printWhite ? 0.11 : 0.145), 48, 86);
   const blockH = blockW * 0.68;
   // Vertically centered around ~52% of pane height (floor slightly below center)
-  const floorY = sRect.y + stageH * (tp.printWhite ? 0.60 : 0.58);
+  const floorY = sRect.y + stageH * (is1B ? (tp.printWhite ? 0.60 : 0.58) : (tp.printWhite ? 0.62 : 0.60));
 
   drawTikzHatchedSurface(ctx, sRect.x + margin * 0.5, floorY, sRect.x + sRect.w - margin * 0.5, floorY, {
     side: 'below', color: tp.ink, hatchColor: tp.hatch, depth: 12, spacing: 9
@@ -159,9 +159,22 @@ function drawDiagramMode1(ctx, rect, state, tp, lPal, { compact = false, hideBot
   const sol = sim.solution;
   const xStart = sRect.x + sRect.w * (tp.printWhite ? 0.30 : 0.28);
   const xEnd = sRect.x + sRect.w * (tp.printWhite ? 0.56 : 0.54);
-  const bx = xStart + (sim.xM / Math.max(1, sol.targetDist)) * Math.max(24, xEnd - xStart);
-  const liftPx = sol.isLifted ? clamp(sim.yM * 24, 0, stageH * 0.24) : 0;
+  const spanX = Math.max(24, xEnd - xStart);
+  const spanY = Math.max(36, stageH * 0.25);
+  const pose = mapWorkBlockPose(sim, { maxSpanX: spanX, maxSpanY: spanY });
+  const bx = xStart + pose.dx;
+  const liftPx = pose.dy;
   const by = floorY - blockH * 0.5 - liftPx;
+
+  if (sol.isLifted && liftPx > 4) {
+    ctx.save();
+    ctx.strokeStyle = tp.muted; ctx.setLineDash([4, 3]); ctx.lineWidth = 1.2;
+    ctx.beginPath(); ctx.moveTo(xStart, floorY - blockH * 0.5); ctx.lineTo(bx, by); ctx.stroke();
+    ctx.restore();
+    drawTikzDimensionLine(ctx, bx - blockW * 0.5 - 12, floorY, bx - blockW * 0.5 - 12, by + blockH * 0.5, { color: tp.ep, tick: 4 });
+    pushLabel(q, `y = ${sim.yM.toFixed(2)} m`, bx - blockW * 0.5 - 18, (floorY + by + blockH * 0.5) * 0.5, { tp, lPal, align: 'right', color: tp.ep, fontSize: 10, priority: 1 });
+    pushLabel(q, 'F sinθ ≥ mg → ลอยพ้นพื้น (N = 0)', bx, floorY + 24, { tp, lPal, color: tp.ek, fontSize: compact ? 9.5 : 10.5, weight: '700', priority: 1 });
+  }
 
   drawTikzMassBlock(ctx, bx, by, blockW, blockH, { fill: tp.blockFill, stroke: tp.ink, lineWidth: 1.9 });
   pushLabel(q, 'm', state.showFBD ? bx - blockW * 0.28 : bx, by + 1, { tp, lPal, fontSize: 13, weight: '700' });
@@ -196,10 +209,10 @@ function drawDiagramMode1(ctx, rect, state, tp, lPal, { compact = false, hideBot
     }
   }
 
-  // Velocity vector positioned cleanly ABOVE both N and F sinθ!
+  // Velocity vector positioned cleanly ABOVE both N and F sinθ (clamped inside top edge)
   const vPx = clamp(sim.vMs * 13, 0, 82);
   if (layers.showVelocityVec !== false && vPx > 6) {
-    const vy = Math.min(by - blockH * 0.5 - 38, fy1 - 34);
+    const vy = Math.max(sRect.y + 38, Math.min(by - blockH * 0.5 - 32, fy1 - 24));
     const vx0 = bx + 12;
     const vNorm = Math.max(1e-6, Math.hypot(sim.vx, sim.vy));
     const vDirX = sol.isLifted ? sim.vx / vNorm : 1;
@@ -227,7 +240,7 @@ function drawDiagramMode1(ctx, rect, state, tp, lPal, { compact = false, hideBot
   }
 
   if (!hideHeader) {
-    pushLabel(q, sol.isLifted ? 'กล่องลอยตัว! N = 0 N' : `N = ${sol.N.toFixed(1)} N • fk = ${sol.fk.toFixed(1)} N • Wnet = ${sim.wNetNow.toFixed(1)} J`, sRect.x + 14, sRect.y + 18, { tp, lPal, align: 'left', color: sol.isLifted ? tp.ek : tp.v, fontSize: compact ? 10 : 11.5 });
+    pushLabel(q, sol.isLifted ? `ลอยพ้นพื้น (F sinθ ≥ mg) • N = 0 N • Wnet = ${sim.wNetNow.toFixed(1)} J` : `N = ${sol.N.toFixed(1)} N • fk = ${sol.fk.toFixed(1)} N • Wnet = ${sim.wNetNow.toFixed(1)} J`, sRect.x + 14, sRect.y + 18, { tp, lPal, align: 'left', color: sol.isLifted ? tp.ek : tp.v, fontSize: compact ? 10 : 11.5 });
   }
   flushQueue(ctx, q, sRect, tp, lPal, compact);
 }

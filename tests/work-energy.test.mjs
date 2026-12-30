@@ -8,6 +8,7 @@ import {
   G,
   solveConstantWork,
   evaluateWorkTimeline,
+  mapWorkBlockPose,
   evaluateVariableForceAt,
   integrateVariableWork,
   sampleVariableForceCurve,
@@ -281,7 +282,7 @@ test('Hygiene: Zero Emoji, Zero CDN, Zero Curriculum Abbreviations, Night-Vision
     ? path.join(ROOT, 'share', 'sw-core.js')
     : path.resolve(ROOT, '..', '..', 'share', 'sw-core.js');
   const swCore = fs.readFileSync(swCorePath, 'utf8');
-  assert.match(sw, /CACHE_NAME\s*=\s*'work-and-energy-v23'/);
+  assert.match(sw, /CACHE_NAME\s*=\s*'work-and-energy-v24'/);
   assert.match(sw, /sw-core\.js/);
   assert.match(swCore, /ignoreSearch:\s*true/);
   assert.match(swCore, /physics-lab-core\.js/);
@@ -678,7 +679,7 @@ test('Golden UX v9: Glossary terms, Mission Solve Lock, Progressive Disclosure &
     const src = fs.readFileSync(f, 'utf8');
     const relImports = [...src.matchAll(/from\s+['"](\.\.?\/(?:core\/|render\/)?[a-z0-9\-]+\.js(?:\?v=\d+)?)['"]/gi)];
     for (const m of relImports) {
-      assert.ok(m[1].endsWith('?v=23'), `Split/stale import ${m[1]} in ${path.relative(ROOT, f)}`);
+      assert.ok(m[1].endsWith('?v=24'), `Split/stale import ${m[1]} in ${path.relative(ROOT, f)}`);
     }
   }
   // Zero pre-satisfied missions at initialState (0/8)
@@ -753,4 +754,44 @@ test('v19 Round 5 Fixes: Mode 4 leg clamp at 88.9° & solver/rig parity at 89°'
   assert.equal(rig89.isVert, true);
   assert.equal(solved89.muK, 0);
   assert.equal(solved89.cosA, 0);
+});
+
+test('v24 Mode 1A Liftoff: liftoffAngleDeg, isotropic mapWorkBlockPose & lifted Diagram callouts', () => {
+  const noLift = solveConstantWork({ massKg: 5, pullForceN: 40, pullAngleDeg: 30, muK: 0.30, g: 9.8 });
+  assert.equal(noLift.liftoffAngleDeg, null);
+
+  const canLift = solveConstantWork({ massKg: 5, pullForceN: 65, pullAngleDeg: 30, muK: 0.30, g: 9.8 });
+  const expectedLiftDeg = Math.asin((5 * 9.8) / 65) * 180 / Math.PI;
+  assert.ok(canLift.liftoffAngleDeg !== null && Math.abs(canLift.liftoffAngleDeg - expectedLiftDeg) < 1e-6);
+
+  const extremeParams = { massKg: 1, pullForceN: 120, pullAngleDeg: 75, muK: 0.30, distanceM: 8, g: 9.8 };
+  for (const p of [0.2, 0.5, 0.8, 1.0]) {
+    const sim = evaluateWorkTimeline(p, extremeParams);
+    assert.equal(sim.solution.isLifted, true);
+    const pose = mapWorkBlockPose(sim, { maxSpanX: 3.5, maxSpanY: 1.35 });
+    assert.equal(pose.isLifted, true);
+    assert.ok(pose.dx >= 0 && pose.dx <= 3.5 + 1e-9, `dx out of range: ${pose.dx}`);
+    assert.ok(pose.dy >= 0 && pose.dy <= 1.35 + 1e-9, `dy out of range: ${pose.dy}`);
+    assert.ok(
+      Math.abs((pose.dy / pose.dx) - (sim.yM / sim.xM)) < 1e-9,
+      `Non-isotropic liftoff slope at p=${p}: ${pose.dy / pose.dx} vs ${sim.yM / sim.xM}`
+    );
+  }
+
+  const drawnText = [];
+  let rrCount = 0;
+  const lCtx = new Proxy(
+    {
+      fillText(t) { drawnText.push(String(t)); },
+      roundRect() { rrCount += 1; },
+      measureText(t) { return { width: String(t || '').length * 6.5 }; }
+    },
+    { get(t, p) { return p in t ? t[p] : () => {}; }, set(t, p, v) { t[p] = v; return true; } }
+  );
+  renderModeDiagram2D(lCtx, { x: 0, y: 0, w: 720, h: 460 }, {
+    activeMode: 'mode1', mode1SubView: '1A', massKg: 2, pullForceN: 80, pullAngleDeg: 60, muK: 0.3, workProgress: 0.6, g: 9.8, showFBD: true
+  }, { isDark: false });
+  assert.equal(rrCount, 0);
+  assert.ok(drawnText.some((t) => t.includes('ลอยพ้นพื้น')), 'Expected lifted diagram callout ลอยพ้นพื้น');
+  assert.ok(drawnText.some((t) => t.startsWith('y =') || t.includes('y =')), 'Expected lifted diagram height label y =');
 });
