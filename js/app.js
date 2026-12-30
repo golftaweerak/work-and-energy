@@ -5,17 +5,17 @@
  * Print-Ready 2x Transparent Diagram PNG Export, Split 50:50 & Offline PWA.
  */
 
-import { solveConstantWork, evaluateWorkTimeline, evaluateVariableTimeline } from './core/physics-work.js?v=21';
-import { solveSpringIncline, evaluateSpringInclineAt } from './core/physics-spring-incline.js?v=21';
-import { COASTER_PRESETS, solveCoasterTrack, evaluateCoasterAt } from './core/physics-coaster.js?v=21';
-import { HOIST_PRESETS, solvePowerHoist, evaluatePowerHoistAt } from './core/physics-power.js?v=21';
-import { QUICK_SCENARIOS, WE_BRIDGE_SCHEMA, getActiveParamSubview, computeDynamicMechanismSummary } from './core/scenarios.js?v=21';
-import { LAB_MISSIONS, GLOSSARY_TERMS, canUnlockMissionSolve, evaluateMission } from './core/missions.js?v=21';
-import { renderOfflineStaticMath, renderOfflineMixedHtml, renderOfflineTexToHtml } from './core/math-render.js?v=21';
+import { solveConstantWork, evaluateWorkTimeline, evaluateVariableTimeline } from './core/physics-work.js?v=22';
+import { solveSpringIncline, evaluateSpringInclineAt } from './core/physics-spring-incline.js?v=22';
+import { COASTER_PRESETS, solveCoasterTrack, evaluateCoasterAt } from './core/physics-coaster.js?v=22';
+import { HOIST_PRESETS, solvePowerHoist, evaluatePowerHoistAt } from './core/physics-power.js?v=22';
+import { QUICK_SCENARIOS, WE_BRIDGE_SCHEMA, getActiveParamSubview, computeDynamicMechanismSummary } from './core/scenarios.js?v=22';
+import { LAB_MISSIONS, GLOSSARY_TERMS, canUnlockMissionSolve, evaluateMission } from './core/missions.js?v=22';
+import { renderOfflineStaticMath, renderOfflineMixedHtml, renderOfflineTexToHtml } from './core/math-render.js?v=22';
 import { drawStaticBackdrop, getDefaultPhysicsLayers } from '../share/realworld/physics-lab-core.js?v=10';
 import { G_DEFAULT } from '../share/realworld/physics-solvers.js?v=10';
 import { parseSimBridgeParams } from '../share/sim-bridge.js?v=10';
-import { attachSharedLabControls, initPhysicsGoldenUx } from '../share/physics-lab-shell.js?v=10';
+import { attachSharedLabControls, initPhysicsGoldenUx, syncCameraHintTip } from '../share/physics-lab-shell.js?v=10';
 import { applyExternalThemeSync } from '../share/aurora-sidebar.js?v=10';
 import {
   registerLabMissions,
@@ -26,14 +26,14 @@ import {
   recordSimInteract,
   bindSimInteractListeners
 } from '../share/sim-gamification.js?v=10';
-import { renderMode1Work, getLastWorkScrubberRect, drawVariableForceGraph } from './render/mode1-work.js?v=21';
-import { renderMode2SpringIncline, drawSpringEnergyStrip } from './render/mode2-spring-incline.js?v=21';
-import { renderMode3Coaster, drawCoasterNormalStrip } from './render/mode3-coaster.js?v=21';
-import { renderMode4Power, drawPowerVelocityGraph } from './render/mode4-power.js?v=21';
-import { renderModeDiagram2D } from './render/diagram-2d.js?v=21';
-import { renderMiniChart } from './render/mini-chart.js?v=21';
-import { renderLiveCharts } from './render/charts.js?v=21';
-import { disposeWorkEnergyLab3D } from './render/pbr-lab-engine.js?v=21';
+import { renderMode1Work, getLastWorkScrubberRect, drawVariableForceGraph } from './render/mode1-work.js?v=22';
+import { renderMode2SpringIncline, drawSpringEnergyStrip } from './render/mode2-spring-incline.js?v=22';
+import { renderMode3Coaster, drawCoasterNormalStrip } from './render/mode3-coaster.js?v=22';
+import { renderMode4Power, drawPowerVelocityGraph } from './render/mode4-power.js?v=22';
+import { renderModeDiagram2D } from './render/diagram-2d.js?v=22';
+import { renderMiniChart } from './render/mini-chart.js?v=22';
+import { renderLiveCharts } from './render/charts.js?v=22';
+import { disposeWorkEnergyLab3D } from './render/pbr-lab-engine.js?v=22';
 import { drawCleanLabel, getCleanLabelColors } from '../share/canvas-labels.js?v=10';
 
 const TIP_KEY = 'we_tip_dismissed_v1';
@@ -298,6 +298,7 @@ export function initWorkAndEnergyApp({ initAuroraSidebar, toggleColorMode }) {
     if (pFbd) pFbd.checked = Boolean(state.showFBD);
     if (exportPngBtn) exportPngBtn.hidden = state.viewMode === '3d';
     syncTouchPolicy();
+    syncCameraHintTip({ state, fellBack: fellBackToDiagram });
   }
 
   function syncMiniChartUi() {
@@ -360,7 +361,12 @@ export function initWorkAndEnergyApp({ initAuroraSidebar, toggleColorMode }) {
     canvas.width = Math.round(w * dpr);
     canvas.height = Math.round(h * dpr);
     const topEl = document.querySelector('.pl-stage-top');
-    const topH = topEl ? Math.round(topEl.getBoundingClientRect().height + 14) : 54;
+    let topH = topEl ? Math.round(topEl.getBoundingClientRect().height + 14) : 54;
+    const fbNotice = document.getElementById('plWebglFallbackNotice');
+    if (fbNotice && !fbNotice.hidden) {
+      const fbBot = fbNotice.getBoundingClientRect().bottom - (panelStage ? panelStage.getBoundingClientRect().top : 0);
+      topH = Math.max(topH, Math.ceil(fbBot) + 8);
+    }
     metrics.topSafe = Math.max(48, topH);
     if (window.innerWidth <= 1099 && window.innerHeight >= 541 && document.body.classList.contains('gg-sidebar-open')) {
       metrics.bottomSafe = 8;
@@ -368,7 +374,14 @@ export function initWorkAndEnergyApp({ initAuroraSidebar, toggleColorMode }) {
       const dockEl = document.getElementById('weControlDock');
       const dockTop = dockEl ? dockEl.getBoundingClientRect().top : window.innerHeight - 58;
       const stageBot = panelStage ? panelStage.getBoundingClientRect().bottom : window.innerHeight;
-      metrics.bottomSafe = Math.max(58, Math.round(stageBot - dockTop) + 8);
+      let bottomSafe = Math.max(58, Math.round(stageBot - dockTop) + 8);
+      if (missionHud && !missionHud.hidden) {
+        const mRect = missionHud.getBoundingClientRect();
+        if (mRect.height > 0) {
+          bottomSafe = Math.max(bottomSafe, Math.min(Math.round(h * 0.42), Math.ceil(stageBot - mRect.top) + 12));
+        }
+      }
+      metrics.bottomSafe = bottomSafe;
     }
     return metrics;
   }
@@ -403,8 +416,12 @@ export function initWorkAndEnergyApp({ initAuroraSidebar, toggleColorMode }) {
       if (res && res.fellBack) {
         fellBackToDiagram = true;
         sharedShell?.handleWebGLFallback?.(true);
+        const miniReserve = (state.activeMode === 'mode2' && miniCard && !miniCard.hidden && !miniCard.classList.contains('is-collapsed') && targetRect.w >= 720)
+          ? Math.round(miniCard.getBoundingClientRect().width + 18)
+          : 0;
         renderModeDiagram2D(ctx, targetRect, state, {
           isDark, compact: targetRect.w < 540, ...opts,
+          rightReserve: miniReserve,
           setScrubber: (sr) => { diagramScrubberRect = sr; }
         });
       }
@@ -416,8 +433,12 @@ export function initWorkAndEnergyApp({ initAuroraSidebar, toggleColorMode }) {
     fellBackToDiagram = false;
 
     if (state.viewMode === 'diagram') {
+      const miniReserve = (state.activeMode === 'mode2' && miniCard && !miniCard.hidden && !miniCard.classList.contains('is-collapsed') && rect.w >= 720)
+        ? Math.round(miniCard.getBoundingClientRect().width + 18)
+        : 0;
       renderModeDiagram2D(ctx, rect, state, {
         isDark, compact: rect.w < 540,
+        rightReserve: miniReserve,
         setScrubber: (sr) => { diagramScrubberRect = sr; }
       });
     } else if (state.viewMode === 'compare') {
@@ -491,7 +512,9 @@ export function initWorkAndEnergyApp({ initAuroraSidebar, toggleColorMode }) {
       btn.className = `pl-chip-btn${activeKey === item.key ? ' is-active' : ''}`;
       btn.setAttribute('data-subview', item.key);
       btn.setAttribute('aria-pressed', String(activeKey === item.key));
-      btn.textContent = item.label;
+      btn.textContent = (state.viewMode === 'diagram' || fellBackToDiagram)
+        ? item.label.replace(/\s*3D$/i, '')
+        : item.label;
       btn.addEventListener('click', () => {
         if (state.activeMode === 'mode1') state.mode1SubView = item.key;
         else if (state.activeMode === 'mode2') state.mode2SubView = item.key;

@@ -25,15 +25,15 @@ import {
   drawTikzDimensionLine,
   drawTikzAngleArc
 } from '../../share/realworld/tikz-diagram-core.js?v=10';
-import { makeCanvasMathOpts } from '../core/math-render.js?v=21';
-import { evaluateWorkTimeline, evaluateVariableTimeline } from '../core/physics-work.js?v=21';
-import { evaluateSpringInclineAt } from '../core/physics-spring-incline.js?v=21';
-import { evaluateCoasterAt, RAMP_START_RATIO, RAMP_FLAT_RATIO, EXIT_END_RATIO } from '../core/physics-coaster.js?v=21';
-import { evaluatePowerHoistAt, computeExternalTangent2D } from '../core/physics-power.js?v=21';
-import { drawVariableForceGraph } from './mode1-work.js?v=21';
-import { drawSpringEnergyStrip } from './mode2-spring-incline.js?v=21';
-import { drawCoasterNormalStrip } from './mode3-coaster.js?v=21';
-import { drawPowerVelocityGraph } from './mode4-power.js?v=21';
+import { makeCanvasMathOpts } from '../core/math-render.js?v=22';
+import { evaluateWorkTimeline, evaluateVariableTimeline } from '../core/physics-work.js?v=22';
+import { evaluateSpringInclineAt } from '../core/physics-spring-incline.js?v=22';
+import { evaluateCoasterAt, RAMP_START_RATIO, RAMP_FLAT_RATIO, EXIT_END_RATIO } from '../core/physics-coaster.js?v=22';
+import { evaluatePowerHoistAt, computeExternalTangent2D } from '../core/physics-power.js?v=22';
+import { drawVariableForceGraph } from './mode1-work.js?v=22';
+import { drawSpringEnergyStrip } from './mode2-spring-incline.js?v=22';
+import { drawCoasterNormalStrip } from './mode3-coaster.js?v=22';
+import { drawPowerVelocityGraph } from './mode4-power.js?v=22';
 
 const clamp = (v, lo, hi) => Math.max(lo, Math.min(hi, v));
 const DEG2RAD = Math.PI / 180;
@@ -232,10 +232,11 @@ function drawDiagramMode1(ctx, rect, state, tp, lPal, { compact = false, hideBot
   flushQueue(ctx, q, sRect, tp, lPal, compact);
 }
 
-function drawDiagramMode2(ctx, rect, state, tp, lPal, { compact = false, hideBottomPanel = false, hideHeader = false } = {}) {
+function drawDiagramMode2(ctx, rect, state, tp, lPal, { compact = false, hideBottomPanel = false, hideHeader = false, rightReserve = 0 } = {}) {
   const is2B = state.mode2SubView === '2B';
   const bottomH = is2B && !hideBottomPanel && rect.h >= 210 ? Math.min(110, Math.max(76, Math.round(rect.h * 0.25))) : 0;
-  const sRect = { x: rect.x, y: rect.y, w: rect.w, h: rect.h - bottomH };
+  const effW = Math.max(220, rect.w - rightReserve);
+  const sRect = { x: rect.x, y: rect.y, w: effW, h: rect.h - bottomH };
   const q = [];
   const layers = state.layers || {};
 
@@ -743,7 +744,7 @@ function drawDiagramMode4(ctx, rect, state, tp, lPal, { compact = false, hideBot
   }
 }
 
-export function renderModeDiagram2D(ctx, rect, state, { isDark = true, compact = false, hideBottomPanel = false, hideHeader = false, transparentBg = false, printWhite = false, setScrubber = null } = {}) {
+export function renderModeDiagram2D(ctx, rect, state, { isDark = true, compact = false, hideBottomPanel = false, hideHeader = false, transparentBg = false, printWhite = false, setScrubber = null, rightReserve = 0 } = {}) {
   const tp = getEffectivePalette(isDark, transparentBg, printWhite);
   const lPal = getCleanLabelColors(tp.isDark);
   const effHideHeader = printWhite ? true : hideHeader;
@@ -762,7 +763,7 @@ export function renderModeDiagram2D(ctx, rect, state, { isDark = true, compact =
 
   const mode = state.activeMode || 'mode1';
   if (mode === 'mode1') drawDiagramMode1(ctx, rect, state, tp, lPal, { compact, hideBottomPanel, hideHeader: effHideHeader, setScrubber });
-  else if (mode === 'mode2') drawDiagramMode2(ctx, rect, state, tp, lPal, { compact, hideBottomPanel, hideHeader: effHideHeader });
+  else if (mode === 'mode2') drawDiagramMode2(ctx, rect, state, tp, lPal, { compact, hideBottomPanel, hideHeader: effHideHeader, rightReserve });
   else if (mode === 'mode3') drawDiagramMode3(ctx, rect, state, tp, lPal, { compact, hideBottomPanel, hideHeader: effHideHeader });
   else drawDiagramMode4(ctx, rect, state, tp, lPal, { compact, hideBottomPanel, hideHeader: effHideHeader });
 
