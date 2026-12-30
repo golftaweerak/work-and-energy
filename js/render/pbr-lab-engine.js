@@ -33,9 +33,9 @@ import {
   disposePhysicsLabCore
 } from '../../share/realworld/physics-lab-core.js?v=10';
 
-import { RAMP_START_RATIO, RAMP_FLAT_RATIO, EXIT_END_RATIO } from '../core/physics-coaster.js?v=26';
-import { computePowerHoistRig3D } from '../core/physics-power.js?v=26';
-import { mapWorkBlockPose } from '../core/physics-work.js?v=26';
+import { RAMP_START_RATIO, RAMP_FLAT_RATIO, EXIT_END_RATIO } from '../core/physics-coaster.js?v=27';
+import { computePowerHoistRig3D } from '../core/physics-power.js?v=27';
+import { mapWorkBlockPose } from '../core/physics-work.js?v=27';
 const DEG2RAD = Math.PI / 180;
 
 const scenes = {
