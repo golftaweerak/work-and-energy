@@ -33,8 +33,8 @@ import {
   disposePhysicsLabCore
 } from '../../share/realworld/physics-lab-core.js?v=10';
 
-import { RAMP_START_RATIO, RAMP_FLAT_RATIO, EXIT_END_RATIO } from '../core/physics-coaster.js?v=20';
-import { computePowerHoistRig3D } from '../core/physics-power.js?v=20';
+import { RAMP_START_RATIO, RAMP_FLAT_RATIO, EXIT_END_RATIO } from '../core/physics-coaster.js?v=21';
+import { computePowerHoistRig3D } from '../core/physics-power.js?v=21';
 const DEG2RAD = Math.PI / 180;
 
 const scenes = {
@@ -419,8 +419,11 @@ function getCoasterScene(renderer) {
   cart.add(body, canopy);
   scene.add(cart);
 
-  // Dashed projectile detachment arc line
-  const projLineGeo = new THREE.BufferGeometry().setFromPoints([new THREE.Vector3(), new THREE.Vector3()]);
+  // Dashed projectile detachment arc line (pre-allocated for up to 32 points to avoid BufferGeometry overflow)
+  const PROJ_LINE_CAPACITY = 32;
+  const projLineGeo = new THREE.BufferGeometry();
+  projLineGeo.setAttribute('position', new THREE.BufferAttribute(new Float32Array(PROJ_LINE_CAPACITY * 3), 3));
+  projLineGeo.setDrawRange(0, 0);
   const projLine = new THREE.Line(projLineGeo, new THREE.LineDashedMaterial({ color: 0xf87171, dashSize: 0.18, gapSize: 0.12 }));
   projLine.visible = false;
   scene.add(projLine);
@@ -432,6 +435,7 @@ function getCoasterScene(renderer) {
 
   scenes.coaster = {
     scene, camera, bench, trackGroup, steelMat, darkSteel, cart, projLine, critLine,
+    projLineCapacity: PROJ_LINE_CAPACITY,
     cachedKey: ''
   };
   return scenes.coaster;
@@ -537,10 +541,22 @@ function rebuildCoasterGeometry(s, sol) {
       const y = Math.max(0, d.y + d.vy * tau - 0.5 * sol.g * tau * tau);
       pPts.push(new THREE.Vector3(x * sc, yFloor + y * sc, 0));
     }
-    s.projLine.geometry.setFromPoints(pPts);
+    if (pPts.length > s.projLineCapacity) {
+      const nextAttr = new THREE.BufferAttribute(new Float32Array(pPts.length * 3), 3);
+      s.projLine.geometry.setAttribute('position', nextAttr);
+      s.projLineCapacity = pPts.length;
+    }
+    const projPos = s.projLine.geometry.getAttribute('position');
+    for (let i = 0; i < pPts.length; i += 1) {
+      projPos.setXYZ(i, pPts[i].x, pPts[i].y, pPts[i].z);
+    }
+    projPos.needsUpdate = true;
+    s.projLine.geometry.setDrawRange(0, pPts.length);
+    s.projLine.geometry.computeBoundingSphere();
     s.projLine.computeLineDistances();
     s.projLine.visible = true;
   } else {
+    s.projLine.geometry.setDrawRange(0, 0);
     s.projLine.visible = false;
   }
 }
