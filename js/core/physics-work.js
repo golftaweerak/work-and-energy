@@ -11,7 +11,7 @@
  *   - Exact closed-form antiderivative Φ(x): W_{x1→x2} = Φ(x2) - Φ(x1) ≡ ΔE_k
  */
 
-import { G_DEFAULT, DEG2RAD, RAD2DEG, clampNum, normalizeGravity } from '../../share/realworld/physics-solvers.js?v=12';
+import { G_DEFAULT, DEG2RAD, RAD2DEG, clampNum, normalizeGravity } from '../../share/realworld/physics-solvers.js?v=13';
 
 export const G = G_DEFAULT;
 const clamp = (v, lo, hi) => clampNum(v, lo, hi, lo);

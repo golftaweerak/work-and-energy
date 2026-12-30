@@ -1,6 +1,6 @@
 /**
  * Work & Energy 3D Lab Apparatus Engine
- * Consumes shared offline engine: ../../share/realworld/physics-lab-core.js?v=12
+ * Consumes shared offline engine: ../../share/realworld/physics-lab-core.js?v=13
  *   - True 1:1 Retina DPR compositing (zero blur/aliasing)
  *   - ACESFilmicToneMapping + PCFSoftShadowMap on Matte Dark Slate Bench
  *   - Zero chunky 3D cylinder/cone arrows: projects TikZ Stealth vectors via projectVec3D
@@ -12,7 +12,7 @@
  */
 
 import * as THREE from '../../share/vendor/three.module.min.js';
-import { clamp } from '../../share/realworld/diorama-core.js?v=12';
+import { clamp } from '../../share/realworld/diorama-core.js?v=13';
 import {
   getPhysicsRenderer,
   getPhysicsStudioEnvMap,
@@ -31,11 +31,11 @@ import {
   disposeThreeScene,
   registerPhysicsSceneDisposer,
   disposePhysicsLabCore
-} from '../../share/realworld/physics-lab-core.js?v=12';
+} from '../../share/realworld/physics-lab-core.js?v=13';
 
-import { RAMP_START_RATIO, RAMP_FLAT_RATIO, EXIT_END_RATIO } from '../core/physics-coaster.js?v=30';
-import { computePowerHoistRig3D } from '../core/physics-power.js?v=30';
-import { mapWorkBlockPose } from '../core/physics-work.js?v=30';
+import { RAMP_START_RATIO, RAMP_FLAT_RATIO, EXIT_END_RATIO } from '../core/physics-coaster.js?v=31';
+import { computePowerHoistRig3D } from '../core/physics-power.js?v=31';
+import { mapWorkBlockPose } from '../core/physics-work.js?v=31';
 const DEG2RAD = Math.PI / 180;
 
 const scenes = {

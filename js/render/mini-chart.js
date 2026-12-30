@@ -3,12 +3,12 @@
  * Pure Canvas 2D — ZERO roundRect() calls, Zero-Idle-GPU on-demand.
  */
 
-import { evaluateWorkTimeline, evaluateVariableTimeline, sampleVariableForceCurve } from '../core/physics-work.js?v=30';
-import { evaluateSpringInclineAt, sampleSpringInclineProfile } from '../core/physics-spring-incline.js?v=30';
-import { evaluateCoasterAt, sampleCoasterLoopNormals } from '../core/physics-coaster.js?v=30';
-import { evaluatePowerHoistAt, samplePowerCurves } from '../core/physics-power.js?v=30';
-import { tokenizeCanvasMath, drawWeMathTokens } from '../core/math-render.js?v=30';
-import { prepChartCanvas } from '../../share/physics-charts-core.js?v=12';
+import { evaluateWorkTimeline, evaluateVariableTimeline, sampleVariableForceCurve } from '../core/physics-work.js?v=31';
+import { evaluateSpringInclineAt, sampleSpringInclineProfile } from '../core/physics-spring-incline.js?v=31';
+import { evaluateCoasterAt, sampleCoasterLoopNormals } from '../core/physics-coaster.js?v=31';
+import { evaluatePowerHoistAt, samplePowerCurves } from '../core/physics-power.js?v=31';
+import { tokenizeCanvasMath, drawWeMathTokens } from '../core/math-render.js?v=31';
+import { prepChartCanvas } from '../../share/physics-charts-core.js?v=13';
 
 function prepCanvas(canvas) {
   return prepChartCanvas(canvas, 40, 40);
@@ -74,7 +74,8 @@ export function computeEnergySnapshot(state = {}) {
       massKg: state.massKg2 ?? 2, springK: state.springK ?? 300,
       springX0: state.springX0 ?? 0.65, inclineDeg: state.inclineDeg ?? 30, muK: state.muK2 ?? 0.20, g: state.g
     });
-    return { title: 'อนุรักษ์พลังงานกล: สปริง & พื้นเอียง', isOpenSystem: false, ek: ev.ekNow, ep: ev.epNow, es: ev.esNow, eth: ev.eThermalNow, eTotal: ev.eTotalNow, ref: Math.max(1, ev.eInputRef), showEs: true, showEp: true, showEth: true };
+    const m2Title = (state.muK2 ?? 0.20) > 1e-4 ? 'อนุรักษ์พลังงานรวม (มีแรงเสียดทาน): สปริง & พื้นเอียง' : 'อนุรักษ์พลังงานกล: สปริง & พื้นเอียง';
+    return { title: m2Title, isOpenSystem: false, ek: ev.ekNow, ep: ev.epNow, es: ev.esNow, eth: ev.eThermalNow, eTotal: ev.eTotalNow, ref: Math.max(1, ev.eInputRef), showEs: true, showEp: true, showEth: true };
   }
 
   if (mode === 'mode3') {
@@ -82,7 +83,8 @@ export function computeEnergySnapshot(state = {}) {
       radiusM: state.coasterR ?? 2.0, hRatio: state.coasterHRatio ?? 2.5,
       massKg: state.coasterMassKg ?? 2.0, muK: state.coasterMuK ?? 0, g: state.g
     });
-    return { title: 'อนุรักษ์พลังงานกล: รางโค้ง & ห่วง', isOpenSystem: false, ek: ev.ekNow, ep: ev.epNow, es: 0, eth: ev.eThermalNow, eTotal: ev.eTotalNow, ref: Math.max(1, ev.eInputRef), showEs: false, showEp: true, showEth: true };
+    const m3Title = (state.coasterMuK ?? 0) > 1e-4 ? 'อนุรักษ์พลังงานรวม (มีแรงเสียดทาน): รางโค้ง & ห่วง' : 'อนุรักษ์พลังงานกล: รางโค้ง & ห่วง';
+    return { title: m3Title, isOpenSystem: false, ek: ev.ekNow, ep: ev.epNow, es: 0, eth: ev.eThermalNow, eTotal: ev.eTotalNow, ref: Math.max(1, ev.eInputRef), showEs: false, showEp: true, showEth: true };
   }
 
   const ev = evaluatePowerHoistAt(state.simTime4 ?? 0, {

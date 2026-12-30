@@ -5,7 +5,7 @@
  * and smooth series curve helpers.
  */
 
-import { drawMathTokens } from './math-core.js?v=12';
+import { drawMathTokens } from './math-core.js?v=13';
 
 export function prepChartCanvas(canvasOrId, minW = 280, minH = 170) {
   const el = typeof canvasOrId === 'string' ? document.getElementById(canvasOrId) : canvasOrId;

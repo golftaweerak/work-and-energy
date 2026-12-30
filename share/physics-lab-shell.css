@@ -39,6 +39,7 @@ html.gg-embed-mode [data-webgl-only] {
 .pl-mission-hud {
   transition-property: transform, opacity !important;
 }
+body.is-charts-mode #smControlDock,
 body.is-charts-mode #weControlDock,
 body.is-charts-mode #mcControlDock,
 body.is-charts-mode #meControlDock {
@@ -47,6 +48,7 @@ body.is-charts-mode #meControlDock {
   pointer-events: auto !important;
 }
 @media (max-width: 1099px) {
+  body.is-charts-mode #smControlDock,
   body.is-charts-mode #weControlDock,
   body.is-charts-mode #mcControlDock,
   body.is-charts-mode #meControlDock {
@@ -912,6 +914,14 @@ html[data-color-mode="light"] .pl-dock-btn.is-primary {
   max-width: 100%;
 }
 
+.pl-field > label {
+  display: block;
+  font-size: 0.78rem;
+  font-weight: 500;
+  color: var(--text-muted);
+  margin-bottom: 6px;
+  line-height: 1.35;
+}
 .pl-select {
   display: block;
   width: 100%;

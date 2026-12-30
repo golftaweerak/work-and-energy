@@ -12,10 +12,10 @@
  *   - Split 50:50 guard, Display popover + Escape, Guide dialog, Mini-Chart collapse, SW registration
  */
 
-import { getDefaultPhysicsLayers, releasePhysicsWebGL, isPhysicsWebGLUnavailable } from './realworld/physics-lab-core.js?v=12';
-import { isWebGLContextLost, onWebGLContextChange, registerDprSettleCallback } from './realworld/diorama-core.js?v=12';
-import { exportDiagramPng } from './realworld/tikz-diagram-core.js?v=12';
-import { G_DEFAULT, G_STORAGE_KEY, clampNum } from './realworld/physics-solvers.js?v=12';
+import { getDefaultPhysicsLayers, releasePhysicsWebGL, isPhysicsWebGLUnavailable } from './realworld/physics-lab-core.js?v=13';
+import { isWebGLContextLost, onWebGLContextChange, registerDprSettleCallback } from './realworld/diorama-core.js?v=13';
+import { exportDiagramPng } from './realworld/tikz-diagram-core.js?v=13';
+import { G_DEFAULT, G_STORAGE_KEY, clampNum } from './realworld/physics-solvers.js?v=13';
 import {
   parseSimBridgeParams,
   serializeModeParams,
@@ -24,8 +24,8 @@ import {
   stripEmbedParam,
   copyTextToClipboard,
   initBridgeMessenger
-} from './sim-bridge.js?v=12';
-import { applyExternalThemeSync, syncRangeSliderFills } from './aurora-sidebar.js?v=12';
+} from './sim-bridge.js?v=13';
+import { applyExternalThemeSync, syncRangeSliderFills } from './aurora-sidebar.js?v=13';
 
 export const WEBGL_FALLBACK_MESSAGE_TH = 'โหมด 2 มิติอัตโนมัติ (อุปกรณ์ไม่รองรับ WebGL)';
 export const DIAGRAM_2D_HINT_TH = 'โหมด Diagram 2 มิติ • เปิด FBD เพื่อดูเวกเตอร์แรงและสมการ';
@@ -41,7 +41,6 @@ export function syncCameraHintTip({
     state?.viewMode === 'diagram'
     || fellBack
     || isPhysicsWebGLUnavailable()
-    || doc.documentElement.classList.contains('gg-embed-mode')
   );
   doc.body?.classList?.toggle('is-2d-mode', is2D);
   doc.body?.setAttribute?.('data-view-mode', state?.viewMode || (is2D ? 'diagram' : '3d'));

@@ -12,7 +12,7 @@ import {
   getMathTokenFont,
   measureMathTokens,
   drawMathTokens
-} from '../../share/math-core.js?v=12';
+} from '../../share/math-core.js?v=13';
 
 export {
   escapeHtml,
@@ -25,7 +25,7 @@ export {
   getMathTokenFont,
   measureMathTokens,
   drawMathTokens
-} from '../../share/math-core.js?v=12';
+} from '../../share/math-core.js?v=13';
 
 export const getWeMathFont = getMathTokenFont;
 export const measureWeMathTokens = measureMathTokens;
