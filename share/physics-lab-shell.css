@@ -2041,12 +2041,12 @@ html[data-color-mode="dark"] .pl-preset-btn[aria-pressed="true"] {
   }
 
   aside#controlSidebar.gg-aurora-sidebar .gg-aurora-surface {
-    display: block !important;
-    overflow-y: auto !important;
-    -webkit-overflow-scrolling: touch;
+    display: flex !important;
+    flex-direction: column !important;
+    overflow: hidden !important;
     max-height: 48dvh !important;
     height: auto !important;
-    border-radius: 20px 20px 0 0 !important;
+    border-radius: 1.25rem 1.25rem 0 0 !important;
     background: #0a1220 !important;
     backdrop-filter: none !important;
     -webkit-backdrop-filter: none !important;
@@ -2059,36 +2059,36 @@ html[data-color-mode="dark"] .pl-preset-btn[aria-pressed="true"] {
     box-shadow: 0 -12px 30px rgba(15, 23, 42, 0.18) !important;
   }
 
+  aside#controlSidebar.gg-aurora-sidebar .gg-aurora-surface::before {
+    content: "";
+    display: block;
+    width: 42px;
+    height: 4px;
+    margin: 8px auto 3px;
+    border-radius: 9999px;
+    background: rgba(148, 163, 184, 0.58);
+    flex-shrink: 0;
+    position: relative;
+    z-index: 2;
+  }
+
   aside#controlSidebar.gg-aurora-sidebar .gg-sidebar-header {
-    position: sticky !important;
-    top: 0 !important;
-    z-index: 4 !important;
-    background: #0a1220 !important;
-    padding-top: 18px !important;
+    position: relative !important;
+    top: auto !important;
+    z-index: 2 !important;
+    flex-shrink: 0 !important;
+    background: transparent !important;
     cursor: grab;
     touch-action: none;
-    border-radius: 20px 20px 0 0 !important;
-  }
-
-  html[data-color-mode="light"] aside#controlSidebar.gg-aurora-sidebar .gg-sidebar-header {
-    background: #f8fafc !important;
-  }
-
-  aside#controlSidebar.gg-aurora-sidebar .gg-sidebar-header::before {
-    content: "";
-    position: absolute;
-    top: 7px;
-    left: 50%;
-    transform: translateX(-50%);
-    width: 38px;
-    height: 4px;
-    border-radius: 9999px;
-    background: rgba(148, 163, 184, 0.55);
   }
 
   aside#controlSidebar.gg-aurora-sidebar .gg-sidebar-body {
-    max-height: none !important;
-    overflow: visible !important;
+    flex: 1 1 auto !important;
+    min-height: 0 !important;
+    overflow-y: auto !important;
+    overflow-x: hidden !important;
+    overscroll-behavior: contain;
+    -webkit-overflow-scrolling: touch;
     padding-bottom: max(18px, env(safe-area-inset-bottom)) !important;
   }
 
@@ -2202,13 +2202,14 @@ body.is-charts-mode .pl-dock-wrap .pl-quick-toggle {
 
 /* Mobile Portrait Bottom Sheet — 100% Opaque Guard */
 @media (max-width: 1099px) and (min-height: 541px) {
-  :is(html.dark, html[data-color-mode="dark"], html[data-theme="dark"]) #controlSidebar.gg-aurora-sidebar .gg-aurora-surface,
-  :is(html.dark, html[data-color-mode="dark"], html[data-theme="dark"]) #controlSidebar.gg-aurora-sidebar .gg-sidebar-header {
+  :is(html.dark, html[data-color-mode="dark"], html[data-theme="dark"]) #controlSidebar.gg-aurora-sidebar .gg-aurora-surface {
     background: #0a1220 !important;
   }
-  html[data-color-mode="light"]:not(.dark) #controlSidebar.gg-aurora-sidebar .gg-aurora-surface,
-  html[data-color-mode="light"]:not(.dark) #controlSidebar.gg-aurora-sidebar .gg-sidebar-header {
+  html[data-color-mode="light"]:not(.dark) #controlSidebar.gg-aurora-sidebar .gg-aurora-surface {
     background: #f8fafc !important;
+  }
+  #controlSidebar.gg-aurora-sidebar .gg-sidebar-header {
+    background: transparent !important;
   }
 }
 
