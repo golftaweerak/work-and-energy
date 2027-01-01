@@ -32,13 +32,14 @@ export const measureWeMathTokens = measureMathTokens;
 export const drawWeMathTokens = drawMathTokens;
 
 const SUB_MAP = {
-  W_net: ['W', 'net'], Wnet: ['W', 'net'], W_out: ['W', 'out'], W_F: ['W', 'F'], W_f: ['W', 'f'],
-  E_total: ['E', 'total'], E_th: ['E', 'th'], Eth: ['E', 'th'], E_in: ['E', 'in'],
+  W_net: ['W', 'net'], Wnet: ['W', 'net'], W_out: ['W', 'out'], Wout: ['W', 'out'], W_F: ['W', 'F'], W_f: ['W', 'f'],
+  E_total: ['E', 'total'], Etotal: ['E', 'total'], E_th: ['E', 'th'], Eth: ['E', 'th'], E_in: ['E', 'in'],
   E_k: ['E', 'k'], Ek: ['E', 'k'], E_p: ['E', 'p'], Ep: ['E', 'p'], E_s: ['E', 's'], Es: ['E', 's'],
   E_0: ['E', '0'], E0: ['E', '0'], Eรวม: ['E', 'รวม'],
   f_k: ['f', 'k'], fk: ['f', 'k'], f_s: ['f', 's'], fs: ['f', 's'],
   F_s: ['F', 's'], Fs: ['F', 's'], F_net: ['F', 'net'], F_x: ['F', 'x'], F_y: ['F', 'y'],
   mu_k: ['μ', 'k'], μk: ['μ', 'k'],
+  θ_opt: ['θ', 'opt'], θopt: ['θ', 'opt'],
   N_top: ['N', 'top'], Ntop: ['N', 'top'], N_bot: ['N', 'bot'],
   v_top: ['v', 'top'], v_max: ['v', 'max'], vmax: ['v', 'max'],
   P_max: ['P', 'max'], Pmax: ['P', 'max'], P_in: ['P', 'in'], P_out: ['P', 'out'], Pout: ['P', 'out'],

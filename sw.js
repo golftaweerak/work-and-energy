@@ -1,7 +1,7 @@
 importScripts('./share/sw-core.js');
 
 const CACHE_PREFIX = 'work-and-energy-';
-const CACHE_NAME = 'work-and-energy-v34';
+const CACHE_NAME = 'work-and-energy-v35';
 
 self.GGieSwCore.initLabServiceWorker({
   cachePrefix: CACHE_PREFIX,
@@ -28,6 +28,7 @@ self.GGieSwCore.initLabServiceWorker({
     './js/render/diagram-2d.js',
     './js/render/mini-chart.js',
     './js/render/charts.js',
-    './js/app.js'
+    './js/app.js',
+    './share/realworld/trajectory-ribbons-3d.js'
   ]
 });

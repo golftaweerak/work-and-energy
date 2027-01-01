@@ -32,10 +32,11 @@ import {
   registerPhysicsSceneDisposer,
   disposePhysicsLabCore
 } from '../../share/realworld/physics-lab-core.js?v=13';
+import { createOrbitRibbon3D, updateOrbitRibbon3D } from '../../share/realworld/trajectory-ribbons-3d.js?v=13';
 
-import { RAMP_START_RATIO, RAMP_FLAT_RATIO, EXIT_END_RATIO } from '../core/physics-coaster.js?v=34';
-import { computePowerHoistRig3D } from '../core/physics-power.js?v=34';
-import { mapWorkBlockPose } from '../core/physics-work.js?v=34';
+import { RAMP_START_RATIO, RAMP_FLAT_RATIO, EXIT_END_RATIO } from '../core/physics-coaster.js?v=35';
+import { computePowerHoistRig3D } from '../core/physics-power.js?v=35';
+import { mapWorkBlockPose } from '../core/physics-work.js?v=35';
 const DEG2RAD = Math.PI / 180;
 
 const scenes = {
@@ -121,16 +122,11 @@ function getWorkScene(renderer) {
   );
   liftDropLine.visible = false;
 
-  const liftPathGeo = new THREE.BufferGeometry();
-  liftPathGeo.setAttribute('position', new THREE.BufferAttribute(new Float32Array(2 * 3), 3));
-  const liftPathLine = new THREE.Line(
-    liftPathGeo,
-    new THREE.LineDashedMaterial({ color: 0xfbbf24, dashSize: 0.12, gapSize: 0.10 })
-  );
-  liftPathLine.visible = false;
-  scene.add(liftDropLine, liftPathLine);
+  const liftPathRibbon = createOrbitRibbon3D(THREE, { maxPoints: 16, width: 0.06, color: 0xfbbf24, tailColor: 0xf59e0b, opacity: 0.88, taperHead: true });
+  const liftPathPts = [{ x: -1.75, y: 0.26, z: 0 }, { x: 0, y: 0.26, z: 0 }];
+  scene.add(liftDropLine, liftPathRibbon);
 
-  scenes.work = { scene, camera, bench, blockGroup, massStack, cable, pullRing, wallStop, coil, liftDropLine, liftPathLine };
+  scenes.work = { scene, camera, bench, blockGroup, massStack, cable, pullRing, wallStop, coil, liftDropLine, liftPathRibbon, liftPathPts };
   return scenes.work;
 }
 
@@ -155,7 +151,7 @@ export function renderWorkLab3D(ctx, rect, simData, state, cam, isDark = true, i
     s.cable.visible = false;
     s.pullRing.visible = false;
     s.liftDropLine.visible = false;
-    s.liftPathLine.visible = false;
+    s.liftPathRibbon.visible = false;
     const isSpring = simData.profile === 'spring';
     s.wallStop.visible = isSpring;
     s.coil.mesh.visible = isSpring;
@@ -205,27 +201,6 @@ export function renderWorkLab3D(ctx, rect, simData, state, cam, isDark = true, i
   s.wallStop.visible = false;
   s.coil.mesh.visible = false;
 
-  if (sol.isLifted && by > 0.02) {
-    const dropAttr = s.liftDropLine.geometry.getAttribute('position');
-    dropAttr.setXYZ(0, bx, 0, 0);
-    dropAttr.setXYZ(1, bx, by, 0);
-    dropAttr.needsUpdate = true;
-    s.liftDropLine.geometry.computeBoundingSphere();
-    s.liftDropLine.computeLineDistances();
-    s.liftDropLine.visible = true;
-
-    const pathAttr = s.liftPathLine.geometry.getAttribute('position');
-    pathAttr.setXYZ(0, -1.75, 0.26, 0);
-    pathAttr.setXYZ(1, bx, by + 0.26, 0);
-    pathAttr.needsUpdate = true;
-    s.liftPathLine.geometry.computeBoundingSphere();
-    s.liftPathLine.computeLineDistances();
-    s.liftPathLine.visible = true;
-  } else {
-    s.liftDropLine.visible = false;
-    s.liftPathLine.visible = false;
-  }
-
   const th = sol.pullAngleDeg * DEG2RAD;
   const ropeLen = clamp(0.8 + sol.pullForceN * 0.012, 0.9, 1.85);
   const hx = bx + 0.50;
@@ -241,6 +216,24 @@ export function renderWorkLab3D(ctx, rect, simData, state, cam, isDark = true, i
 
   const targetY = 0.42 + by * 0.28;
   positionOrbitCamera(s.camera, [-0.15, targetY, 0], cam, 7.2, rect, 1.72);
+
+  if (sol.isLifted && by > 0.02) {
+    const dropAttr = s.liftDropLine.geometry.getAttribute('position');
+    dropAttr.setXYZ(0, bx, 0, 0);
+    dropAttr.setXYZ(1, bx, by, 0);
+    dropAttr.needsUpdate = true;
+    s.liftDropLine.geometry.computeBoundingSphere();
+    s.liftDropLine.computeLineDistances();
+    s.liftDropLine.visible = true;
+
+    s.liftPathPts[0].x = -1.75; s.liftPathPts[0].y = 0.26; s.liftPathPts[0].z = 0;
+    s.liftPathPts[1].x = bx; s.liftPathPts[1].y = by + 0.26; s.liftPathPts[1].z = 0;
+    updateOrbitRibbon3D(s.liftPathRibbon, s.liftPathPts, { cameraPos: s.camera.position });
+  } else {
+    s.liftDropLine.visible = false;
+    s.liftPathRibbon.visible = false;
+  }
+
   const __comp = compositeRetinaWebGL(ctx, renderer, s.scene, s.camera, rect);
   if (__comp && __comp.rendered === false) return { rendered: false, vectors: [], fbdLabels: [], anchors: {} };
 
@@ -471,14 +464,11 @@ function getCoasterScene(renderer) {
   cart.add(body, canopy);
   scene.add(cart);
 
-  // Dashed projectile detachment arc line (pre-allocated for up to 32 points to avoid BufferGeometry overflow)
+  // Smooth projectile detachment trajectory ribbon (pre-allocated for up to 32 points)
   const PROJ_LINE_CAPACITY = 32;
-  const projLineGeo = new THREE.BufferGeometry();
-  projLineGeo.setAttribute('position', new THREE.BufferAttribute(new Float32Array(PROJ_LINE_CAPACITY * 3), 3));
-  projLineGeo.setDrawRange(0, 0);
-  const projLine = new THREE.Line(projLineGeo, new THREE.LineDashedMaterial({ color: 0xf87171, dashSize: 0.18, gapSize: 0.12 }));
-  projLine.visible = false;
-  scene.add(projLine);
+  const projRibbon = createOrbitRibbon3D(THREE, { maxPoints: PROJ_LINE_CAPACITY, width: 0.085, color: 0xf87171, tailColor: 0xfbbf24, opacity: 0.92, taperHead: true });
+  const projPts = Array.from({ length: PROJ_LINE_CAPACITY }, () => ({ x: 0, y: 0, z: 0 }));
+  scene.add(projRibbon);
 
   // Reference height marker at y = 2.5R
   const critLineGeo = new THREE.BufferGeometry().setFromPoints([new THREE.Vector3(-4.5, 0, -0.45), new THREE.Vector3(0.4, 0, -0.45)]);
@@ -486,7 +476,7 @@ function getCoasterScene(renderer) {
   scene.add(critLine);
 
   scenes.coaster = {
-    scene, camera, bench, trackGroup, steelMat, darkSteel, cart, projLine, critLine,
+    scene, camera, bench, trackGroup, steelMat, darkSteel, cart, projRibbon, projPts, projCount: 0, critLine,
     projLineCapacity: PROJ_LINE_CAPACITY,
     cachedKey: ''
   };
@@ -583,33 +573,23 @@ function rebuildCoasterGeometry(s, sol) {
   pos.needsUpdate = true;
   s.critLine.computeLineDistances();
 
-  // Detachment projectile preview line
+  // Detachment projectile preview ribbon (pre-allocated buffer, setDrawRange)
   if (sol.detached && sol.detachInfo) {
     const d = sol.detachInfo;
-    const pPts = [];
-    for (let i = 0; i <= 24; i += 1) {
-      const tau = (i / 24) * d.tFall;
+    const count = 25;
+    for (let i = 0; i < count; i += 1) {
+      const tau = (i / (count - 1)) * d.tFall;
       const x = d.x + d.vx * tau;
       const y = Math.max(0, d.y + d.vy * tau - 0.5 * sol.g * tau * tau);
-      pPts.push(new THREE.Vector3(x * sc, yFloor + y * sc, 0));
+      s.projPts[i].x = x * sc;
+      s.projPts[i].y = yFloor + y * sc;
+      s.projPts[i].z = 0;
     }
-    if (pPts.length > s.projLineCapacity) {
-      const nextAttr = new THREE.BufferAttribute(new Float32Array(pPts.length * 3), 3);
-      s.projLine.geometry.setAttribute('position', nextAttr);
-      s.projLineCapacity = pPts.length;
-    }
-    const projPos = s.projLine.geometry.getAttribute('position');
-    for (let i = 0; i < pPts.length; i += 1) {
-      projPos.setXYZ(i, pPts[i].x, pPts[i].y, pPts[i].z);
-    }
-    projPos.needsUpdate = true;
-    s.projLine.geometry.setDrawRange(0, pPts.length);
-    s.projLine.geometry.computeBoundingSphere();
-    s.projLine.computeLineDistances();
-    s.projLine.visible = true;
+    s.projCount = count;
   } else {
-    s.projLine.geometry.setDrawRange(0, 0);
-    s.projLine.visible = false;
+    s.projCount = 0;
+    s.projRibbon.geometry.setDrawRange(0, 0);
+    s.projRibbon.visible = false;
   }
 }
 
@@ -647,6 +627,11 @@ export function renderCoasterLab3D(ctx, rect, simData, state, cam, isDark = true
   const targetY = yFloor + Math.max(sol.R * 1.15, maxY * 0.48) * sc;
   const camDist = Math.max(8.4, spanX * 1.05, spanY * 2.15 + 1.8);
   positionOrbitCamera(s.camera, [targetX, targetY, 0], cam, camDist, rect, 1.68);
+  if (s.projCount > 1) {
+    updateOrbitRibbon3D(s.projRibbon, s.projPts.slice(0, s.projCount), { cameraPos: s.camera.position });
+  } else {
+    s.projRibbon.visible = false;
+  }
   const __comp = compositeRetinaWebGL(ctx, renderer, s.scene, s.camera, rect);
   if (__comp && __comp.rendered === false) return { rendered: false, vectors: [], fbdLabels: [], anchors: {} };
 

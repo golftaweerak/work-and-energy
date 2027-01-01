@@ -12,3 +12,66 @@
 #weMiniChartCard .pl-mini-chart-canvas {
   height: 108px;
 }
+
+/* Glossary formula block (offline textbook LaTeX) */
+.pl-term-popover-formula {
+  margin: 6px 0 8px;
+  padding: 5px 8px;
+  border-radius: 8px;
+  font-size: 0.90rem;
+  color: #312e81;
+  background: rgba(67, 56, 202, 0.08);
+  border: 1px solid rgba(67, 56, 202, 0.22);
+  overflow-x: auto;
+}
+html.dark .pl-term-popover-formula,
+html[data-color-mode="dark"] .pl-term-popover-formula {
+  color: #c7d2fe;
+  background: rgba(99, 102, 241, 0.14);
+  border-color: rgba(165, 180, 252, 0.30);
+}
+
+/* Color-matched high-contrast chart legends (Dark & Light WCAG AA >= 4.5:1) */
+.pl-chart-legend {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 5px 12px;
+  margin: 4px 0 8px;
+  font-size: 0.80rem;
+  font-weight: 700;
+  line-height: 1.4;
+}
+.pl-leg-item {
+  display: inline-block;
+  white-space: nowrap;
+}
+.pl-sw {
+  display: inline-block;
+  width: 14px;
+  height: 0;
+  border-top: 2.5px solid currentColor;
+  vertical-align: middle;
+  margin-right: 5px;
+}
+.pl-sw.is-dash { border-top-style: dashed; }
+.pl-leg-item[data-leg="cyan"] { color: #38bdf8; }
+.pl-leg-item[data-leg="orange"] { color: #fb923c; }
+.pl-leg-item[data-leg="violet"] { color: #c084fc; }
+.pl-leg-item[data-leg="emerald"] { color: #34d399; }
+.pl-leg-item[data-leg="amber"] { color: #fbbf24; }
+.pl-leg-item[data-leg="rose"] { color: #fb7185; }
+.pl-leg-item[data-leg="indigo"] { color: #a5b4fc; }
+html[data-color-mode="light"]:not(.dark) .pl-leg-item[data-leg="cyan"],
+html:not(.dark) .pl-leg-item[data-leg="cyan"] { color: #0369a1; }
+html[data-color-mode="light"]:not(.dark) .pl-leg-item[data-leg="orange"],
+html:not(.dark) .pl-leg-item[data-leg="orange"] { color: #c2410c; }
+html[data-color-mode="light"]:not(.dark) .pl-leg-item[data-leg="violet"],
+html:not(.dark) .pl-leg-item[data-leg="violet"] { color: #6d28d9; }
+html[data-color-mode="light"]:not(.dark) .pl-leg-item[data-leg="emerald"],
+html:not(.dark) .pl-leg-item[data-leg="emerald"] { color: #047857; }
+html[data-color-mode="light"]:not(.dark) .pl-leg-item[data-leg="amber"],
+html:not(.dark) .pl-leg-item[data-leg="amber"] { color: #b45309; }
+html[data-color-mode="light"]:not(.dark) .pl-leg-item[data-leg="rose"],
+html:not(.dark) .pl-leg-item[data-leg="rose"] { color: #be123c; }
+html[data-color-mode="light"]:not(.dark) .pl-leg-item[data-leg="indigo"],
+html:not(.dark) .pl-leg-item[data-leg="indigo"] { color: #4338ca; }

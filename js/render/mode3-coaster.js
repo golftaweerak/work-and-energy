@@ -5,9 +5,9 @@
 
 import { drawCleanLabel, flushCleanLabels, getCleanLabelColors } from '../../share/canvas-labels.js?v=13';
 import { getTikzPalette, drawProjectedVectorSet } from '../../share/realworld/tikz-diagram-core.js?v=13';
-import { makeCanvasMathOpts } from '../core/math-render.js?v=34';
-import { evaluateCoasterAt, sampleCoasterLoopNormals } from '../core/physics-coaster.js?v=34';
-import { renderCoasterLab3D } from './pbr-lab-engine.js?v=34';
+import { makeCanvasMathOpts } from '../core/math-render.js?v=35';
+import { evaluateCoasterAt, sampleCoasterLoopNormals } from '../core/physics-coaster.js?v=35';
+import { renderCoasterLab3D } from './pbr-lab-engine.js?v=35';
 
 export function drawCoasterNormalStrip(ctx, panelRect, simData, params, { isDark = true, pal = getCleanLabelColors(isDark), compact = false } = {}) {
   const gx = panelRect.x;

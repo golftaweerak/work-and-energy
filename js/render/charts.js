@@ -3,11 +3,12 @@
  * Pure Canvas 2D — ZERO roundRect() calls, full numeric X/Y ticks, dual Y-axis & live markers.
  */
 
-import { solveConstantWork } from '../core/physics-work.js?v=34';
-import { evaluateSpringInclineAt, sampleSpringInclineProfile } from '../core/physics-spring-incline.js?v=34';
-import { evaluateCoasterAt, sampleCoasterLoopNormals } from '../core/physics-coaster.js?v=34';
-import { evaluatePowerHoistAt, samplePowerCurves } from '../core/physics-power.js?v=34';
-import { renderEnergyBarsOnCanvas } from './mini-chart.js?v=34';
+import { solveConstantWork } from '../core/physics-work.js?v=35';
+import { evaluateSpringInclineAt, sampleSpringInclineProfile } from '../core/physics-spring-incline.js?v=35';
+import { evaluateCoasterAt, sampleCoasterLoopNormals } from '../core/physics-coaster.js?v=35';
+import { evaluatePowerHoistAt, samplePowerCurves } from '../core/physics-power.js?v=35';
+import { renderEnergyBarsOnCanvas } from './mini-chart.js?v=35';
+import { tokenizeCanvasMath, drawWeMathTokens } from '../core/math-render.js?v=35';
 import { prepChartCanvas, getChartPalette } from '../../share/physics-charts-core.js?v=13';
 
 const GROUP_TO_MODE = {
@@ -138,10 +139,11 @@ export function renderLiveCharts(state = {}, isDark = true) {
     const yMax = Math.ceil((maxW * 1.18) / 20) * 20;
     const { pw, ph } = drawGridFrame(
       ctx, w, h, pad, pal,
-      'มุมดึง θ (องศา)', 'Wnet (J)',
+      'มุมดึง θ (องศา)', '',
       [{ frac: 0, label: '0°' }, { frac: 0.25, label: '20°' }, { frac: 0.5, label: '40°' }, { frac: 0.75, label: '60°' }, { frac: 1, label: '80°' }],
       [{ frac: 0, label: '0' }, { frac: 0.5, label: `${Math.round(yMax * 0.5)}` }, { frac: 1, label: `${Math.round(yMax)}` }]
     );
+    drawWeMathTokens(ctx, tokenizeCanvasMath('Wnet (J)'), 6, 9.5, pal.muted, 10, '600', 'Sarabun, Kanit, sans-serif', 'left', null);
 
     // Optimal angle vertical dashed reference line θ_opt = arctan(μ_k)
     const thetaOptDeg = Math.atan(Math.max(0, muK)) * (180 / Math.PI);
@@ -156,17 +158,15 @@ export function renderLiveCharts(state = {}, isDark = true) {
     ctx.stroke();
     ctx.restore();
     const drawChartNote = (txt, x, y, color, align) => {
-      ctx.save();
-      ctx.font = '600 9.5px Sarabun, Kanit, sans-serif';
-      ctx.textAlign = align;
-      ctx.textBaseline = 'top';
-      ctx.lineWidth = 3.2;
-      ctx.lineJoin = 'round';
-      ctx.strokeStyle = isDark ? 'rgba(15, 23, 42, 0.92)' : 'rgba(255, 255, 255, 0.94)';
-      ctx.strokeText(txt, x, y);
-      ctx.fillStyle = color;
-      ctx.fillText(txt, x, y);
-      ctx.restore();
+      drawWeMathTokens(
+        ctx,
+        tokenizeCanvasMath(txt),
+        x, y + 6,
+        color,
+        9.5, '600', 'Sarabun, Kanit, sans-serif',
+        align,
+        { color: isDark ? 'rgba(15, 23, 42, 0.92)' : 'rgba(255, 255, 255, 0.94)', width: 3.2 }
+      );
     };
     drawChartNote(`θopt = ${thetaOptDeg.toFixed(1)}°`, xOpt + (thetaOptDeg > 52 ? -4 : 4), pad.t + 2, isDark ? '#34d399' : '#047857', thetaOptDeg > 52 ? 'right' : 'left');
 
@@ -200,7 +200,7 @@ export function renderLiveCharts(state = {}, isDark = true) {
       const liftedPts = pts.filter((p) => p.deg > thetaLiftDeg);
 
       if (groundPts.length) {
-        ctx.strokeStyle = '#fb923c';
+        ctx.strokeStyle = isDark ? '#fb923c' : '#c2410c';
         ctx.lineWidth = 2.2;
         ctx.beginPath();
         [...groundPts, bPt].forEach((p, i) => {
@@ -223,7 +223,7 @@ export function renderLiveCharts(state = {}, isDark = true) {
       ctx.stroke();
       ctx.restore();
     } else {
-      ctx.strokeStyle = '#fb923c';
+      ctx.strokeStyle = isDark ? '#fb923c' : '#c2410c';
       ctx.lineWidth = 2.2;
       ctx.beginPath();
       pts.forEach((p, i) => {
@@ -237,7 +237,7 @@ export function renderLiveCharts(state = {}, isDark = true) {
     const curSol = solveConstantWork({ massKg: state.massKg ?? 5, pullForceN: state.pullForceN ?? 40, pullAngleDeg: state.pullAngleDeg ?? 30, muK, initialSpeedMs: 0, distanceM: state.distanceM ?? 8, g: state.g });
     const cx = pad.l + ((state.pullAngleDeg ?? 30) / 80) * pw;
     const cy = h - pad.b - (Math.max(0, curSol.wNet) / yMax) * ph;
-    ctx.fillStyle = '#38bdf8';
+    ctx.fillStyle = isDark ? '#38bdf8' : '#0369a1';
     ctx.beginPath(); ctx.arc(cx, cy, 4.8, 0, Math.PI * 2); ctx.fill();
   }
 
@@ -268,16 +268,12 @@ export function renderLiveCharts(state = {}, isDark = true) {
       ctx.stroke(); ctx.restore();
     };
     drawLine('eTotal', pal.axis, [5, 4]);
-    ctx.fillStyle = pal.muted;
-    ctx.font = '600 9.5px Sarabun, Kanit, sans-serif';
-    ctx.textAlign = 'right';
-    ctx.textBaseline = 'bottom';
-    ctx.fillText(`Etotal = ${prof.e0.toFixed(1)} J`, w - pad.r - 2, h - pad.b - (prof.e0 / eMax) * ph - 3);
+    drawWeMathTokens(ctx, tokenizeCanvasMath(`Etotal = ${prof.e0.toFixed(1)} J`), w - pad.r - 2, h - pad.b - (prof.e0 / eMax) * ph - 8, pal.muted, 9.5, '600', 'Sarabun, Kanit, sans-serif', 'right', null);
 
-    drawLine('es', '#38bdf8');
-    drawLine('ep', '#34d399');
-    drawLine('ek', '#fbbf24');
-    drawLine('eth', '#fb923c');
+    drawLine('es', isDark ? '#38bdf8' : '#0369a1');
+    drawLine('ep', isDark ? '#34d399' : '#047857');
+    drawLine('ek', isDark ? '#fbbf24' : '#b45309');
+    drawLine('eth', isDark ? '#fb923c' : '#c2410c');
 
     // Live position marker dot at current simTime2
     const ev2 = evaluateSpringInclineAt(state.simTime2 ?? 0, spArgs);
@@ -335,11 +331,7 @@ export function renderLiveCharts(state = {}, isDark = true) {
     });
     ctx.stroke();
     ctx.restore();
-    ctx.fillStyle = isDark ? '#34d399' : '#047857';
-    ctx.font = '600 9.5px Sarabun, Kanit, sans-serif';
-    ctx.textAlign = 'right';
-    ctx.textBaseline = 'top';
-    ctx.fillText('เกณฑ์อ้างอิงไร้ความเสียดทาน (h₀ = 2.5R, μk = 0)', w - pad.r - 2, pad.t + 2);
+    drawWeMathTokens(ctx, tokenizeCanvasMath('เกณฑ์ไร้ความเสียดทาน (h0 = 2.5R, μk = 0)'), w - pad.r - 2, pad.t + 7, isDark ? '#34d399' : '#047857', 9.5, '600', 'Sarabun, Kanit, sans-serif', 'right', null);
 
     // Live loop angle marker dot
     const ev3 = evaluateCoasterAt(state.simTime3 ?? 0, cArgs);

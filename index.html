@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="th" class="dark" data-color-mode="dark" data-sim-category="physics">
+<html lang="th" class="dark" data-color-mode="dark" data-sim-category="physics" data-disable-night-vision="true">
 
 <head>
   <meta charset="utf-8">
@@ -8,11 +8,16 @@
   <meta name="theme-color" content="#060b19">
   <meta name="description" content="ห้องปฏิบัติการจำลองงานและพลังงาน แรงทำมุม กราฟ F-x สปริงและพื้นเอียง ห่วงตีลังกา 2.5R และกำลังมอเตอร์กว้าน พร้อม Diagram และ FBD">
   <title>งานและพลังงาน — Work &amp; Energy Lab</title>
+  <script>
+    if (/[?&]embed=1(?:&|$)/.test(window.location.search)) {
+      document.documentElement.classList.add('gg-embed-mode', 'pl-embed-mode');
+    }
+  </script>
   <link rel="manifest" href="./manifest.webmanifest">
   <link rel="icon" type="image/svg+xml" href="./assets/icon.svg">
   <link rel="stylesheet" href="./share/aurora-shell.css?v=13">
   <link rel="stylesheet" href="./share/physics-lab-shell.css?v=13">
-  <link rel="stylesheet" href="styles/main.css?v=34">
+  <link rel="stylesheet" href="styles/main.css?v=35">
 </head>
 
 <body class="pl-stage-view">
@@ -421,7 +426,7 @@
         <button type="button" class="pl-dock-btn" id="weSpeedBtn" title="เปลี่ยนความเร็วภาพช้า">1×</button>
         <button type="button" class="pl-dock-btn" id="weResetBtn">รีเซ็ต</button>
         <button type="button" class="pl-dock-btn pl-quick-toggle" id="weQuickToggleBtn" aria-expanded="false" title="เปิดหรือปิดแถบปรับค่าด่วน">ปรับค่า</button>
-        <span class="pl-dock-status" id="weDockStatus">N 29.0 N • fk 8.7 N</span>
+        <span class="pl-dock-status" id="weDockStatus">N 29.0 N • f<sub>k</sub> 8.7 N</span>
       </div>
     </div>
 
@@ -438,30 +443,54 @@
           <h2 id="weChartConservationTitle">การถ่ายโอนงานสู่พลังงานสะสม (ระบบเปิด)</h2>
           <div class="chart-formula" id="weChartConservationFormula">W<sub>in</sub> = E<sub>k</sub> + E<sub>p</sub> + E<sub>th</sub> (หน่วย: J)</div>
           <p id="weChartConservationSub">แสดงค่าเป็นจูล (J) ที่บวกกันลงตัวเป๊ะตามระบบที่เลือกในแผงด้านซ้าย</p>
+          <div class="pl-chart-legend">
+            <span class="pl-leg-item" data-leg="amber"><i class="pl-sw"></i>E<sub>k</sub></span>
+            <span class="pl-leg-item" data-leg="emerald"><i class="pl-sw"></i>E<sub>p</sub></span>
+            <span class="pl-leg-item" data-leg="cyan"><i class="pl-sw"></i>E<sub>s</sub></span>
+            <span class="pl-leg-item" data-leg="orange"><i class="pl-sw"></i>E<sub>th</sub></span>
+            <span class="pl-leg-item" data-leg="indigo"><i class="pl-sw"></i>รวม</span>
+          </div>
           <canvas id="weChartConservation" class="pl-chart-canvas"></canvas>
         </article>
         <article class="pl-chart-card">
-          <h2>งานสุทธิ <span data-latex="W_{\mathrm{net}}">Wnet</span> เทียบกับมุมดึง <span data-latex="\theta">θ</span></h2>
-          <div class="chart-formula" data-latex="W_{\mathrm{net}} = (F\cos\theta - \mu_k(mg - F\sin\theta))s">Wnet = (F cosθ − μk(mg − F sinθ))s</div>
-          <p>เห็นจุดยอดมุมดึงประหยัดแรงที่สุดที่ <span data-latex="\tan\theta = \mu_k">tanθ = μk</span> (ติดพื้นเมื่อ <span data-latex="F\sin\theta < mg">F sinθ &lt; mg</span>; หากเกินจะเข้าช่วงลอยตัว <span data-latex="N = 0">N = 0</span>)</p>
+          <h2>งานสุทธิ <span data-latex="W_{\mathrm{net}}">W<sub>net</sub></span> เทียบกับมุมดึง <span data-latex="\theta">θ</span></h2>
+          <div class="chart-formula" data-latex="W_{\mathrm{net}} = (F\cos\theta - \mu_k(mg - F\sin\theta))s">W<sub>net</sub> = (F cosθ − μ<sub>k</sub>(mg − F sinθ))s</div>
+          <div class="pl-chart-legend">
+            <span class="pl-leg-item" data-leg="orange"><i class="pl-sw"></i>ติดพื้น</span>
+            <span class="pl-leg-item" data-leg="amber"><i class="pl-sw is-dash"></i>ช่วงลอยตัว (N = 0)</span>
+            <span class="pl-leg-item" data-leg="emerald"><i class="pl-sw is-dash"></i>มุมคุ้มแรง θ<sub>opt</sub></span>
+            <span class="pl-leg-item" data-leg="cyan"><i class="pl-sw"></i>มุมปัจจุบัน</span>
+          </div>
           <canvas id="weChartWorkAngle" class="pl-chart-canvas"></canvas>
         </article>
         <article class="pl-chart-card">
           <h2>พลังงานสปริง พลังงานกล และความร้อนบนพื้นเอียง</h2>
-          <div class="chart-formula" data-latex="\frac{1}{2}kx_0^2 = mgh + \mu_k mg\cos\alpha\cdot s + \frac{1}{2}mv^2">½kx0² = mgh + μk mg cosα·s + ½mv²</div>
-          <p>สีฟ้า <span data-latex="E_s">Es</span> • สีเขียว <span data-latex="E_p">Ep</span> • สีเหลือง <span data-latex="E_k">Ek</span> • สีส้ม <span data-latex="E_{\mathrm{th}}">Eth</span></p>
+          <div class="chart-formula" data-latex="\frac{1}{2}kx_0^2 = mgh + \mu_k mg\cos\alpha\cdot s + \frac{1}{2}mv^2">½kx<sub>0</sub>² = mgh + μ<sub>k</sub> mg cosα·s + ½mv²</div>
+          <div class="pl-chart-legend">
+            <span class="pl-leg-item" data-leg="cyan"><i class="pl-sw"></i>E<sub>s</sub></span>
+            <span class="pl-leg-item" data-leg="emerald"><i class="pl-sw"></i>E<sub>p</sub></span>
+            <span class="pl-leg-item" data-leg="amber"><i class="pl-sw"></i>E<sub>k</sub></span>
+            <span class="pl-leg-item" data-leg="orange"><i class="pl-sw"></i>E<sub>th</sub></span>
+          </div>
           <canvas id="weChartSpringIncline" class="pl-chart-canvas"></canvas>
         </article>
         <article class="pl-chart-card">
           <h2>แรงแนวฉาก <span data-latex="N/mg">N/mg</span> รอบห่วงตีลังกา</h2>
           <div class="chart-formula" data-latex="N(\theta) = mg\left(\frac{2h_0}{R} - 2 + 3\cos\theta\right)\;(\mu_k = 0)">N(θ) = mg(2h<sub>0</sub>/R − 2 + 3 cosθ) (กรณีไร้ความเสียดทาน μ<sub>k</sub> = 0)</div>
-          <p>เส้นประเขียวคือ <span data-latex="h_0 = 2.5R">h0 = 2.5R</span> พอดี • ต่ำกว่าเส้นแดง <span data-latex="N = 0">N = 0</span> รถหลุดโค้ง</p>
+          <div class="pl-chart-legend">
+            <span class="pl-leg-item" data-leg="violet"><i class="pl-sw"></i>N/mg ปัจจุบัน</span>
+            <span class="pl-leg-item" data-leg="emerald"><i class="pl-sw is-dash"></i>เกณฑ์ h<sub>0</sub> = 2.5R</span>
+            <span class="pl-leg-item" data-leg="rose"><i class="pl-sw is-dash"></i>หลุดโค้ง N = 0</span>
+          </div>
           <canvas id="weChartCoaster" class="pl-chart-canvas"></canvas>
         </article>
         <article class="pl-chart-card">
           <h2>กำลัง <span data-latex="P(t)">P(t)</span> และความเร็วปลาย <span data-latex="v(t)">v(t)</span> ของมอเตอร์กว้าน</h2>
           <div class="chart-formula" data-latex="P_{\mathrm{out}} = \eta P_{\mathrm{in}} = Fv \implies v_{\max} = \frac{\eta P_{\mathrm{in}}}{mg\sin\alpha + f_k}">P<sub>out</sub> = η·P<sub>in</sub> = Fv ⇒ v<sub>max</sub> = η·P<sub>in</sub> / (mg sinα + f<sub>k</sub>)</div>
-          <p>สีส้ม <span data-latex="P_{\mathrm{out}}(t)">Pout(t)</span> • สีเขียว <span data-latex="v(t)">v(t)</span> ลู่เข้าความเร็วปลาย <span data-latex="v_{\max}">vmax</span></p>
+          <div class="pl-chart-legend">
+            <span class="pl-leg-item" data-leg="orange"><i class="pl-sw"></i>กำลังขาออก P<sub>out</sub>(t)</span>
+            <span class="pl-leg-item" data-leg="emerald"><i class="pl-sw"></i>ความเร็ว v(t) → v<sub>max</sub></span>
+          </div>
           <canvas id="weChartPower" class="pl-chart-canvas"></canvas>
         </article>
       </div>
@@ -520,7 +549,7 @@
 
   <script type="module">
     import { initAuroraSidebar, toggleColorMode } from './share/aurora-sidebar.js?v=13';
-    import { initWorkAndEnergyApp } from './js/app.js?v=34';
+    import { initWorkAndEnergyApp } from './js/app.js?v=35';
     initWorkAndEnergyApp({ initAuroraSidebar, toggleColorMode });
   </script>
   <div class="pl-term-popover" id="weTermPopover" role="dialog" aria-modal="false" hidden>
@@ -528,6 +557,7 @@
       <h4 class="pl-term-popover-title">คำศัพท์</h4>
       <button type="button" class="pl-term-popover-close" aria-label="ปิดคำอธิบาย">&times;</button>
     </div>
+    <div class="pl-term-popover-formula" hidden></div>
     <p class="pl-term-popover-body"></p>
   </div>
   <button type="button" class="pl-touch-orbit-pill" id="weTouchOrbitBtn" aria-pressed="false">แตะเพื่อหมุนมุมกล้อง</button>

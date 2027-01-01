@@ -3,35 +3,41 @@
  * Zero institutional abbreviations, zero emojis.
  */
 
-import { solveConstantWork, evaluateVariableTimeline } from './physics-work.js?v=34';
-import { solveSpringIncline } from './physics-spring-incline.js?v=34';
-import { solveCoasterTrack } from './physics-coaster.js?v=34';
-import { solvePowerHoist } from './physics-power.js?v=34';
+import { solveConstantWork, evaluateVariableTimeline } from './physics-work.js?v=35';
+import { solveSpringIncline } from './physics-spring-incline.js?v=35';
+import { solveCoasterTrack } from './physics-coaster.js?v=35';
+import { solvePowerHoist } from './physics-power.js?v=35';
 
 export const GLOSSARY_TERMS = {
   Work: {
-    title: 'งาน (W = F·s cosθ)',
-    body: 'งานของแรงคงตัวคือผลคูณขององค์ประกอบแรงในแนวการกระจัดกับระยะทาง W = Fs cosθ มีหน่วยจูล (J) โดยหาก θ < 90° งานเป็นบวก, θ = 90° งานเป็นศูนย์ และ θ > 90° งานเป็นลบ'
+    title: 'งาน (Work)',
+    formulaLatex: 'W = Fs\\cos\\theta',
+    body: 'งานของแรงคงตัวคือผลคูณขององค์ประกอบแรงในแนวการกระจัดกับระยะทาง มีหน่วยจูล (J) โดยหาก θ < 90° งานเป็นบวก, θ = 90° งานเป็นศูนย์ และ θ > 90° งานเป็นลบ'
   },
   KineticEnergy: {
-    title: 'พลังงานจลน์ (Ek)',
-    body: 'พลังงานจากการเคลื่อนที่ของวัตถุ Ek = ½mv² เพิ่มขึ้นเป็นกำลังสองของอัตราเร็ว และเชื่อมโยงกับงานสุทธิตามทฤษฎีบทงาน–พลังงาน Wnet = ΔEk'
+    title: 'พลังงานจลน์ (Kinetic Energy)',
+    formulaLatex: 'E_k = \\frac{1}{2}mv^2,\\; W_{\\mathrm{net}} = \\Delta E_k',
+    body: 'พลังงานจากการเคลื่อนที่ของวัตถุ เพิ่มขึ้นเป็นกำลังสองของอัตราเร็ว และเชื่อมโยงกับงานสุทธิตามทฤษฎีบทงาน–พลังงาน'
   },
   PotentialEnergy: {
-    title: 'พลังงานศักย์ (Ep / Es)',
-    body: 'พลังงานสะสมตามตำแหน่งหรือการเปลี่ยนรูป ได้แก่ พลังงานศักย์โน้มถ่วง Ep = mgh และพลังงานศักย์ยืดหยุ่นของสปริง Es = ½kx² ซึ่งเป็นแรงอนุรักษ์'
+    title: 'พลังงานศักย์ (Potential Energy)',
+    formulaLatex: 'E_p = mgh,\\; E_s = \\frac{1}{2}kx^2',
+    body: 'พลังงานสะสมตามตำแหน่งหรือการเปลี่ยนรูป ได้แก่ พลังงานศักย์โน้มถ่วงและพลังงานศักย์ยืดหยุ่นของสปริง ซึ่งเป็นแรงอนุรักษ์'
   },
   MechanicalEnergy: {
-    title: 'พลังงานกลรวม (E = Ek + Ep + Es)',
-    body: 'เมื่อไม่มีแรงไม่อนุรักษ์ (เช่น แรงเสียดทาน) มากระทำ พลังงานกลรวมจะคงที่ตลอดการเคลื่อนที่ แต่ถ้ามีแรงเสียดทาน พลังงานบางส่วนจะเปลี่ยนเป็นความร้อน Eth = fk·s'
+    title: 'พลังงานกลรวม (Mechanical Energy)',
+    formulaLatex: 'E = E_k + E_p + E_s,\\; E_{\\mathrm{th}} = f_k s',
+    body: 'เมื่อไม่มีแรงไม่อนุรักษ์ (เช่น แรงเสียดทาน) มากระทำ พลังงานกลรวมจะคงที่ตลอดการเคลื่อนที่ แต่ถ้ามีแรงเสียดทาน พลังงานบางส่วนจะเปลี่ยนเป็นความร้อน'
   },
   LoopTheLoop: {
-    title: 'ห่วงตีลังกาวิกฤต (hmin = 2.5R)',
-    body: 'เงื่อนไขที่รถผ่านยอดห่วงตีลังการัศมี R ได้โดยไม่หลุดโค้งคือ N ≥ 0 ที่จุดสูงสุด ซึ่งต้องมี vtop ≥ √(gR) เมื่ออนุรักษ์พลังงานจากจุดปล่อยจะได้ความสูงต่ำสุด hmin = 2.5R'
+    title: 'ห่วงตีลังกาวิกฤต',
+    formulaLatex: 'h_{\\min} = 2.5R,\\; v_{\\mathrm{top}} = \\sqrt{gR}',
+    body: 'เงื่อนไขที่รถผ่านยอดห่วงตีลังการัศมี R ได้โดยไม่หลุดโค้งคือ N ≥ 0 ที่จุดสูงสุด เมื่ออนุรักษ์พลังงานจากจุดปล่อยจะได้ความสูงต่ำสุด 2.5R'
   },
   Power: {
-    title: 'กำลังเครื่องกล (Pout = η·Pin = Fv)',
-    body: 'อัตราการทำงานหรือการถ่ายโอนพลังงาน มีหน่วยวัตต์ (W = J/s) เมื่อสไลเดอร์กำหนดกำลังไฟฟ้าขาเข้า Pin และประสิทธิภาพมอเตอร์ η กำลังเชิงกลดึงเชือกคือ Pout = η·Pin และความเร็วปลาย vmax = η·Pin / Fต้าน'
+    title: 'กำลังเครื่องกล (Mechanical Power)',
+    formulaLatex: 'P_{\\mathrm{out}} = \\eta P_{\\mathrm{in}} = Fv,\\; v_{\\max} = \\frac{\\eta P_{\\mathrm{in}}}{F_{\\text{ต้าน}}}',
+    body: 'อัตราการทำงานหรือการถ่ายโอนพลังงาน มีหน่วยวัตต์ (W = J/s) เมื่อสไลเดอร์กำหนดกำลังไฟฟ้าขาเข้าและประสิทธิภาพมอเตอร์ η จะได้ความเร็วปลายตามแรงต้านรวม'
   }
 };
 

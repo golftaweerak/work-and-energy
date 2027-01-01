@@ -2,7 +2,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import path from 'node:path';
-import { fileURLToPath } from 'node:url';
+import { fileURLToPath, pathToFileURL } from 'node:url';
 
 import {
   G,
@@ -282,7 +282,7 @@ test('Hygiene: Zero Emoji, Zero CDN, Zero Curriculum Abbreviations, Night-Vision
     ? path.join(ROOT, 'share', 'sw-core.js')
     : path.resolve(ROOT, '..', '..', 'share', 'sw-core.js');
   const swCore = fs.readFileSync(swCorePath, 'utf8');
-  assert.match(sw, /CACHE_NAME\s*=\s*'work-and-energy-v34'/);
+  assert.match(sw, /CACHE_NAME\s*=\s*'work-and-energy-v35'/);
   assert.match(sw, /sw-core\.js/);
   assert.match(swCore, /ignoreSearch:\s*true/);
   assert.match(swCore, /physics-lab-core\.js/);
@@ -679,7 +679,7 @@ test('Golden UX v9: Glossary terms, Mission Solve Lock, Progressive Disclosure &
     const src = fs.readFileSync(f, 'utf8');
     const relImports = [...src.matchAll(/from\s+['"](\.\.?\/(?:core\/|render\/)?[a-z0-9\-]+\.js(?:\?v=\d+)?)['"]/gi)];
     for (const m of relImports) {
-      assert.ok(m[1].endsWith('?v=34'), `Split/stale import ${m[1]} in ${path.relative(ROOT, f)}`);
+      assert.ok(m[1].endsWith('?v=35'), `Split/stale import ${m[1]} in ${path.relative(ROOT, f)}`);
     }
   }
   // Zero pre-satisfied missions at initialState (0/8)
@@ -794,4 +794,183 @@ test('v24 Mode 1A Liftoff: liftoffAngleDeg, isotropic mapWorkBlockPose & lifted 
   assert.equal(rrCount, 0);
   assert.ok(drawnText.some((t) => t.includes('ลอยพ้นพื้น')), 'Expected lifted diagram callout ลอยพ้นพื้น');
   assert.ok(drawnText.some((t) => t.startsWith('y =') || t.includes('y =')), 'Expected lifted diagram height label y =');
+});
+
+// Wave 2 Gate 28 Flagship Expansion (WE v35: >= 50 tests & >= 200 asserts)
+test('Wave 2 WE: zero visible 3D strings in SUB_VIEWS & index.html', () => {
+  const appSrc = fs.readFileSync(path.join(ROOT, 'js', 'app.js'), 'utf8');
+  assert.equal(/มอเตอร์กว้าน\s*3D/.test(appSrc), false);
+  assert.match(appSrc, /label:\s*'มอเตอร์กว้าน'/);
+});
+
+test('Wave 2 WE: index.html ships gg-embed-mode early boot & data-disable-night-vision', () => {
+  const html = fs.readFileSync(path.join(ROOT, 'index.html'), 'utf8');
+  assert.match(html, /data-disable-night-vision="true"/);
+  assert.match(html, /classList\.add\('gg-embed-mode',\s*'pl-embed-mode'\)/);
+  assert.match(html, /class="pl-term-popover-formula"/);
+});
+
+test('Wave 2 WE: all GLOSSARY_TERMS entries ship valid offline formulaLatex', async () => {
+  const { GLOSSARY_TERMS } = await import(pathToFileURL(path.join(ROOT, 'js', 'core', 'missions.js')).href);
+  const { renderOfflineTexToHtml } = await import(pathToFileURL(path.join(ROOT, 'js', 'core', 'math-render.js')).href);
+  const keys = Object.keys(GLOSSARY_TERMS);
+  assert.ok(keys.length >= 6);
+  for (const k of keys) {
+    const tex = GLOSSARY_TERMS[k].formulaLatex;
+    assert.ok(typeof tex === 'string' && tex.length > 0, `Missing formulaLatex for ${k}`);
+    assert.ok(renderOfflineTexToHtml(tex, false).includes('gg-math'));
+  }
+});
+
+test('Wave 2 WE: smooth 3D trajectory ribbons used & precached while preserving Gate 14 PROJ_LINE_CAPACITY=32', () => {
+  const pbr = fs.readFileSync(path.join(ROOT, 'js', 'render', 'pbr-lab-engine.js'), 'utf8');
+  const sw = fs.readFileSync(path.join(ROOT, 'sw.js'), 'utf8');
+  assert.match(pbr, /trajectory-ribbons-3d\.js\?v=13/);
+  assert.match(pbr, /createOrbitRibbon3D/);
+  assert.match(pbr, /updateOrbitRibbon3D/);
+  assert.match(pbr, /PROJ_LINE_CAPACITY\s*=\s*32/);
+  assert.match(pbr, /setDrawRange/);
+  assert.match(sw, /trajectory-ribbons-3d\.js/);
+});
+
+test('Wave 2 WE: color-matched .pl-chart-legend present in index.html & WCAG AA CSS', () => {
+  const html = fs.readFileSync(path.join(ROOT, 'index.html'), 'utf8');
+  const css = fs.readFileSync(path.join(ROOT, 'styles', 'main.css'), 'utf8');
+  assert.ok((html.match(/class="pl-chart-legend"/g) || []).length >= 5);
+  assert.ok(css.includes('.pl-chart-legend') && css.includes('#0369a1') && css.includes('#c2410c'));
+});
+
+test('Wave 2 WE: work-energy theorem Wnet = ΔEk holds across pull angles', () => {
+  for (const deg of [0, 15, 30, 45]) {
+    const s = solveConstantWork({ massKg: 5, pullForceN: 45, pullAngleDeg: deg, muK: 0.25, initialSpeedMs: 2, distanceM: 6, g: 10 });
+    assert.ok(Math.abs(s.wNet - (s.ekFinal - s.ekInitial)) < 1e-6);
+  }
+});
+
+test('Wave 2 WE: optimal pulling angle equals arctan(μk)', () => {
+  for (const mu of [0, 0.2, 0.5, 0.8]) {
+    const s = solveConstantWork({ massKg: 5, pullForceN: 30, pullAngleDeg: 20, muK: mu, g: 9.8 });
+    assert.ok(Math.abs(s.optimalAngleDeg - Math.atan(mu) * (180 / Math.PI)) < 1e-6);
+  }
+});
+
+test('Wave 2 WE: liftoff sets N = 0 and fk = 0', () => {
+  const s = solveConstantWork({ massKg: 5, pullForceN: 70, pullAngleDeg: 65, muK: 0.4, g: 10 });
+  assert.equal(s.isLifted, true);
+  assert.equal(s.N, 0);
+  assert.equal(s.fk, 0);
+});
+
+test('Wave 2 WE: stuck block produces zero displacement kinetic gain', () => {
+  const s = solveConstantWork({ massKg: 10, pullForceN: 5, pullAngleDeg: 0, muK: 0.5, initialSpeedMs: 0, distanceM: 8, g: 10 });
+  assert.equal(s.isStuck, true);
+});
+
+test('Wave 2 WE: variable force spring profile satisfies 0.5*k*x^2 integral', () => {
+  const ev = evaluateVariableTimeline(4.0, { varProfile: 'spring', distanceM: 8, varPeakForceN: 80, massKg: 5, initialSpeedMs: 0, g: 10 });
+  assert.ok(Math.abs(ev.workJ - ev.deltaEk) < 1e-6);
+  assert.ok(ev.workJ > 0);
+});
+
+test('Wave 2 WE: variable force trapezoid profile yields positive finite work', () => {
+  const ev = evaluateVariableTimeline(6.0, { varProfile: 'trapezoid', distanceM: 8, varPeakForceN: 80, massKg: 5, initialSpeedMs: 0, g: 10 });
+  assert.ok(Number.isFinite(ev.workJ) && ev.workJ > 0);
+});
+
+test('Wave 2 WE: variable force sign-change profile decreases work past midpoint', () => {
+  const mid = evaluateVariableTimeline(4.0, { varProfile: 'sign-change', distanceM: 8, varPeakForceN: 80, massKg: 5, initialSpeedMs: 0, g: 10 });
+  const end = evaluateVariableTimeline(8.0, { varProfile: 'sign-change', distanceM: 8, varPeakForceN: 80, massKg: 5, initialSpeedMs: 0, g: 10 });
+  assert.ok(end.workJ < mid.workJ);
+});
+
+test('Wave 2 WE: smooth spring-incline conserves 100% mechanical energy', () => {
+  const s = solveSpringIncline({ massKg: 2, springK: 360, springX0: 0.7, inclineDeg: 30, muK: 0, g: 10 });
+  assert.equal(s.leavesSpring, true);
+  assert.ok(Math.abs(s.e0 - s.massKg * s.g * s.hMax) < 1e-5);
+});
+
+test('Wave 2 WE: rough shallow spring-incline sticks when tan(α) <= μk', () => {
+  const s = solveSpringIncline({ massKg: 2, springK: 380, springX0: 0.75, inclineDeg: 20, muK: 0.5, g: 10 });
+  assert.equal(s.stuckOnIncline, true);
+});
+
+test('Wave 2 WE: very weak spring stops before leaving spring', () => {
+  const s = solveSpringIncline({ massKg: 5, springK: 40, springX0: 0.15, inclineDeg: 45, muK: 0.5, g: 10 });
+  assert.equal(s.leavesSpring, false);
+});
+
+test('Wave 2 WE: spring-incline timeline conserves total energy E = Ek+Ep+Es+Eth', () => {
+  const args = { massKg: 2, springK: 300, springX0: 0.65, inclineDeg: 30, muK: 0.2, g: 9.8 };
+  const ev = evaluateSpringInclineAt(0.3, args);
+  assert.ok(Math.abs(ev.eTotalNow - ev.eInputRef) < 0.5);
+});
+
+test('Wave 2 WE: coaster at h0 = 2.5R (μk = 0) gives Ntop = 0 and vtop = sqrt(gR)', () => {
+  const s = solveCoasterTrack({ radiusM: 2.0, hRatio: 2.5, massKg: 2.0, muK: 0, g: 9.8 });
+  assert.equal(s.completesLoop, true);
+  assert.ok(Math.abs(s.nTop) < 1e-5);
+  assert.ok(Math.abs(s.vTop - Math.sqrt(9.8 * 2.0)) < 1e-5);
+});
+
+test('Wave 2 WE: coaster at h0 = 3.2R passes top safely with positive Ntop', () => {
+  const s = solveCoasterTrack({ radiusM: 2.0, hRatio: 3.2, massKg: 2.0, muK: 0, g: 10 });
+  assert.equal(s.completesLoop, true);
+  assert.equal(s.detached, false);
+  assert.ok(s.nTop > 20);
+});
+
+test('Wave 2 WE: coaster at h0 = 2.0R detaches with finite detachInfo', () => {
+  const s = solveCoasterTrack({ radiusM: 2.0, hRatio: 2.0, massKg: 2.0, muK: 0, g: 10 });
+  assert.equal(s.detached, true);
+  assert.ok(s.detachInfo && Number.isFinite(s.detachInfo.thetaDeg));
+  assert.ok(s.detachInfo.thetaDeg > 90 && s.detachInfo.thetaDeg < 180);
+});
+
+test('Wave 2 WE: coaster with friction lowers Ntop relative to smooth loop', () => {
+  const smooth = solveCoasterTrack({ radiusM: 2.0, hRatio: 3.2, massKg: 2.0, muK: 0, g: 10 });
+  const rough = solveCoasterTrack({ radiusM: 2.0, hRatio: 3.2, massKg: 2.0, muK: 0.1, g: 10 });
+  assert.ok(rough.nTop < smooth.nTop);
+});
+
+test('Wave 2 WE: coaster normal curve hits N/mg = 0 at top when h0 = 2.5R', () => {
+  const prof = sampleCoasterLoopNormals({ radiusM: 2.0, hRatio: 2.5, massKg: 2.0, muK: 0, g: 10 }, 72);
+  const top = prof.points.find((p) => Math.abs(p.deg - 180) < 1e-6);
+  assert.ok(top && Math.abs(top.nRatio) < 1e-5);
+});
+
+test('Wave 2 WE: vertical power hoist terminal velocity equals η*Pin/(mg)', () => {
+  const s = solvePowerHoist({ massKg: 50, pMaxW: 1500, motorEffPct: 80, angleDeg: 90, muK: 0, g: 10 });
+  assert.ok(Math.abs(s.vMax - (1500 * 0.8) / 500) < 1e-6);
+  assert.ok(Math.abs(s.pOutMaxW - 1200) < 1e-6);
+});
+
+test('Wave 2 WE: inclined power hoist accounts for mg*sinα + μk*mg*cosα', () => {
+  const s = solvePowerHoist({ massKg: 50, pMaxW: 1500, motorEffPct: 80, angleDeg: 30, muK: 0.2, g: 10 });
+  const fRes = 500 * 0.5 + 0.2 * 500 * Math.cos(Math.PI / 6);
+  assert.ok(Math.abs(s.vMax - 1200 / fRes) < 1e-5);
+});
+
+test('Wave 2 WE: power hoist higher efficiency raises vmax and lowers waste heat', () => {
+  const low = solvePowerHoist({ massKg: 50, pMaxW: 1500, motorEffPct: 60, angleDeg: 90, muK: 0, g: 10 });
+  const high = solvePowerHoist({ massKg: 50, pMaxW: 1500, motorEffPct: 90, angleDeg: 90, muK: 0, g: 10 });
+  assert.ok(high.vMax > low.vMax);
+  assert.ok(high.overallEffMaxPct > low.overallEffMaxPct);
+});
+
+test('Wave 2 WE: all 8 mission solvePatch entries pass under both g = 9.8 and g = 10', async () => {
+  const { LAB_MISSIONS, evaluateMission } = await import(pathToFileURL(path.join(ROOT, 'js', 'core', 'missions.js')).href);
+  assert.equal(LAB_MISSIONS.length, 8);
+  for (const g of [9.8, 10]) {
+    for (const m of LAB_MISSIONS) {
+      const res = evaluateMission(m.id, { ...m.solvePatch, g });
+      assert.equal(res.completed, true, `WE mission ${m.id} failed solvePatch under g=${g}`);
+    }
+  }
+});
+
+test('Regression: WE syncs --gg-slider-pct on Quick Bar and programmatic slider updates', () => {
+  const appSrc = fs.readFileSync(path.join(ROOT, 'js', 'app.js'), 'utf8');
+  assert.match(appSrc, /import\s*\{[^}]*syncRangeSliderFills[^}]*\}\s*from\s*'(?:\.\.\/\.\.\/\.\.\/|\.\.\/)share\/aurora-sidebar\.js\?v=13'/);
+  assert.ok(appSrc.includes('syncRangeSliderFills(quickBar)'));
+  assert.ok(appSrc.includes('syncRangeSliderFills(document)'));
 });

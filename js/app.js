@@ -5,18 +5,18 @@
  * Print-Ready 2x Transparent Diagram PNG Export, Split 50:50 & Offline PWA.
  */
 
-import { solveConstantWork, evaluateWorkTimeline, evaluateVariableTimeline } from './core/physics-work.js?v=34';
-import { solveSpringIncline, evaluateSpringInclineAt } from './core/physics-spring-incline.js?v=34';
-import { COASTER_PRESETS, solveCoasterTrack, evaluateCoasterAt } from './core/physics-coaster.js?v=34';
-import { HOIST_PRESETS, solvePowerHoist, evaluatePowerHoistAt } from './core/physics-power.js?v=34';
-import { QUICK_SCENARIOS, WE_BRIDGE_SCHEMA, getActiveParamSubview, computeDynamicMechanismSummary } from './core/scenarios.js?v=34';
-import { LAB_MISSIONS, GLOSSARY_TERMS, canUnlockMissionSolve, evaluateMission } from './core/missions.js?v=34';
-import { renderOfflineStaticMath, renderOfflineMixedHtml, renderOfflineTexToHtml } from './core/math-render.js?v=34';
+import { solveConstantWork, evaluateWorkTimeline, evaluateVariableTimeline } from './core/physics-work.js?v=35';
+import { solveSpringIncline, evaluateSpringInclineAt } from './core/physics-spring-incline.js?v=35';
+import { COASTER_PRESETS, solveCoasterTrack, evaluateCoasterAt } from './core/physics-coaster.js?v=35';
+import { HOIST_PRESETS, solvePowerHoist, evaluatePowerHoistAt } from './core/physics-power.js?v=35';
+import { QUICK_SCENARIOS, WE_BRIDGE_SCHEMA, getActiveParamSubview, computeDynamicMechanismSummary } from './core/scenarios.js?v=35';
+import { LAB_MISSIONS, GLOSSARY_TERMS, canUnlockMissionSolve, evaluateMission } from './core/missions.js?v=35';
+import { renderOfflineStaticMath, renderOfflineMixedHtml, renderOfflineTexToHtml } from './core/math-render.js?v=35';
 import { drawStaticBackdrop, getDefaultPhysicsLayers } from '../share/realworld/physics-lab-core.js?v=13';
 import { G_DEFAULT } from '../share/realworld/physics-solvers.js?v=13';
 import { parseSimBridgeParams } from '../share/sim-bridge.js?v=13';
 import { attachSharedLabControls, initPhysicsGoldenUx, syncCameraHintTip } from '../share/physics-lab-shell.js?v=13';
-import { applyExternalThemeSync } from '../share/aurora-sidebar.js?v=13';
+import { applyExternalThemeSync, syncRangeSliderFills } from '../share/aurora-sidebar.js?v=13';
 import {
   registerLabMissions,
   recordMissionComplete,
@@ -26,14 +26,14 @@ import {
   recordSimInteract,
   bindSimInteractListeners
 } from '../share/sim-gamification.js?v=13';
-import { renderMode1Work, getLastWorkScrubberRect, drawVariableForceGraph } from './render/mode1-work.js?v=34';
-import { renderMode2SpringIncline, drawSpringEnergyStrip } from './render/mode2-spring-incline.js?v=34';
-import { renderMode3Coaster, drawCoasterNormalStrip } from './render/mode3-coaster.js?v=34';
-import { renderMode4Power, drawPowerVelocityGraph } from './render/mode4-power.js?v=34';
-import { renderModeDiagram2D } from './render/diagram-2d.js?v=34';
-import { renderMiniChart } from './render/mini-chart.js?v=34';
-import { renderLiveCharts } from './render/charts.js?v=34';
-import { disposeWorkEnergyLab3D } from './render/pbr-lab-engine.js?v=34';
+import { renderMode1Work, getLastWorkScrubberRect, drawVariableForceGraph } from './render/mode1-work.js?v=35';
+import { renderMode2SpringIncline, drawSpringEnergyStrip } from './render/mode2-spring-incline.js?v=35';
+import { renderMode3Coaster, drawCoasterNormalStrip } from './render/mode3-coaster.js?v=35';
+import { renderMode4Power, drawPowerVelocityGraph } from './render/mode4-power.js?v=35';
+import { renderModeDiagram2D } from './render/diagram-2d.js?v=35';
+import { renderMiniChart } from './render/mini-chart.js?v=35';
+import { renderLiveCharts } from './render/charts.js?v=35';
+import { disposeWorkEnergyLab3D } from './render/pbr-lab-engine.js?v=35';
 import { resetCanvasOverlayRects, drawCleanLabel, getCleanLabelColors } from '../share/canvas-labels.js?v=13';
 
 const TIP_KEY = 'we_tip_dismissed_v1';
@@ -55,7 +55,7 @@ const SUB_VIEWS = {
     { key: '3B', label: 'กราฟแรงแนวฉาก N' }
   ],
   mode4: [
-    { key: '4A', label: 'มอเตอร์กว้าน 3D' },
+    { key: '4A', label: 'มอเตอร์กว้าน' },
     { key: '4B', label: 'กราฟ P-t & ความเร็วปลาย' }
   ]
 };
@@ -192,6 +192,26 @@ export function initWorkAndEnergyApp({ initAuroraSidebar, toggleColorMode }) {
       }
     }
   });
+
+  // Render glossary formulaLatex in capture phase BEFORE initPhysicsGoldenUx positions popover
+  const weTermFormulaEl = document.querySelector('#weTermPopover .pl-term-popover-formula');
+  const syncWeTermFormula = (e) => {
+    if (!weTermFormulaEl) return;
+    if ((e.type === 'pointerover' || e.type === 'focusin') && document.querySelector('[data-term].is-pinned')) return;
+    const trig = e.target?.closest?.('[data-term]');
+    if (!trig) return;
+    const entry = GLOSSARY_TERMS[trig.getAttribute('data-term')];
+    if (entry?.formulaLatex) {
+      weTermFormulaEl.innerHTML = renderOfflineTexToHtml(entry.formulaLatex, false);
+      weTermFormulaEl.hidden = false;
+    } else {
+      weTermFormulaEl.textContent = '';
+      weTermFormulaEl.hidden = true;
+    }
+  };
+  document.addEventListener('pointerover', syncWeTermFormula, true);
+  document.addEventListener('focusin', syncWeTermFormula, true);
+  document.addEventListener('click', syncWeTermFormula, true);
 
   const syncAdvancedBadgesFromState = () => {
     goldenUx.syncAdvancedBadges({
@@ -546,14 +566,14 @@ export function initWorkAndEnergyApp({ initAuroraSidebar, toggleColorMode }) {
         : 'อนุรักษ์พลังงานกลและงานความเสียดทาน';
     }
     if (formEl) {
-      formEl.textContent = isOpen
-        ? 'งานที่ป้อน → Ek + Ep + Eth (หน่วย: J)'
-        : 'Ek + Ep + Es + Eth = Etotal';
+      formEl.innerHTML = isOpen
+        ? renderOfflineTexToHtml('W_{\\mathrm{in}} \\to E_k + E_p + E_{\\mathrm{th}}', false) + ' (หน่วย: J)'
+        : renderOfflineTexToHtml('E_k + E_p + E_s + E_{\\mathrm{th}} = E_{\\mathrm{total}}', false);
     }
     if (subEl) {
-      subEl.textContent = isOpen
+      subEl.innerHTML = isOpen
         ? 'ระบบเปิดที่มีแรงหรือมอเตอร์ภายนอกกระทำต่อเนื่อง แสดงพลังงานเป็นจูล (J) รวมลงตัว'
-        : 'ระบบปิดเทียบกับเส้นประพลังงานตั้งต้น Etotal (100%)';
+        : 'ระบบปิดเทียบกับเส้นประพลังงานตั้งต้น E<sub>total</sub> (100%)';
     }
     const focusCanvasId = (g === '1A' || g === '1B') ? 'weChartWorkAngle'
       : (g === '2A' || g === '2B' || g === '2') ? 'weChartSpringIncline'
@@ -644,6 +664,7 @@ export function initWorkAndEnergyApp({ initAuroraSidebar, toggleColorMode }) {
 
     if (speedBtn) speedBtn.textContent = `${SPEEDS[state.speedIdx]}×`;
     playBtn?.classList.toggle('is-playing', state.playing);
+    syncRangeSliderFills(document);
   }
 
   const formatQuickVal = (k, val) => {
@@ -682,14 +703,14 @@ export function initWorkAndEnergyApp({ initAuroraSidebar, toggleColorMode }) {
     if (sv === '1A') {
       html = slider('pullAngleDeg', 'มุมดึง θ', 0, 80, 1, state.pullAngleDeg) +
         slider('pullForceN', 'แรง F', 5, 120, 1, state.pullForceN) +
-        slider('muK', 'μk', 0, 0.8, 0.05, state.muK);
+        slider('muK', 'μ<sub>k</sub>', 0, 0.8, 0.05, state.muK);
     } else if (sv === '1B') {
       html = slider('varX', 'ตำแหน่ง x', 0, 8, 0.1, state.varX) +
-        slider('varPeakForceN', 'Fmax', 20, 150, 5, state.varPeakForceN);
+        slider('varPeakForceN', 'F<sub>max</sub>', 20, 150, 5, state.varPeakForceN);
     } else if (sv === '2A' || sv === '2B') {
-      html = slider('springX0', 'อัดสปริง x0', 0.2, 1.1, 0.05, state.springX0) +
+      html = slider('springX0', 'อัดสปริง x<sub>0</sub>', 0.2, 1.1, 0.05, state.springX0) +
         slider('inclineDeg', 'มุมเอียง α', 10, 55, 1, state.inclineDeg) +
-        slider('muK2', 'μk', 0, 0.75, 0.05, state.muK2);
+        slider('muK2', 'μ<sub>k</sub>', 0, 0.75, 0.05, state.muK2);
     } else if (sv === '3A' || sv === '3B') {
       const isC = (key) => {
         const p = COASTER_PRESETS[key];
@@ -700,9 +721,9 @@ export function initWorkAndEnergyApp({ initAuroraSidebar, toggleColorMode }) {
         `<button type="button" class="pl-quick-btn${isC('critical') ? ' is-active' : ''}" aria-pressed="${isC('critical')}" data-qq-coaster="critical">2.5R วิกฤต</button>` +
         `<button type="button" class="pl-quick-btn${isC('safe') ? ' is-active' : ''}" aria-pressed="${isC('safe')}" data-qq-coaster="safe">3.2R ปลอดภัย</button>` +
         `</div>` +
-        slider('coasterHRatio', 'h0/R', 1.2, 3.8, 0.05, state.coasterHRatio);
+        slider('coasterHRatio', 'h<sub>0</sub>/R', 1.2, 3.8, 0.05, state.coasterHRatio);
     } else {
-      html = slider('hoistPMaxW', 'Pin', 500, 4000, 100, state.hoistPMaxW) +
+      html = slider('hoistPMaxW', 'P<sub>in</sub>', 500, 4000, 100, state.hoistPMaxW) +
         slider('motorEffPct', 'η', 40, 100, 5, state.motorEffPct);
     }
     quickBar.innerHTML = html + `<div class="pl-quick-row"><button type="button" class="pl-quick-sheet-btn" data-qq-open-sheet="1">ปรับค่าทั้งหมด</button></div>`;
@@ -730,6 +751,7 @@ export function initWorkAndEnergyApp({ initAuroraSidebar, toggleColorMode }) {
       recordMissionAttempt();
       syncControlsFromState(); renderQuickControls(); updateHudAndReadouts(); drawCurrent();
     }));
+    syncRangeSliderFills(quickBar);
   }
 
   function updateHudAndReadouts() {
