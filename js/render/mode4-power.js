@@ -5,9 +5,9 @@
 
 import { drawCleanLabel, flushCleanLabels, getCleanLabelColors } from '../../share/canvas-labels.js?v=13';
 import { getTikzPalette, drawProjectedVectorSet } from '../../share/realworld/tikz-diagram-core.js?v=13';
-import { makeCanvasMathOpts } from '../core/math-render.js?v=37';
-import { evaluatePowerHoistAt, samplePowerCurves } from '../core/physics-power.js?v=37';
-import { renderPowerWinch3D } from './pbr-lab-engine.js?v=37';
+import { makeCanvasMathOpts } from '../core/math-render.js?v=38';
+import { evaluatePowerHoistAt, samplePowerCurves } from '../core/physics-power.js?v=38';
+import { renderPowerWinch3D } from './pbr-lab-engine.js?v=38';
 
 export function drawPowerVelocityGraph(ctx, panelRect, simData, params, { isDark = true, pal = getCleanLabelColors(isDark), compact = false } = {}) {
   const gx = panelRect.x;
