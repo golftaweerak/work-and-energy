@@ -34,9 +34,9 @@ import {
 } from '../../share/realworld/physics-lab-core.js?v=13';
 import { createOrbitRibbon3D, updateOrbitRibbon3D } from '../../share/realworld/trajectory-ribbons-3d.js?v=13';
 
-import { RAMP_START_RATIO, RAMP_FLAT_RATIO, EXIT_END_RATIO } from '../core/physics-coaster.js?v=39';
-import { computePowerHoistRig3D } from '../core/physics-power.js?v=39';
-import { mapWorkBlockPose } from '../core/physics-work.js?v=39';
+import { RAMP_START_RATIO, RAMP_FLAT_RATIO, EXIT_END_RATIO } from '../core/physics-coaster.js?v=40';
+import { computePowerHoistRig3D } from '../core/physics-power.js?v=40';
+import { mapWorkBlockPose } from '../core/physics-work.js?v=40';
 const DEG2RAD = Math.PI / 180;
 
 const scenes = {
