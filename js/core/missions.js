@@ -3,10 +3,10 @@
  * Zero institutional abbreviations, zero emojis.
  */
 
-import { solveConstantWork, evaluateVariableTimeline } from './physics-work.js?v=35';
-import { solveSpringIncline } from './physics-spring-incline.js?v=35';
-import { solveCoasterTrack } from './physics-coaster.js?v=35';
-import { solvePowerHoist } from './physics-power.js?v=35';
+import { solveConstantWork, evaluateVariableTimeline } from './physics-work.js?v=36';
+import { solveSpringIncline } from './physics-spring-incline.js?v=36';
+import { solveCoasterTrack } from './physics-coaster.js?v=36';
+import { solvePowerHoist } from './physics-power.js?v=36';
 
 export const GLOSSARY_TERMS = {
   Work: {

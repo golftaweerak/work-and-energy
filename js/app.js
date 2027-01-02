@@ -5,13 +5,13 @@
  * Print-Ready 2x Transparent Diagram PNG Export, Split 50:50 & Offline PWA.
  */
 
-import { solveConstantWork, evaluateWorkTimeline, evaluateVariableTimeline } from './core/physics-work.js?v=35';
-import { solveSpringIncline, evaluateSpringInclineAt } from './core/physics-spring-incline.js?v=35';
-import { COASTER_PRESETS, solveCoasterTrack, evaluateCoasterAt } from './core/physics-coaster.js?v=35';
-import { HOIST_PRESETS, solvePowerHoist, evaluatePowerHoistAt } from './core/physics-power.js?v=35';
-import { QUICK_SCENARIOS, WE_BRIDGE_SCHEMA, getActiveParamSubview, computeDynamicMechanismSummary } from './core/scenarios.js?v=35';
-import { LAB_MISSIONS, GLOSSARY_TERMS, canUnlockMissionSolve, evaluateMission } from './core/missions.js?v=35';
-import { renderOfflineStaticMath, renderOfflineMixedHtml, renderOfflineTexToHtml } from './core/math-render.js?v=35';
+import { solveConstantWork, evaluateWorkTimeline, evaluateVariableTimeline } from './core/physics-work.js?v=36';
+import { solveSpringIncline, evaluateSpringInclineAt } from './core/physics-spring-incline.js?v=36';
+import { COASTER_PRESETS, solveCoasterTrack, evaluateCoasterAt } from './core/physics-coaster.js?v=36';
+import { HOIST_PRESETS, solvePowerHoist, evaluatePowerHoistAt } from './core/physics-power.js?v=36';
+import { QUICK_SCENARIOS, WE_BRIDGE_SCHEMA, getActiveParamSubview, computeDynamicMechanismSummary } from './core/scenarios.js?v=36';
+import { LAB_MISSIONS, GLOSSARY_TERMS, canUnlockMissionSolve, evaluateMission } from './core/missions.js?v=36';
+import { renderOfflineStaticMath, renderOfflineMixedHtml, renderOfflineTexToHtml } from './core/math-render.js?v=36';
 import { drawStaticBackdrop, getDefaultPhysicsLayers } from '../share/realworld/physics-lab-core.js?v=13';
 import { G_DEFAULT } from '../share/realworld/physics-solvers.js?v=13';
 import { parseSimBridgeParams } from '../share/sim-bridge.js?v=13';
@@ -26,14 +26,14 @@ import {
   recordSimInteract,
   bindSimInteractListeners
 } from '../share/sim-gamification.js?v=13';
-import { renderMode1Work, getLastWorkScrubberRect, drawVariableForceGraph } from './render/mode1-work.js?v=35';
-import { renderMode2SpringIncline, drawSpringEnergyStrip } from './render/mode2-spring-incline.js?v=35';
-import { renderMode3Coaster, drawCoasterNormalStrip } from './render/mode3-coaster.js?v=35';
-import { renderMode4Power, drawPowerVelocityGraph } from './render/mode4-power.js?v=35';
-import { renderModeDiagram2D } from './render/diagram-2d.js?v=35';
-import { renderMiniChart } from './render/mini-chart.js?v=35';
-import { renderLiveCharts } from './render/charts.js?v=35';
-import { disposeWorkEnergyLab3D } from './render/pbr-lab-engine.js?v=35';
+import { renderMode1Work, getLastWorkScrubberRect, drawVariableForceGraph } from './render/mode1-work.js?v=36';
+import { renderMode2SpringIncline, drawSpringEnergyStrip } from './render/mode2-spring-incline.js?v=36';
+import { renderMode3Coaster, drawCoasterNormalStrip } from './render/mode3-coaster.js?v=36';
+import { renderMode4Power, drawPowerVelocityGraph } from './render/mode4-power.js?v=36';
+import { renderModeDiagram2D } from './render/diagram-2d.js?v=36';
+import { renderMiniChart } from './render/mini-chart.js?v=36';
+import { renderLiveCharts } from './render/charts.js?v=36';
+import { disposeWorkEnergyLab3D } from './render/pbr-lab-engine.js?v=36';
 import { resetCanvasOverlayRects, drawCleanLabel, getCleanLabelColors } from '../share/canvas-labels.js?v=13';
 
 const TIP_KEY = 'we_tip_dismissed_v1';

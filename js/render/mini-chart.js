@@ -3,11 +3,11 @@
  * Pure Canvas 2D — ZERO roundRect() calls, Zero-Idle-GPU on-demand.
  */
 
-import { evaluateWorkTimeline, evaluateVariableTimeline, sampleVariableForceCurve } from '../core/physics-work.js?v=35';
-import { evaluateSpringInclineAt, sampleSpringInclineProfile } from '../core/physics-spring-incline.js?v=35';
-import { evaluateCoasterAt, sampleCoasterLoopNormals } from '../core/physics-coaster.js?v=35';
-import { evaluatePowerHoistAt, samplePowerCurves } from '../core/physics-power.js?v=35';
-import { tokenizeCanvasMath, drawWeMathTokens } from '../core/math-render.js?v=35';
+import { evaluateWorkTimeline, evaluateVariableTimeline, sampleVariableForceCurve } from '../core/physics-work.js?v=36';
+import { evaluateSpringInclineAt, sampleSpringInclineProfile } from '../core/physics-spring-incline.js?v=36';
+import { evaluateCoasterAt, sampleCoasterLoopNormals } from '../core/physics-coaster.js?v=36';
+import { evaluatePowerHoistAt, samplePowerCurves } from '../core/physics-power.js?v=36';
+import { tokenizeCanvasMath, drawWeMathTokens } from '../core/math-render.js?v=36';
 import { prepChartCanvas } from '../../share/physics-charts-core.js?v=13';
 
 function prepCanvas(canvas) {
